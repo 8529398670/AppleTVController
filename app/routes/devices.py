@@ -20,7 +20,7 @@ from app.apidocs import Request as RequestType
 from app.core.db import BUCKET_DEVICES , BUCKET_SCHEDULES , BUCKET_USERS , Record , Store
 from app.core.logs import KIND_ADMIN
 from app.core.security import Guard , actor_from , binding_from , manager_from , scope_from
-from app.devices import apple
+from app.devices import apple , twitch
 from app.devices.driver import Found , blank_state
 from app.devices.driver import DeviceError , NotConnectedError , NotSupportedError
 from app.devices.hub import OFFLINE , SLOW_SECONDS , Hub , Link , driver_for
@@ -494,7 +494,7 @@ class Launch( DevicePath ):
 
 @route(
 	"POST /api/devices/{device_id}/launch" , summary="Open an app or a link" ,
-	tag="Devices" , feature="devices" , errors=( 409 , ) , description="Needs the companion pairing. " + NEEDS ,
+	tag="Devices" , feature="devices" , errors=( 409 , ) , description="Needs the companion pairing. A Twitch channel (https://www.twitch.tv/name) is looked up in Twitch's own search with the remote's buttons and its first result opened, as its app takes no links: the answer comes after about 40 seconds, and nothing else should press buttons on that TV meanwhile. " + NEEDS ,
 	mcp="device_launch" , enabled=devices_on ,
 )
 def launch( request: Request , body: Launch ) -> OkReply:
@@ -505,7 +505,7 @@ def launch( request: Request , body: Launch ) -> OkReply:
 	device_or_404( request , body.device_id )
 	hub = hub_of( request )
 	try:
-		hub.call( lambda: hub.link( body.device_id ).launch( app , body.speakers , body.shuffle ) , SLOW_SECONDS )
+		hub.call( lambda: hub.link( body.device_id ).launch( app , body.speakers , body.shuffle ) , twitch.WATCH_SECONDS if twitch.channel( app ) else SLOW_SECONDS )
 	except DeviceError as error:
 		raise refusal( error ) from None
 	return OkReply( ok=True )

@@ -23,7 +23,14 @@ scripts/run.sh                # or run it without Docker (its own, separate data
 - The Remote screen lists what plays anywhere in the house, and follows it when nobody has
   touched the remote for a minute. It shows the playlist, album or station, the place in the
   queue, and (from an Apple TV) the next songs. It also opens a pasted link on a TV, with the
-  sound on every HomePod or one of them if wanted (a HomePod cannot open links itself).
+  sound on every HomePod and TV unless another choice is made (a HomePod cannot open links
+  itself). Links start on the newest Apple TV, or on the one a person starred.
+- A Twitch channel link (`https://www.twitch.tv/name`) works by pressing buttons, because
+  Twitch's Apple TV app refuses every link: the app opens Twitch, goes to Search, types the name
+  and opens the first result. It takes about 40 seconds, and the TV's remote must be left alone
+  meanwhile. It also works as an app step in a scene. The steps, and what to change when Twitch
+  moves its menu, are at the top of `app/devices/twitch.py`. A stream's sound stays on its TV
+  unless a sound was chosen, so music on the HomePods goes on.
 - Back up `data/` and `config/secret.key` together. The pairing keys are in there, encrypted.
 - docker-autodeploy deploys every push. After a change to the `docker:` settings or
   `server.public_url`, it stops until `docker/run.sh --accept-docker-changes` is run once in
@@ -46,12 +53,18 @@ scripts/run.sh                # or run it without Docker (its own, separate data
 - The automation "Bedroom HomePods with the TV": joined them about a second after the TV woke
 - Every HomePod in the house at once from one TV: play, pause, next, volume up to 100%
 - Artwork from Apple Music; opening an Apple Music link
+- An album link on every HomePod and both TVs, started with OK and shuffled (2027-01-01). Play
+  starts a station instead of the album
+- A second TV joining the music: about 0.7 s apart and no drift. Lyrics showed on both TVs once
+  Music had played on Family Room; before that the one that joined showed album art
+- Twitch on Family Room: searching for a channel and opening its stream (2027-01-01)
 
 ### Not tried on a real device yet
 
 - Panned sound of our own on a HomePod pair
 - Volume buttons on a TV without AirPods: accepted, but the TV does not say its level
-- Links for apps other than YouTube and Apple Music (YouTube sends no artwork)
+- Links for apps other than YouTube, Apple Music and Twitch (YouTube sends no artwork)
+- Twitch on Master Bedroom
 - Double press and hold, screensaver, guide and channel buttons
 - Webhooks, and schedules on a real device
 

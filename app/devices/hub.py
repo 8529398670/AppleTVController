@@ -28,7 +28,7 @@ from urllib.parse import urlsplit
 from app.core import changes , config_live , instances , logs , webhooks
 from app.core.db import BUCKET_DEVICES , Record , Store
 from app.core.graceful import run_abandonable
-from app.devices import recorder , rules
+from app.devices import recorder , rules , twitch
 from app.devices.apple import AppleDriver
 from app.devices.discovery import Discovery
 from app.devices.driver import (
@@ -131,6 +131,9 @@ def opens_music( app: str ) -> bool:
 class Link:
 	"""One device: its record as last read, its connection while there is one,
 	and the state it was last in."""
+
+	# Being walked through an app's menus, which a second link would derail.
+	_walking = False
 
 	def __init__( self , hub: "Hub" , record: Record , credentials: dict[ str , str ] ) -> None:
 		self.hub = hub
@@ -243,19 +246,35 @@ class Link:
 	async def launch( self , app: str , speakers: list[ str ] , shuffle: bool = False ) -> None:
 		"""Open an app or a link, with its sound on those speakers from the
 		start. None given leaves the sound where it is."""
+		if self._walking:
+			raise NotSupportedError( "it is still opening a Twitch channel" )
+		channel = twitch.channel( app )
+		if channel:
+			self._walking = True
+			try:
+				await self._wake_up()
+				if speakers:
+					await self.set_speakers( speakers )
+				await twitch.watch( self , channel )
+			finally:
+				self._walking = False
+			return
 		before = self._playing_from()
 		if speakers:
-			if self.state[ "power" ] is False and "turn_on" in self.state[ "can" ]:
-				await self.hub.connection( self.id ).set_power( True )
-				until = time.monotonic() + WAKE_SECONDS
-				while self.state[ "power" ] is False and time.monotonic() < until:
-					await asyncio.sleep( 0.2 )
+			await self._wake_up()
 			await self.set_speakers( speakers )
 		await self.hub.connection( self.id ).launch( app )
 		if opens_music( app ):
 			self.hub.spawn( self._start_opened( before ) )
 		if shuffle:
 			self.hub.spawn( self._shuffle_when_started( before ) )
+
+	async def _wake_up( self ) -> None:
+		if self.state[ "power" ] is False and "turn_on" in self.state[ "can" ]:
+			await self.hub.connection( self.id ).set_power( True )
+			until = time.monotonic() + WAKE_SECONDS
+			while self.state[ "power" ] is False and time.monotonic() < until:
+				await asyncio.sleep( 0.2 )
 
 	async def _start_opened( self , before: tuple[ Any , ... ] ) -> None:
 		until = time.monotonic() + START_SECONDS

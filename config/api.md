@@ -4802,7 +4802,7 @@ For everyone in the house.
 
 Open an app or a link
 
-Needs the companion pairing. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.
+Needs the companion pairing. A Twitch channel (https://www.twitch.tv/name) is looked up in Twitch's own search with the remote's buttons and its first result opened, as its app takes no links: the answer comes after about 40 seconds, and nothing else should press buttons on that TV meanwhile. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.
 
 |  |  |
 |---|---|

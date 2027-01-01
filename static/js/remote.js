@@ -348,15 +348,20 @@ const Remote = {
 		});
 		const sound = Dom.get( "remote-link-sound" );
 		sound.addEventListener( "change" , () => localStorage.setItem( this.soundKey , sound.value ) );
+		input.addEventListener( "input" , () => this.chooseLinkSound() );
 		Dom.get( "remote-link-form" ).addEventListener( "submit" , ( event ) => {
 			event.preventDefault();
 			Dom.busy( button , async () => {
 				const link = this.findLink( input.value );
 				if ( !link ) { input.focus(); return; }
 				const id = Dom.get( "remote-link-device" ).value;
+				const channel = this.twitchChannel( link );
+				if ( channel ) Dom.toast( House.fill( "remote.link_twitch" , { channel: channel , device: House.deviceName( id ) } ) , "ok" );
 				try {
 					await Api.deviceDo( id , "launch" , { app: link , speakers: sound.value ? [ sound.value ] : [] , shuffle: Dom.get( "remote-link-shuffle" ).checked } );
 					input.value = "";
+					this.chooseLinkSound();
+					if ( channel ) { Dom.toast( House.fill( "remote.link_twitch_done" , { channel: channel , device: House.deviceName( id ) } ) , "ok" ); return; }
 					const words = { device: House.deviceName( id ) , speakers: sound.selectedOptions[ 0 ].textContent };
 					Dom.toast( House.fill( sound.value ? "remote.link_sent_to" : "remote.link_sent" , words ) , "ok" );
 				} catch ( error ) { Dom.toast( Dom.worded( error ) , "error" ); }
@@ -412,9 +417,22 @@ const Remote = {
 		if ( picker.dataset.options === options ) return;
 		picker.dataset.options = options;
 		Dom.swap( picker , ...rows.map( ( [ id , name ] ) => Dom.el( "option" , { text: name , attrs: { value: id } } ) ) );
+		this.chooseLinkSound();
+	},
+
+	// A stream stays on its TV unless told otherwise, so music elsewhere goes on.
+	chooseLinkSound() {
+		const picker = Dom.get( "remote-link-sound" );
+		const has = ( wanted ) => Array.from( picker.options ).some( ( option ) => option.value === wanted );
 		const kept = localStorage.getItem( this.soundKey );
-		const fallback = others.length ? "everywhere" : "";
-		picker.value = rows.some( ( [ id ] ) => id === kept ) ? kept : fallback;
+		const fallback = this.twitchChannel( Dom.get( "remote-link" ).value ) || !has( "everywhere" ) ? "" : "everywhere";
+		picker.value = kept !== null && has( kept ) ? kept : fallback;
+	},
+
+	// For the words only: app/devices/twitch.py decides what is a channel.
+	twitchChannel( link ) {
+		const found = /(?:^|[/.\s])twitch\.tv\/(\w{2,25})\/?(?:[?#\s]|$)/i.exec( link );
+		return found ? found[ 1 ] : "";
 	},
 
 	// ---- what it shows ----

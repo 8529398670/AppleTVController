@@ -9,6 +9,8 @@ from unittest import mock
 
 from app.devices import collection
 from app.devices.apple import tv_link
+from app.devices import twitch
+from app.devices.driver import NotSupportedError
 from app.devices.hub import Link , opens_music
 from app.core.db import BUCKET_DEVICES
 from app.models import house , users
@@ -97,6 +99,36 @@ class WholeHouseTest( unittest.IsolatedAsyncioTestCase ):
 			with mock.patch( "app.devices.hub.START_SECONDS" , 0 ):
 				await link._start_opened( link._playing_from() )
 			self.assertEqual( done , wanted )
+
+	def test_what_is_a_twitch_channel( self ) -> None:
+		for link in ( "https://www.twitch.tv/exbc" , "https://twitch.tv/exbc/?x=1" , "https://m.twitch.tv/exbc" , "twitch://stream/exbc" , "twitch://open?stream=exbc" , "https://player.twitch.tv/?channel=exbc" ):
+			self.assertEqual( twitch.channel( link ) , "exbc" , link )
+		for link in ( "https://www.twitch.tv/" , "https://www.twitch.tv/directory" , "https://www.twitch.tv/videos/12" , "https://nottwitch.tv/exbc" , "tv.twitch" , "https://music.apple.com/us/album/x/1" ):
+			self.assertEqual( twitch.channel( link ) , "" , link )
+
+	async def test_a_twitch_channel_is_searched_for( self ) -> None:
+		for opens in ( True , False ):
+			done: list[ object ] = []
+			link = Link.__new__( Link )
+			link.record , link.state = { "id": "tv" } , { "power": True , "can": [] , "playing": None , "typing": False }
+
+			async def press( button: str , _action: str , done: list[ object ] = done , link: Link = link , opens: bool = opens ) -> None:
+				done.append( button )
+				if button == "select":
+					link.state[ "typing" ] = opens and done.count( "select" ) == 2
+
+			connection = SimpleNamespace( press=press , launch=mock.AsyncMock( side_effect=done.append ) , write_text=mock.AsyncMock( side_effect=lambda text , _mode , done=done: done.append( "type " + text ) ) , text=mock.AsyncMock( return_value="exbc" ) )
+			link.hub = SimpleNamespace( connection=lambda _id , connection=connection: connection )  # type: ignore[assignment]
+			with mock.patch( "app.devices.twitch.asyncio.sleep" , mock.AsyncMock() ) , mock.patch.object( twitch , "KEYBOARD_SECONDS" , 0 ):
+				if opens:
+					await link.launch( "https://www.twitch.tv/exbc" , [] )
+					self.assertEqual( done[ done.index( "type exbc" ): ] , [ "type exbc" , "down" , "down" , "down" , "right" , "select" , "right" , "select" , "select" ] )
+				else:
+					with self.assertRaises( NotSupportedError ):
+						await link.launch( "https://www.twitch.tv/exbc" , [] )
+					self.assertFalse( any( str( each ).startswith( "type" ) for each in done ) )
+			self.assertEqual( done[ :3 ] , [ "menu" , "home" , "tv.twitch" ] )
+			self.assertFalse( link._walking )
 
 	async def test_shuffle_waits_for_the_new_list( self ) -> None:
 		done: list[ object ] = []

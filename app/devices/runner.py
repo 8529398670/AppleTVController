@@ -8,6 +8,7 @@ import asyncio
 from typing import TYPE_CHECKING , Any
 
 from app.core.db import BUCKET_SCENES
+from app.devices import twitch
 from app.devices.driver import IDLE , PLAYING , DeviceError , NotConnectedError , NotSupportedError
 from app.models import automations , house
 from app.models import webhooks as webhook_models
@@ -43,6 +44,12 @@ async def _ready( link: "Link" , ability: str ) -> None:
 		await asyncio.sleep( 0.2 )
 
 
+def _seconds( step: Step ) -> float:
+	if step[ "type" ] == "app" and twitch.channel( step[ "app" ] ):
+		return READY_SECONDS + twitch.WATCH_SECONDS
+	return STEP_SECONDS + step.get( "fade" , 0 )
+
+
 async def _step( hub: "Hub" , link: "Link" , step: Step ) -> None:
 	kind = step[ "type" ]
 	link.expect( *ECHOES.get( kind , () ) )
@@ -61,7 +68,10 @@ async def _step( hub: "Hub" , link: "Link" , step: Step ) -> None:
 		await link.set_speakers( step[ "speakers" ] )
 	elif kind == "app":
 		await _ready( link , "launch" )
-		await hub.connection( link.id ).launch( step[ "app" ] )
+		if twitch.channel( step[ "app" ] ):
+			await link.launch( step[ "app" ] , [] )
+		else:
+			await hub.connection( link.id ).launch( step[ "app" ] )
 	elif kind == "power":
 		if link.state[ "power" ] is step[ "on" ]:
 			return
@@ -106,7 +116,7 @@ async def run( hub: "Hub" , name: str , steps: list[ Step ] , device_id: str = "
 					found = hub.links.get( step[ "device_id" ] )
 					if found is None:
 						raise DeviceError( "no device to do it on" if not step[ "device_id" ] else "its device is gone" )
-					await asyncio.wait_for( _step( hub , found , step ) , STEP_SECONDS + step.get( "fade" , 0 ) )
+					await asyncio.wait_for( _step( hub , found , step ) , _seconds( step ) )
 					await asyncio.sleep( GAP_SECONDS )
 		finally:
 			for lock in locks:
