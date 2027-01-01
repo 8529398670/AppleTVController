@@ -1187,7 +1187,7 @@ errors:
 # The Remote screen (static/js/remote.js). {device} is a device's name.
 remote:
   none_heading: "No devices yet"
-  none_body: "Apple TVs and HomePods on your network show up here once an admin has added them."
+  none_body: "Apple TVs and HomePods on your network show up here once someone has added them."
   none_button: "Add a device"
   device_label: "Device"
   turn_on: "Turn on"
@@ -1240,15 +1240,23 @@ remote:
   apps_search: "Find an app"
   apps_refresh: "Refresh"
   apps_none_pinned: "Open All apps and press the star on the ones you use, to keep them here."
-  apps_unpaired: "Opening apps and typing need a second pairing. An admin can do it on the Devices screen."
+  apps_unpaired: "Opening apps and typing need a second pairing. Do it on the Devices screen."
   apps_empty: "No apps to show."
   app_pin: "Keep {name} on the remote"
   app_unpin: "Take {name} off the remote"
-  link_button: "Open a link"
-  link_heading: "Open a link on {device}"
-  link_label: "Link"
-  link_help: "A link an app on the TV opens, such as a YouTube video. The TV may ask first: press OK to open it. Send it once, or it asks twice."
+  link_heading: "Open a link"
+  link_label: "Paste a link"
+  link_device: "Open it on"
+  link_sent: "Sent to {device}."
+  link_help: "YouTube, Apple Music, or any web address or app link that an app on the TV opens. The TV may ask first: press OK to open it. Send it once, or it asks twice."
   link_submit: "Open"
+
+# The Now playing card on the Remote screen (static/js/now_playing.js).
+now_playing:
+  heading: "Now playing"
+  none: "Nothing is playing anywhere in the house."
+  play: "Play on {device}"
+  pause: "Pause {device}"
 
 # Steps, in scenes, schedules and automations (static/js/house.js).
 steps:

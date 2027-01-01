@@ -1,8 +1,7 @@
 """Scenes, schedules, automations and the history: what the house does with its
 devices by itself, and what it remembers.
 
-Anyone signed in may make and run scenes and read the rest. Schedules and
-automations act with nobody there, so changing them is an admin's."""
+Anyone signed in may make, change and run all of them. A viewer only reads."""
 from __future__ import annotations
 
 import asyncio
@@ -11,7 +10,7 @@ from typing import Annotated , Any , ClassVar , Literal
 from msgspec import UNSET , Meta , UnsetType , structs
 from starlette.requests import Request
 
-from app.apidocs import ADMIN , PATH , QUERY , Reply , route
+from app.apidocs import PATH , QUERY , Reply , route
 from app.apidocs import Request as RequestType
 from app.core.db import BUCKET_AUTOMATIONS , BUCKET_DEVICES , BUCKET_HISTORY , BUCKET_SCENES , BUCKET_SCHEDULES , Record , Store
 from app.core.logs import KIND_ADMIN
@@ -323,8 +322,8 @@ class CreateSchedule( RequestType ):
 
 
 @route(
-	"POST /api/admin/schedules" , summary="Make a schedule" ,
-	tag="Schedules" , role=ADMIN , feature="devices" ,
+	"POST /api/schedules" , summary="Make a schedule" ,
+	tag="Schedules" , feature="devices" ,
 	description="Weekly, with days and time, or once, with at. It starts within half a minute of its time. One that is more than 10 minutes late, because the server was not running, is skipped." ,
 	mcp="schedule_create" , enabled=devices_on ,
 )
@@ -354,8 +353,8 @@ class UpdateSchedule( SchedulePath ):
 
 
 @route(
-	"POST /api/admin/schedules/{schedule_id}" , summary="Change a schedule" ,
-	tag="Schedules" , role=ADMIN , feature="devices" , errors=( 409 , ) , description="Everything about it is replaced by what you send." ,
+	"POST /api/schedules/{schedule_id}" , summary="Change a schedule" ,
+	tag="Schedules" , feature="devices" , errors=( 409 , ) , description="Everything about it is replaced by what you send." ,
 	mcp="schedule_update" , enabled=devices_on ,
 )
 def update_schedule( request: Request , body: UpdateSchedule ) -> Schedule:
@@ -372,8 +371,8 @@ def update_schedule( request: Request , body: UpdateSchedule ) -> Schedule:
 
 
 @route(
-	"POST /api/admin/schedules/{schedule_id}/delete" , summary="Delete a schedule" ,
-	tag="Schedules" , role=ADMIN , feature="devices" , description="It can be put back for a few minutes." ,
+	"POST /api/schedules/{schedule_id}/delete" , summary="Delete a schedule" ,
+	tag="Schedules" , feature="devices" , description="It can be put back for a few minutes." ,
 	mcp="schedule_delete" , destructive=True , enabled=devices_on ,
 )
 def delete_schedule( request: Request , body: SchedulePath ) -> OkReply:
@@ -382,8 +381,8 @@ def delete_schedule( request: Request , body: SchedulePath ) -> OkReply:
 
 
 @route(
-	"POST /api/admin/schedules/{schedule_id}/restore" , summary="Put back a deleted schedule" ,
-	tag="Schedules" , role=ADMIN , feature="devices" , errors=( 409 , ) , description="One deleted in the last few minutes. What it missed meanwhile stays missed." ,
+	"POST /api/schedules/{schedule_id}/restore" , summary="Put back a deleted schedule" ,
+	tag="Schedules" , feature="devices" , errors=( 409 , ) , description="One deleted in the last few minutes. What it missed meanwhile stays missed." ,
 	mcp="schedule_restore" , enabled=devices_on ,
 )
 def restore_schedule( request: Request , body: SchedulePath ) -> Schedule:
@@ -461,8 +460,8 @@ class CreateAutomation( RequestType ):
 
 
 @route(
-	"POST /api/admin/automations" , summary="Make an automation" ,
-	tag="Automations" , role=ADMIN , feature="devices" ,
+	"POST /api/automations" , summary="Make an automation" ,
+	tag="Automations" , feature="devices" ,
 	description="Steps that name no device are done on the one that set it off. What an automation does never sets off another." ,
 	mcp="automation_create" , enabled=devices_on ,
 )
@@ -496,8 +495,8 @@ class UpdateAutomation( AutomationPath ):
 
 
 @route(
-	"POST /api/admin/automations/{automation_id}" , summary="Change an automation" ,
-	tag="Automations" , role=ADMIN , feature="devices" , errors=( 409 , ) , description="Everything about it is replaced by what you send." ,
+	"POST /api/automations/{automation_id}" , summary="Change an automation" ,
+	tag="Automations" , feature="devices" , errors=( 409 , ) , description="Everything about it is replaced by what you send." ,
 	mcp="automation_update" , enabled=devices_on ,
 )
 def update_automation( request: Request , body: UpdateAutomation ) -> Automation:
@@ -513,8 +512,8 @@ def update_automation( request: Request , body: UpdateAutomation ) -> Automation
 
 
 @route(
-	"POST /api/admin/automations/{automation_id}/delete" , summary="Delete an automation" ,
-	tag="Automations" , role=ADMIN , feature="devices" , description="It can be put back for a few minutes." ,
+	"POST /api/automations/{automation_id}/delete" , summary="Delete an automation" ,
+	tag="Automations" , feature="devices" , description="It can be put back for a few minutes." ,
 	mcp="automation_delete" , destructive=True , enabled=devices_on ,
 )
 def delete_automation( request: Request , body: AutomationPath ) -> OkReply:
@@ -523,8 +522,8 @@ def delete_automation( request: Request , body: AutomationPath ) -> OkReply:
 
 
 @route(
-	"POST /api/admin/automations/{automation_id}/restore" , summary="Put back a deleted automation" ,
-	tag="Automations" , role=ADMIN , feature="devices" , errors=( 409 , ) , description="One deleted in the last few minutes, with its steps and conditions." ,
+	"POST /api/automations/{automation_id}/restore" , summary="Put back a deleted automation" ,
+	tag="Automations" , feature="devices" , errors=( 409 , ) , description="One deleted in the last few minutes, with its steps and conditions." ,
 	mcp="automation_restore" , enabled=devices_on ,
 )
 def restore_automation( request: Request , body: AutomationPath ) -> Automation:
@@ -536,8 +535,8 @@ class RunAutomation( AutomationPath ):
 
 
 @route(
-	"POST /api/admin/automations/{automation_id}/run" , summary="Try an automation now" ,
-	tag="Automations" , role=ADMIN , feature="devices" , errors=( 409 , ) ,
+	"POST /api/automations/{automation_id}/run" , summary="Try an automation now" ,
+	tag="Automations" , feature="devices" , errors=( 409 , ) ,
 	description="Does its steps whether or not it is switched on, and whatever its conditions say." ,
 	mcp="automation_run" , enabled=devices_on ,
 )

@@ -2246,12 +2246,12 @@
       "title": "Bring a mirror up to date now (admin)"
     },
     {
-      "adminOnly": true,
+      "adminOnly": false,
       "annotations": {
         "destructiveHint": false,
         "openWorldHint": false,
         "readOnlyHint": false,
-        "title": "Make an automation (admin)"
+        "title": "Make an automation"
       },
       "description": "Steps that name no device are done on the one that set it off. What an automation does never sets off another.",
       "inputSchema": {
@@ -2422,16 +2422,16 @@
         "type": "object"
       },
       "name": "automation_create",
-      "route": "POST /api/admin/automations",
-      "title": "Make an automation (admin)"
+      "route": "POST /api/automations",
+      "title": "Make an automation"
     },
     {
-      "adminOnly": true,
+      "adminOnly": false,
       "annotations": {
         "destructiveHint": true,
         "openWorldHint": false,
         "readOnlyHint": false,
-        "title": "Delete an automation (admin)"
+        "title": "Delete an automation"
       },
       "description": "It can be put back for a few minutes.",
       "inputSchema": {
@@ -2448,16 +2448,16 @@
         "type": "object"
       },
       "name": "automation_delete",
-      "route": "POST /api/admin/automations/{automation_id}/delete",
-      "title": "Delete an automation (admin)"
+      "route": "POST /api/automations/{automation_id}/delete",
+      "title": "Delete an automation"
     },
     {
-      "adminOnly": true,
+      "adminOnly": false,
       "annotations": {
         "destructiveHint": false,
         "openWorldHint": false,
         "readOnlyHint": false,
-        "title": "Put back a deleted automation (admin)"
+        "title": "Put back a deleted automation"
       },
       "description": "One deleted in the last few minutes, with its steps and conditions.",
       "inputSchema": {
@@ -2474,16 +2474,16 @@
         "type": "object"
       },
       "name": "automation_restore",
-      "route": "POST /api/admin/automations/{automation_id}/restore",
-      "title": "Put back a deleted automation (admin)"
+      "route": "POST /api/automations/{automation_id}/restore",
+      "title": "Put back a deleted automation"
     },
     {
-      "adminOnly": true,
+      "adminOnly": false,
       "annotations": {
         "destructiveHint": false,
         "openWorldHint": false,
         "readOnlyHint": false,
-        "title": "Try an automation now (admin)"
+        "title": "Try an automation now"
       },
       "description": "Does its steps whether or not it is switched on, and whatever its conditions say.",
       "inputSchema": {
@@ -2504,16 +2504,16 @@
         "type": "object"
       },
       "name": "automation_run",
-      "route": "POST /api/admin/automations/{automation_id}/run",
-      "title": "Try an automation now (admin)"
+      "route": "POST /api/automations/{automation_id}/run",
+      "title": "Try an automation now"
     },
     {
-      "adminOnly": true,
+      "adminOnly": false,
       "annotations": {
         "destructiveHint": false,
         "openWorldHint": false,
         "readOnlyHint": false,
-        "title": "Change an automation (admin)"
+        "title": "Change an automation"
       },
       "description": "Everything about it is replaced by what you send.",
       "inputSchema": {
@@ -2696,8 +2696,8 @@
         "type": "object"
       },
       "name": "automation_update",
-      "route": "POST /api/admin/automations/{automation_id}",
-      "title": "Change an automation (admin)"
+      "route": "POST /api/automations/{automation_id}",
+      "title": "Change an automation"
     },
     {
       "adminOnly": false,
@@ -2773,12 +2773,12 @@
       "title": "A login link for yourself"
     },
     {
-      "adminOnly": true,
+      "adminOnly": false,
       "annotations": {
         "destructiveHint": false,
         "openWorldHint": false,
         "readOnlyHint": false,
-        "title": "Add a device (admin)"
+        "title": "Add a device"
       },
       "description": "By found_id or by address. An Apple TV then has to be paired; a HomePod works at once if its Home lets people on the same network use it.",
       "inputSchema": {
@@ -2789,7 +2789,7 @@
             "type": "string"
           },
           "found_id": {
-            "description": "A found device's id, from GET /api/admin/devices/found.",
+            "description": "A found device's id, from GET /api/devices/found.",
             "type": "string"
           },
           "name": {
@@ -2800,8 +2800,8 @@
         "type": "object"
       },
       "name": "device_add",
-      "route": "POST /api/admin/devices",
-      "title": "Add a device (admin)"
+      "route": "POST /api/devices",
+      "title": "Add a device"
     },
     {
       "adminOnly": false,
@@ -2834,12 +2834,12 @@
       "title": "The apps on an Apple TV"
     },
     {
-      "adminOnly": true,
+      "adminOnly": false,
       "annotations": {
         "destructiveHint": true,
         "openWorldHint": false,
         "readOnlyHint": false,
-        "title": "Forget a device (admin)"
+        "title": "Forget a device"
       },
       "description": "Its pairing goes with it. It can be put back for a few minutes.",
       "inputSchema": {
@@ -2856,8 +2856,8 @@
         "type": "object"
       },
       "name": "device_forget",
-      "route": "POST /api/admin/devices/{device_id}/delete",
-      "title": "Forget a device (admin)"
+      "route": "POST /api/devices/{device_id}/delete",
+      "title": "Forget a device"
     },
     {
       "adminOnly": false,
@@ -2924,7 +2924,7 @@
         "additionalProperties": false,
         "properties": {
           "app": {
-            "description": "An app's id, from GET /api/devices/{device_id}/apps, or a link an app opens (https://www.youtube.com/watch?v=...).",
+            "description": "An app's id, from GET /api/devices/{device_id}/apps, or a link an app opens (https://www.youtube.com/watch?v=..., https://music.apple.com/..., or an app's own scheme).",
             "type": "string"
           },
           "device_id": {
@@ -2943,12 +2943,12 @@
       "title": "Open an app or a link"
     },
     {
-      "adminOnly": true,
+      "adminOnly": false,
       "annotations": {
         "destructiveHint": false,
         "openWorldHint": false,
         "readOnlyHint": false,
-        "title": "Stop pairing (admin)"
+        "title": "Stop pairing"
       },
       "description": "Takes the PIN off the screen.",
       "inputSchema": {
@@ -2965,16 +2965,16 @@
         "type": "object"
       },
       "name": "device_pair_cancel",
-      "route": "POST /api/admin/devices/{device_id}/pair/cancel",
-      "title": "Stop pairing (admin)"
+      "route": "POST /api/devices/{device_id}/pair/cancel",
+      "title": "Stop pairing"
     },
     {
-      "adminOnly": true,
+      "adminOnly": false,
       "annotations": {
         "destructiveHint": false,
         "openWorldHint": false,
         "readOnlyHint": false,
-        "title": "Finish pairing with the PIN (admin)"
+        "title": "Finish pairing with the PIN"
       },
       "description": "A PIN is good for one try: after a wrong one, start again.",
       "inputSchema": {
@@ -2997,16 +2997,16 @@
         "type": "object"
       },
       "name": "device_pair_finish",
-      "route": "POST /api/admin/devices/{device_id}/pair/finish",
-      "title": "Finish pairing with the PIN (admin)"
+      "route": "POST /api/devices/{device_id}/pair/finish",
+      "title": "Finish pairing with the PIN"
     },
     {
-      "adminOnly": true,
+      "adminOnly": false,
       "annotations": {
         "destructiveHint": false,
         "openWorldHint": false,
         "readOnlyHint": false,
-        "title": "Show a PIN on the device (admin)"
+        "title": "Show a PIN on the device"
       },
       "description": "The Apple TV shows a PIN for about two minutes. Send it to .../pair/finish.",
       "inputSchema": {
@@ -3032,8 +3032,8 @@
         "type": "object"
       },
       "name": "device_pair_start",
-      "route": "POST /api/admin/devices/{device_id}/pair",
-      "title": "Show a PIN on the device (admin)"
+      "route": "POST /api/devices/{device_id}/pair",
+      "title": "Show a PIN on the device"
     },
     {
       "adminOnly": false,
@@ -3101,12 +3101,12 @@
       "title": "Press a button"
     },
     {
-      "adminOnly": true,
+      "adminOnly": false,
       "annotations": {
         "destructiveHint": false,
         "openWorldHint": false,
         "readOnlyHint": false,
-        "title": "Rename a device (admin)"
+        "title": "Rename a device"
       },
       "description": "Here, not on the device itself.",
       "inputSchema": {
@@ -3135,16 +3135,16 @@
         "type": "object"
       },
       "name": "device_rename",
-      "route": "POST /api/admin/devices/{device_id}/rename",
-      "title": "Rename a device (admin)"
+      "route": "POST /api/devices/{device_id}/rename",
+      "title": "Rename a device"
     },
     {
-      "adminOnly": true,
+      "adminOnly": false,
       "annotations": {
         "destructiveHint": false,
         "openWorldHint": false,
         "readOnlyHint": false,
-        "title": "Put back a forgotten device (admin)"
+        "title": "Put back a forgotten device"
       },
       "description": "With its pairing, while the deletion can still be undone.",
       "inputSchema": {
@@ -3161,8 +3161,8 @@
         "type": "object"
       },
       "name": "device_restore",
-      "route": "POST /api/admin/devices/{device_id}/restore",
-      "title": "Put back a forgotten device (admin)"
+      "route": "POST /api/devices/{device_id}/restore",
+      "title": "Put back a forgotten device"
     },
     {
       "adminOnly": false,
@@ -3437,12 +3437,12 @@
       "title": "Type on the device"
     },
     {
-      "adminOnly": true,
+      "adminOnly": false,
       "annotations": {
         "destructiveHint": false,
         "openWorldHint": false,
         "readOnlyHint": true,
-        "title": "Devices on the network that are not added (admin)"
+        "title": "Devices on the network that are not added"
       },
       "description": "Heard so far: the server listens all the time. Another app's or a neighbor's device is not listed, only Apple TVs and HomePods.",
       "inputSchema": {
@@ -3451,8 +3451,8 @@
         "type": "object"
       },
       "name": "devices_found",
-      "route": "GET /api/admin/devices/found",
-      "title": "Devices on the network that are not added (admin)"
+      "route": "GET /api/devices/found",
+      "title": "Devices on the network that are not added"
     },
     {
       "adminOnly": false,
@@ -4724,12 +4724,12 @@
       "title": "The scenes"
     },
     {
-      "adminOnly": true,
+      "adminOnly": false,
       "annotations": {
         "destructiveHint": false,
         "openWorldHint": false,
         "readOnlyHint": false,
-        "title": "Make a schedule (admin)"
+        "title": "Make a schedule"
       },
       "description": "Weekly, with days and time, or once, with at. It starts within half a minute of its time. One that is more than 10 minutes late, because the server was not running, is skipped.",
       "inputSchema": {
@@ -4873,16 +4873,16 @@
         "type": "object"
       },
       "name": "schedule_create",
-      "route": "POST /api/admin/schedules",
-      "title": "Make a schedule (admin)"
+      "route": "POST /api/schedules",
+      "title": "Make a schedule"
     },
     {
-      "adminOnly": true,
+      "adminOnly": false,
       "annotations": {
         "destructiveHint": true,
         "openWorldHint": false,
         "readOnlyHint": false,
-        "title": "Delete a schedule (admin)"
+        "title": "Delete a schedule"
       },
       "description": "It can be put back for a few minutes.",
       "inputSchema": {
@@ -4899,16 +4899,16 @@
         "type": "object"
       },
       "name": "schedule_delete",
-      "route": "POST /api/admin/schedules/{schedule_id}/delete",
-      "title": "Delete a schedule (admin)"
+      "route": "POST /api/schedules/{schedule_id}/delete",
+      "title": "Delete a schedule"
     },
     {
-      "adminOnly": true,
+      "adminOnly": false,
       "annotations": {
         "destructiveHint": false,
         "openWorldHint": false,
         "readOnlyHint": false,
-        "title": "Put back a deleted schedule (admin)"
+        "title": "Put back a deleted schedule"
       },
       "description": "One deleted in the last few minutes. What it missed meanwhile stays missed.",
       "inputSchema": {
@@ -4925,16 +4925,16 @@
         "type": "object"
       },
       "name": "schedule_restore",
-      "route": "POST /api/admin/schedules/{schedule_id}/restore",
-      "title": "Put back a deleted schedule (admin)"
+      "route": "POST /api/schedules/{schedule_id}/restore",
+      "title": "Put back a deleted schedule"
     },
     {
-      "adminOnly": true,
+      "adminOnly": false,
       "annotations": {
         "destructiveHint": false,
         "openWorldHint": false,
         "readOnlyHint": false,
-        "title": "Change a schedule (admin)"
+        "title": "Change a schedule"
       },
       "description": "Everything about it is replaced by what you send.",
       "inputSchema": {
@@ -5090,8 +5090,8 @@
         "type": "object"
       },
       "name": "schedule_update",
-      "route": "POST /api/admin/schedules/{schedule_id}",
-      "title": "Change a schedule (admin)"
+      "route": "POST /api/schedules/{schedule_id}",
+      "title": "Change a schedule"
     },
     {
       "adminOnly": false,

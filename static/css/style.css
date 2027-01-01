@@ -924,6 +924,20 @@ body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-ins
 .remote-volume-text { flex: none; width: 3rem; text-align: end; font-variant-numeric: tabular-nums; }
 #remote-position, #remote-total { font-variant-numeric: tabular-nums; }
 
+/* Everything that plays in the house (js/now_playing.js). */
+.now-playing-row { position: relative; display: flex; align-items: center; gap: 0.75rem; padding: 0.6rem; overflow: hidden; }
+.now-playing-chosen { box-shadow: inset 0 0 0 2px var(--app-accent); }
+.now-playing-choose { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 0.75rem; padding: 0; border: 0; background: transparent; color: inherit; text-align: start; }
+.now-playing-art { position: relative; flex: none; display: flex; align-items: center; justify-content: center; width: 3.5rem; height: 3.5rem; overflow: hidden; border-radius: var(--app-radius); background: var(--app-surface); color: var(--bs-secondary-color); font-size: 1.5rem; }
+.now-playing-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.now-playing-words { min-width: 0; display: flex; flex-direction: column; }
+.now-playing-title, .now-playing-detail { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.now-playing-title { font-weight: 600; }
+.now-playing-detail:empty { display: none; }
+.now-playing-bar { position: absolute; inset-inline-start: 0; bottom: 0; height: 3px; background: var(--app-accent); }
+.remote-link { flex: 1 1 16rem; width: auto; }
+.remote-link-device { flex: 0 1 auto; width: auto; max-width: 100%; }
+
 /* The pad: a ring with an arrow at each edge and OK in the middle. Each arrow
    is the quarter of the ring it points at, so a thumb need not aim. */
 .remote-pad {

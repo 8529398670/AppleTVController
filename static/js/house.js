@@ -23,16 +23,17 @@ const House = {
 		// "/" opens the remote where there is one.
 		Nav.fallback = "remote";
 		[ "remote" , "scenes" , "automations" , "schedules" , "history" ].forEach( ( name ) => Dom.show( Dom.get( name + "-panel" ) , true ) );
-		if ( this.admin() ) Dom.show( Dom.get( "devices-panel" ) , true );
+		if ( this.canEdit() ) Dom.show( Dom.get( "devices-panel" ) , true );
 		await this.load();
 		const starting = [ Remote.init() , Scenes.init() , Automations.init() , Schedules.init() , WatchHistory.init() ];
-		if ( this.admin() ) starting.push( Devices.init() );
+		if ( this.canEdit() ) starting.push( Devices.init() );
 		await Promise.all( starting );
 		this.loadApps();
 	},
 
-	admin() {
-		return App.isAdmin( this.me );
+	// Everyone who may use the remote may change the rest too. Viewers look.
+	canEdit() {
+		return this.me.role !== "viewer";
 	},
 
 	// Names for everything that shows one. Devices and scenes are few.

@@ -16,6 +16,8 @@ const Remote = {
 	seeking: false,
 	sliding: false,
 	typing: false,
+	// The TV picked for links, until another device is chosen.
+	linkTo: null,
 	appList: null,
 	appsOf: null,
 
@@ -27,6 +29,8 @@ const Remote = {
 		this.wireSliders();
 		this.wireText();
 		this.wireApps();
+		this.wireLink();
+		NowPlaying.init();
 		Dom.onPress( Dom.get( "remote-power" ) , () => {
 			const device = this.device();
 			return this.send( "power" , { on: !this.isOn( device ) } );
@@ -59,6 +63,7 @@ const Remote = {
 
 	choose( id ) {
 		this.chosen = id;
+		this.linkTo = null;
 		localStorage.setItem( this.storageKey , id );
 		this.typing = false;
 		this.closeApps();
@@ -263,7 +268,6 @@ const Remote = {
 		});
 		Dom.onPress( Dom.get( "remote-apps-refresh" ) , () => this.loadApps( true ) );
 		Dom.get( "remote-apps-search" ).addEventListener( "input" , () => this.paintAppList() );
-		Dom.onPress( Dom.get( "remote-link" ) , () => this.openLink() );
 	},
 
 	closeApps() {
@@ -324,14 +328,46 @@ const Remote = {
 		} catch ( error ) { App.showError( error.message ); }
 	},
 
-	openLink() {
-		const id = this.chosen;
-		return Dom.form( {
-			title: House.fill( "remote.link_heading" , { device: this.device().name } ),
-			submit: I18n.get( "remote.link_submit" ),
-			fields: [ { name: "app" , label: I18n.get( "remote.link_label" ) , type: "url" , required: true , maxLength: 2000 , help: I18n.get( "remote.link_help" ) } ],
-			save: ( values ) => Api.deviceDo( id , "launch" , values ),
+	// ---- opening a link ----
+
+	wireLink() {
+		const input = Dom.get( "remote-link" );
+		const button = Dom.get( "remote-link-open" );
+		Dom.get( "remote-link-device" ).addEventListener( "change" , ( event ) => { this.linkTo = event.target.value; } );
+		Dom.get( "remote-link-form" ).addEventListener( "submit" , ( event ) => {
+			event.preventDefault();
+			Dom.busy( button , async () => {
+				const link = this.findLink( input.value );
+				if ( !link ) { input.focus(); return; }
+				const id = Dom.get( "remote-link-device" ).value;
+				try {
+					await Api.deviceDo( id , "launch" , { app: link } );
+					input.value = "";
+					Dom.toast( House.fill( "remote.link_sent" , { device: House.deviceName( id ) } ) , "ok" );
+				} catch ( error ) { Dom.toast( Dom.worded( error ) , "error" ); }
+			});
 		});
+	},
+
+	// A share sheet often copies words around the link: only the link is sent.
+	findLink( text ) {
+		const found = text.match( /[a-z][a-z0-9+.-]*:\/\/\S+/i );
+		return found ? found[ 0 ] : text.trim();
+	},
+
+	// Every TV that opens links, the chosen one first choice.
+	paintLink() {
+		const tvs = House.devices.filter( ( device ) => device.status === "connected" && device.can.includes( "launch" ) );
+		Dom.show( Dom.get( "remote-link-card" ) , tvs.length > 0 );
+		if ( !tvs.length ) return;
+		const picker = Dom.get( "remote-link-device" );
+		const options = tvs.map( ( device ) => device.id + device.name ).join( "|" );
+		if ( picker.dataset.options !== options ) {
+			picker.dataset.options = options;
+			Dom.swap( picker , ...tvs.map( ( device ) => Dom.el( "option" , { text: device.name , attrs: { value: device.id } } ) ) );
+		}
+		const wanted = [ this.linkTo , this.chosen ].find( ( id ) => tvs.some( ( device ) => device.id === id ) );
+		picker.value = wanted || tvs[ 0 ].id;
 	},
 
 	// ---- what it shows ----
@@ -339,10 +375,11 @@ const Remote = {
 	paint() {
 		const any = House.devices.length > 0;
 		Dom.show( Dom.get( "remote-none" ) , !any );
-		Dom.show( Dom.get( "remote-none-add" ) , House.admin() );
+		Dom.show( Dom.get( "remote-none-add" ) , House.canEdit() );
 		Dom.show( Dom.get( "remote-body" ) , any );
 		if ( !any ) return;
 		if ( !this.device() ) this.chosen = ( House.devices.find( ( each ) => each.kind === "apple_tv" ) || House.devices[ 0 ] ).id;
+		NowPlaying.sync();
 		const device = this.device();
 		this.paintPicker();
 		this.paintProblem( device );
@@ -368,6 +405,7 @@ const Remote = {
 		this.paintText( device );
 		this.paintScenes();
 		this.paintApps( device , tv );
+		this.paintLink();
 	},
 
 	paintPicker() {
@@ -386,7 +424,7 @@ const Remote = {
 		Dom.show( box , device.status !== "connected" );
 		if ( device.status === "connected" ) return;
 		Dom.text( Dom.get( "remote-problem-text" ) , House.fill( "remote." + device.status , { device: device.name } ) );
-		Dom.show( Dom.get( "remote-problem-pair" ) , device.status === "unpaired" && House.admin() );
+		Dom.show( Dom.get( "remote-problem-pair" ) , device.status === "unpaired" && House.canEdit() );
 	},
 
 	// "Show · S2 E5", or "Artist · Album". Also the History screen's.
@@ -441,7 +479,9 @@ const Remote = {
 	},
 
 	tick() {
-		if ( this.seeking || !this.showing() ) return;
+		if ( !this.showing() ) return;
+		NowPlaying.tick();
+		if ( this.seeking ) return;
 		const device = this.device();
 		const playing = device && device.playing;
 		const known = Boolean( playing ) && playing.state !== "idle" && playing.position !== null && playing.total > 0;

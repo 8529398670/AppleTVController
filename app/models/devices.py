@@ -19,7 +19,7 @@ from app.models.house import HouseError
 MAX_DEVICES = 40
 MAX_FAVORITES = 24
 MAX_APPS = 400
-APP_MAX = 500
+APP_MAX = 2000
 
 
 class AlreadyAddedError( HouseError ):
@@ -40,8 +40,12 @@ def clean_address( value: str ) -> str:
 
 
 def clean_app( value: str ) -> str:
-	"""An app's id (com.netflix.Netflix) or a link an app opens."""
+	"""An app's id (com.netflix.Netflix) or a link an app opens. A web
+	address may leave out its https://."""
 	app = value.strip()
+	host , slash , _rest = app.partition( "/" )
+	if slash and "." in host and ":" not in host:
+		app = "https://" + app
 	if not app or len( app ) > APP_MAX or any( ord( each ) < 33 or ord( each ) == 127 for each in app ):
 		raise HouseError( f"app must be an app id or a link, up to {APP_MAX} characters with no spaces" )
 	return app

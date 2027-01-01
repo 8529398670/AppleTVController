@@ -1,4 +1,4 @@
-// The Devices screen, for admins: what was found on the network, adding it,
+// The Devices screen: what was found on the network, adding it,
 // and pairing it with the PIN the TV shows.
 const Devices = {
 	async init() {
@@ -52,7 +52,7 @@ const Devices = {
 	async rename( device , name ) {
 		const previous = device.name;
 		const set = async ( to , expect ) => {
-			await Api.deviceAdmin( device.id , "rename" , { name: to , expect: expect } );
+			await Api.deviceDo( device.id , "rename" , { name: to , expect: expect } );
 			await House.load();
 			Remote.paint();
 		};
@@ -66,7 +66,7 @@ const Devices = {
 	// Its pairing is kept for the few minutes it can be put back in.
 	async forget( device ) {
 		const act = async ( what ) => {
-			await Api.deviceAdmin( device.id , what );
+			await Api.deviceDo( device.id , what );
 			await this.refreshBoth();
 		};
 		try {
@@ -128,11 +128,11 @@ const Devices = {
 	// A wrong PIN ends that try on the TV, so it is asked for another at once.
 	async finishPair( device , protocol , pin ) {
 		try {
-			return await Api.deviceAdmin( device.id , "pair/finish" , { pin: pin } );
+			return await Api.deviceDo( device.id , "pair/finish" , { pin: pin } );
 		} catch ( error ) {
 			// 400: not digits, which the TV never heard of.
 			if ( error.status !== 409 ) throw error;
-			await Api.deviceAdmin( device.id , "pair" , { protocol: protocol } );
+			await Api.deviceDo( device.id , "pair" , { protocol: protocol } );
 			Dom.get( "form-modal-field-0" ).value = "";
 			throw new Error( House.fill( "devices.pin_again" , { problem: Dom.worded( error ) } ) );
 		}
@@ -142,7 +142,7 @@ const Devices = {
 	// dialog takes the PIN off the TV.
 	async pair( device , protocol ) {
 		try {
-			await Api.deviceAdmin( device.id , "pair" , { protocol: protocol } );
+			await Api.deviceDo( device.id , "pair" , { protocol: protocol } );
 		} catch ( error ) {
 			App.showError( error.message );
 			return;
@@ -155,7 +155,7 @@ const Devices = {
 		});
 		if ( !done ) {
 			// Already gone if the TV gave up first: nothing to tell.
-			try { await Api.deviceAdmin( device.id , "pair/cancel" ); } catch ( error ) { /* nothing was waiting */ }
+			try { await Api.deviceDo( device.id , "pair/cancel" ); } catch ( error ) { /* nothing was waiting */ }
 			return;
 		}
 		await this.refresh();

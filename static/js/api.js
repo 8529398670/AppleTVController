@@ -339,15 +339,13 @@ const Api = {
 	deviceSpeakers( id )            { return this.request( "/api/devices/" + encodeURIComponent( id ) + "/speakers" ); },
 	deviceText( id )                { return this.request( "/api/devices/" + encodeURIComponent( id ) + "/text" ); },
 	artworkPath( id , artworkId )   { return "/api/devices/" + encodeURIComponent( id ) + "/artwork" + this.query( { v: artworkId } ); },
-	foundDevices()                  { return this.request( "/api/admin/devices/found" ); },
-	addDevice( wanted )             { return this.post( "/api/admin/devices" , wanted ); },
-	importPairings( content )       { return this.post( "/api/admin/devices/import" , { content: content } ); },
-	deviceAdmin( id , what , body ) { return this.post( "/api/admin/devices/" + encodeURIComponent( id ) + "/" + what , body ); },
-	// kind is scenes, schedules or automations. Anyone may change a scene, and
-	// only an admin the other two, so their changes are under /api/admin.
+	foundDevices()                  { return this.request( "/api/devices/found" ); },
+	addDevice( wanted )             { return this.post( "/api/devices" , wanted ); },
+	importPairings( content )       { return this.post( "/api/devices/import" , { content: content } ); },
+	// kind is scenes, schedules or automations.
 	houseList( kind )               { return this.request( "/api/" + kind ); },
 	housePath( kind , id , what ) {
-		return ( kind === "scenes" ? "/api/" : "/api/admin/" ) + kind + ( id ? "/" + encodeURIComponent( id ) : "" ) + ( what ? "/" + what : "" );
+		return "/api/" + kind + ( id ? "/" + encodeURIComponent( id ) : "" ) + ( what ? "/" + what : "" );
 	},
 	houseSave( kind , id , wanted ) { return this.post( this.housePath( kind , id ) , wanted ); },
 	houseDo( kind , id , what , body ) { return this.post( this.housePath( kind , id , what ) , body ); },

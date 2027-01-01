@@ -57,26 +57,26 @@ Every tool POST /mcp offers. Written by scripts/api_docs.sh from the registered 
 | [`admin_switch_on_invite_link`](#admin_switch_on_invite_link) | [`POST /api/admin/invite-links/{link_id}/switch-on`](api.md#post-apiadmininvite-linkslink_idswitch-on) | admin keys | Switch an invite link back on (admin) |
 | [`admin_switch_on_invite_link_bulk`](#admin_switch_on_invite_link_bulk) | [`POST /api/bulk/admin/invite-links/switch-on`](api.md#post-apibulkadmininvite-linksswitch-on) | admin keys | Switch an invite link back on, for many at once (admin) |
 | [`admin_sync_mirror`](#admin_sync_mirror) | [`POST /api/admin/mirrors/{mirror_id}/sync`](api.md#post-apiadminmirrorsmirror_idsync) | admin keys | Bring a mirror up to date now (admin) |
-| [`automation_create`](#automation_create) | [`POST /api/admin/automations`](api.md#post-apiadminautomations) | admin keys | Make an automation (admin) |
-| [`automation_delete`](#automation_delete) | [`POST /api/admin/automations/{automation_id}/delete`](api.md#post-apiadminautomationsautomation_iddelete) | admin keys | Delete an automation (admin) |
-| [`automation_restore`](#automation_restore) | [`POST /api/admin/automations/{automation_id}/restore`](api.md#post-apiadminautomationsautomation_idrestore) | admin keys | Put back a deleted automation (admin) |
-| [`automation_run`](#automation_run) | [`POST /api/admin/automations/{automation_id}/run`](api.md#post-apiadminautomationsautomation_idrun) | admin keys | Try an automation now (admin) |
-| [`automation_update`](#automation_update) | [`POST /api/admin/automations/{automation_id}`](api.md#post-apiadminautomationsautomation_id) | admin keys | Change an automation (admin) |
+| [`automation_create`](#automation_create) | [`POST /api/automations`](api.md#post-apiautomations) | any key | Make an automation |
+| [`automation_delete`](#automation_delete) | [`POST /api/automations/{automation_id}/delete`](api.md#post-apiautomationsautomation_iddelete) | any key | Delete an automation |
+| [`automation_restore`](#automation_restore) | [`POST /api/automations/{automation_id}/restore`](api.md#post-apiautomationsautomation_idrestore) | any key | Put back a deleted automation |
+| [`automation_run`](#automation_run) | [`POST /api/automations/{automation_id}/run`](api.md#post-apiautomationsautomation_idrun) | any key | Try an automation now |
+| [`automation_update`](#automation_update) | [`POST /api/automations/{automation_id}`](api.md#post-apiautomationsautomation_id) | any key | Change an automation |
 | [`automations_list`](#automations_list) | [`GET /api/automations`](api.md#get-apiautomations) | any key | The automations |
 | [`cancel_my_login_link`](#cancel_my_login_link) | [`POST /api/account/login-link/cancel`](api.md#post-apiaccountlogin-linkcancel) | any key | Stop your own login link working |
 | [`create_my_login_link`](#create_my_login_link) | [`POST /api/account/login-link`](api.md#post-apiaccountlogin-link) | any key | A login link for yourself |
-| [`device_add`](#device_add) | [`POST /api/admin/devices`](api.md#post-apiadmindevices) | admin keys | Add a device (admin) |
+| [`device_add`](#device_add) | [`POST /api/devices`](api.md#post-apidevices) | any key | Add a device |
 | [`device_apps`](#device_apps) | [`GET /api/devices/{device_id}/apps`](api.md#get-apidevicesdevice_idapps) | any key | The apps on an Apple TV |
-| [`device_forget`](#device_forget) | [`POST /api/admin/devices/{device_id}/delete`](api.md#post-apiadmindevicesdevice_iddelete) | admin keys | Forget a device (admin) |
+| [`device_forget`](#device_forget) | [`POST /api/devices/{device_id}/delete`](api.md#post-apidevicesdevice_iddelete) | any key | Forget a device |
 | [`device_get`](#device_get) | [`GET /api/devices/{device_id}`](api.md#get-apidevicesdevice_id) | any key | One device |
 | [`device_get_text`](#device_get_text) | [`GET /api/devices/{device_id}/text`](api.md#get-apidevicesdevice_idtext) | any key | What is typed in the open text field |
 | [`device_launch`](#device_launch) | [`POST /api/devices/{device_id}/launch`](api.md#post-apidevicesdevice_idlaunch) | any key | Open an app or a link |
-| [`device_pair_cancel`](#device_pair_cancel) | [`POST /api/admin/devices/{device_id}/pair/cancel`](api.md#post-apiadmindevicesdevice_idpaircancel) | admin keys | Stop pairing (admin) |
-| [`device_pair_finish`](#device_pair_finish) | [`POST /api/admin/devices/{device_id}/pair/finish`](api.md#post-apiadmindevicesdevice_idpairfinish) | admin keys | Finish pairing with the PIN (admin) |
-| [`device_pair_start`](#device_pair_start) | [`POST /api/admin/devices/{device_id}/pair`](api.md#post-apiadmindevicesdevice_idpair) | admin keys | Show a PIN on the device (admin) |
+| [`device_pair_cancel`](#device_pair_cancel) | [`POST /api/devices/{device_id}/pair/cancel`](api.md#post-apidevicesdevice_idpaircancel) | any key | Stop pairing |
+| [`device_pair_finish`](#device_pair_finish) | [`POST /api/devices/{device_id}/pair/finish`](api.md#post-apidevicesdevice_idpairfinish) | any key | Finish pairing with the PIN |
+| [`device_pair_start`](#device_pair_start) | [`POST /api/devices/{device_id}/pair`](api.md#post-apidevicesdevice_idpair) | any key | Show a PIN on the device |
 | [`device_press`](#device_press) | [`POST /api/devices/{device_id}/press`](api.md#post-apidevicesdevice_idpress) | any key | Press a button |
-| [`device_rename`](#device_rename) | [`POST /api/admin/devices/{device_id}/rename`](api.md#post-apiadmindevicesdevice_idrename) | admin keys | Rename a device (admin) |
-| [`device_restore`](#device_restore) | [`POST /api/admin/devices/{device_id}/restore`](api.md#post-apiadmindevicesdevice_idrestore) | admin keys | Put back a forgotten device (admin) |
+| [`device_rename`](#device_rename) | [`POST /api/devices/{device_id}/rename`](api.md#post-apidevicesdevice_idrename) | any key | Rename a device |
+| [`device_restore`](#device_restore) | [`POST /api/devices/{device_id}/restore`](api.md#post-apidevicesdevice_idrestore) | any key | Put back a forgotten device |
 | [`device_seek`](#device_seek) | [`POST /api/devices/{device_id}/seek`](api.md#post-apidevicesdevice_idseek) | any key | Go to a moment in what is playing |
 | [`device_set_favorites`](#device_set_favorites) | [`POST /api/devices/{device_id}/favorites`](api.md#post-apidevicesdevice_idfavorites) | any key | Choose the apps shown on the remote |
 | [`device_set_power`](#device_set_power) | [`POST /api/devices/{device_id}/power`](api.md#post-apidevicesdevice_idpower) | any key | Switch it on or off |
@@ -85,7 +85,7 @@ Every tool POST /mcp offers. Written by scripts/api_docs.sh from the registered 
 | [`device_sleep_timer`](#device_sleep_timer) | [`POST /api/devices/{device_id}/sleep-timer`](api.md#post-apidevicesdevice_idsleep-timer) | any key | Switch it off in a while |
 | [`device_speakers_list`](#device_speakers_list) | [`GET /api/devices/{device_id}/speakers`](api.md#get-apidevicesdevice_idspeakers) | any key | What an Apple TV can play through |
 | [`device_type`](#device_type) | [`POST /api/devices/{device_id}/text`](api.md#post-apidevicesdevice_idtext) | any key | Type on the device |
-| [`devices_found`](#devices_found) | [`GET /api/admin/devices/found`](api.md#get-apiadmindevicesfound) | admin keys | Devices on the network that are not added (admin) |
+| [`devices_found`](#devices_found) | [`GET /api/devices/found`](api.md#get-apidevicesfound) | any key | Devices on the network that are not added |
 | [`devices_list`](#devices_list) | [`GET /api/devices`](api.md#get-apidevices) | any key | The devices and what they are doing |
 | [`files_delete`](#files_delete) | [`POST /api/files/{file_id}/delete`](api.md#post-apifilesfile_iddelete) | any key | Delete a file |
 | [`files_delete_bulk`](#files_delete_bulk) | [`POST /api/bulk/files/delete`](api.md#post-apibulkfilesdelete) | any key | Delete a file, for many at once |
@@ -117,10 +117,10 @@ Every tool POST /mcp offers. Written by scripts/api_docs.sh from the registered 
 | [`scene_run`](#scene_run) | [`POST /api/scenes/{scene_id}/run`](api.md#post-apiscenesscene_idrun) | any key | Run a scene |
 | [`scene_update`](#scene_update) | [`POST /api/scenes/{scene_id}`](api.md#post-apiscenesscene_id) | any key | Change a scene |
 | [`scenes_list`](#scenes_list) | [`GET /api/scenes`](api.md#get-apiscenes) | any key | The scenes |
-| [`schedule_create`](#schedule_create) | [`POST /api/admin/schedules`](api.md#post-apiadminschedules) | admin keys | Make a schedule (admin) |
-| [`schedule_delete`](#schedule_delete) | [`POST /api/admin/schedules/{schedule_id}/delete`](api.md#post-apiadminschedulesschedule_iddelete) | admin keys | Delete a schedule (admin) |
-| [`schedule_restore`](#schedule_restore) | [`POST /api/admin/schedules/{schedule_id}/restore`](api.md#post-apiadminschedulesschedule_idrestore) | admin keys | Put back a deleted schedule (admin) |
-| [`schedule_update`](#schedule_update) | [`POST /api/admin/schedules/{schedule_id}`](api.md#post-apiadminschedulesschedule_id) | admin keys | Change a schedule (admin) |
+| [`schedule_create`](#schedule_create) | [`POST /api/schedules`](api.md#post-apischedules) | any key | Make a schedule |
+| [`schedule_delete`](#schedule_delete) | [`POST /api/schedules/{schedule_id}/delete`](api.md#post-apischedulesschedule_iddelete) | any key | Delete a schedule |
+| [`schedule_restore`](#schedule_restore) | [`POST /api/schedules/{schedule_id}/restore`](api.md#post-apischedulesschedule_idrestore) | any key | Put back a deleted schedule |
+| [`schedule_update`](#schedule_update) | [`POST /api/schedules/{schedule_id}`](api.md#post-apischedulesschedule_id) | any key | Change a schedule |
 | [`schedules_list`](#schedules_list) | [`GET /api/schedules`](api.md#get-apischedules) | any key | The schedules |
 | [`set_shortcuts`](#set_shortcuts) | [`POST /api/account/shortcuts`](api.md#post-apiaccountshortcuts) | any key | Change your keyboard shortcuts |
 | [`set_theme`](#set_theme) | [`POST /api/account/theme`](api.md#post-apiaccounttheme) | any key | Pick your theme |
@@ -980,7 +980,7 @@ Steps that name no device are done on the one that set it off. What an automatio
 
 |  |  |
 |---|---|
-| Route | [`POST /api/admin/automations`](api.md#post-apiadminautomations) |
+| Route | [`POST /api/automations`](api.md#post-apiautomations) |
 | Read only | no |
 | Destructive | no |
 
@@ -1018,7 +1018,7 @@ It can be put back for a few minutes.
 
 |  |  |
 |---|---|
-| Route | [`POST /api/admin/automations/{automation_id}/delete`](api.md#post-apiadminautomationsautomation_iddelete) |
+| Route | [`POST /api/automations/{automation_id}/delete`](api.md#post-apiautomationsautomation_iddelete) |
 | Read only | no |
 | Destructive | yes |
 
@@ -1034,7 +1034,7 @@ One deleted in the last few minutes, with its steps and conditions.
 
 |  |  |
 |---|---|
-| Route | [`POST /api/admin/automations/{automation_id}/restore`](api.md#post-apiadminautomationsautomation_idrestore) |
+| Route | [`POST /api/automations/{automation_id}/restore`](api.md#post-apiautomationsautomation_idrestore) |
 | Read only | no |
 | Destructive | no |
 
@@ -1050,7 +1050,7 @@ Does its steps whether or not it is switched on, and whatever its conditions say
 
 |  |  |
 |---|---|
-| Route | [`POST /api/admin/automations/{automation_id}/run`](api.md#post-apiadminautomationsautomation_idrun) |
+| Route | [`POST /api/automations/{automation_id}/run`](api.md#post-apiautomationsautomation_idrun) |
 | Read only | no |
 | Destructive | no |
 
@@ -1067,7 +1067,7 @@ Everything about it is replaced by what you send.
 
 |  |  |
 |---|---|
-| Route | [`POST /api/admin/automations/{automation_id}`](api.md#post-apiadminautomationsautomation_id) |
+| Route | [`POST /api/automations/{automation_id}`](api.md#post-apiautomationsautomation_id) |
 | Read only | no |
 | Destructive | no |
 
@@ -1154,7 +1154,7 @@ By found_id or by address. An Apple TV then has to be paired; a HomePod works at
 
 |  |  |
 |---|---|
-| Route | [`POST /api/admin/devices`](api.md#post-apiadmindevices) |
+| Route | [`POST /api/devices`](api.md#post-apidevices) |
 | Read only | no |
 | Destructive | no |
 
@@ -1163,7 +1163,7 @@ By found_id or by address. An Apple TV then has to be paired; a HomePod works at
 | Field | Type | Required | Limits | Description |
 |---|---|---|---|---|
 | `address` | string | no |  | Or its IPv4 address, for one that is not found by itself. |
-| `found_id` | string | no |  | A found device's id, from GET /api/admin/devices/found. |
+| `found_id` | string | no |  | A found device's id, from GET /api/devices/found. |
 | `name` | string | no |  | Left out: what the device calls itself. |
 
 ## device_apps
@@ -1189,7 +1189,7 @@ Its pairing goes with it. It can be put back for a few minutes.
 
 |  |  |
 |---|---|
-| Route | [`POST /api/admin/devices/{device_id}/delete`](api.md#post-apiadmindevicesdevice_iddelete) |
+| Route | [`POST /api/devices/{device_id}/delete`](api.md#post-apidevicesdevice_iddelete) |
 | Read only | no |
 | Destructive | yes |
 
@@ -1245,7 +1245,7 @@ Needs the companion pairing. Answers 409, with the reason, when the device is as
 
 | Field | Type | Required | Limits | Description |
 |---|---|---|---|---|
-| `app` | string | yes |  | An app's id, from GET /api/devices/{device_id}/apps, or a link an app opens (https://www.youtube.com/watch?v=...). |
+| `app` | string | yes |  | An app's id, from GET /api/devices/{device_id}/apps, or a link an app opens (https://www.youtube.com/watch?v=..., https://music.apple.com/..., or an app's own scheme). |
 | `device_id` | string | yes |  | The device's id, from GET /api/devices (devices_list over MCP). |
 
 ## device_pair_cancel
@@ -1254,7 +1254,7 @@ Takes the PIN off the screen.
 
 |  |  |
 |---|---|
-| Route | [`POST /api/admin/devices/{device_id}/pair/cancel`](api.md#post-apiadmindevicesdevice_idpaircancel) |
+| Route | [`POST /api/devices/{device_id}/pair/cancel`](api.md#post-apidevicesdevice_idpaircancel) |
 | Read only | no |
 | Destructive | no |
 
@@ -1270,7 +1270,7 @@ A PIN is good for one try: after a wrong one, start again.
 
 |  |  |
 |---|---|
-| Route | [`POST /api/admin/devices/{device_id}/pair/finish`](api.md#post-apiadmindevicesdevice_idpairfinish) |
+| Route | [`POST /api/devices/{device_id}/pair/finish`](api.md#post-apidevicesdevice_idpairfinish) |
 | Read only | no |
 | Destructive | no |
 
@@ -1287,7 +1287,7 @@ The Apple TV shows a PIN for about two minutes. Send it to .../pair/finish.
 
 |  |  |
 |---|---|
-| Route | [`POST /api/admin/devices/{device_id}/pair`](api.md#post-apiadmindevicesdevice_idpair) |
+| Route | [`POST /api/devices/{device_id}/pair`](api.md#post-apidevicesdevice_idpair) |
 | Read only | no |
 | Destructive | no |
 
@@ -1322,7 +1322,7 @@ Here, not on the device itself.
 
 |  |  |
 |---|---|
-| Route | [`POST /api/admin/devices/{device_id}/rename`](api.md#post-apiadmindevicesdevice_idrename) |
+| Route | [`POST /api/devices/{device_id}/rename`](api.md#post-apidevicesdevice_idrename) |
 | Read only | no |
 | Destructive | no |
 
@@ -1340,7 +1340,7 @@ With its pairing, while the deletion can still be undone.
 
 |  |  |
 |---|---|
-| Route | [`POST /api/admin/devices/{device_id}/restore`](api.md#post-apiadmindevicesdevice_idrestore) |
+| Route | [`POST /api/devices/{device_id}/restore`](api.md#post-apidevicesdevice_idrestore) |
 | Read only | no |
 | Destructive | no |
 
@@ -1493,7 +1493,7 @@ Heard so far: the server listens all the time. Another app's or a neighbor's dev
 
 |  |  |
 |---|---|
-| Route | [`GET /api/admin/devices/found`](api.md#get-apiadmindevicesfound) |
+| Route | [`GET /api/devices/found`](api.md#get-apidevicesfound) |
 | Read only | yes |
 | Destructive | no |
 
@@ -2063,7 +2063,7 @@ Weekly, with days and time, or once, with at. It starts within half a minute of 
 
 |  |  |
 |---|---|
-| Route | [`POST /api/admin/schedules`](api.md#post-apiadminschedules) |
+| Route | [`POST /api/schedules`](api.md#post-apischedules) |
 | Read only | no |
 | Destructive | no |
 
@@ -2097,7 +2097,7 @@ It can be put back for a few minutes.
 
 |  |  |
 |---|---|
-| Route | [`POST /api/admin/schedules/{schedule_id}/delete`](api.md#post-apiadminschedulesschedule_iddelete) |
+| Route | [`POST /api/schedules/{schedule_id}/delete`](api.md#post-apischedulesschedule_iddelete) |
 | Read only | no |
 | Destructive | yes |
 
@@ -2113,7 +2113,7 @@ One deleted in the last few minutes. What it missed meanwhile stays missed.
 
 |  |  |
 |---|---|
-| Route | [`POST /api/admin/schedules/{schedule_id}/restore`](api.md#post-apiadminschedulesschedule_idrestore) |
+| Route | [`POST /api/schedules/{schedule_id}/restore`](api.md#post-apischedulesschedule_idrestore) |
 | Read only | no |
 | Destructive | no |
 
@@ -2129,7 +2129,7 @@ Everything about it is replaced by what you send.
 
 |  |  |
 |---|---|
-| Route | [`POST /api/admin/schedules/{schedule_id}`](api.md#post-apiadminschedulesschedule_id) |
+| Route | [`POST /api/schedules/{schedule_id}`](api.md#post-apischedulesschedule_id) |
 | Read only | no |
 | Destructive | no |
 

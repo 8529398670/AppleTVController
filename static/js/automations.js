@@ -1,12 +1,12 @@
-// The Automations screen: when this happens, do these steps. Everyone sees
-// them; an admin makes and changes them.
+// The Automations screen: when this happens, do these steps. Everyone
+// makes and changes them; a viewer only sees them.
 const Automations = {
 	TRIGGERS: [ "headphones_connected" , "headphones_disconnected" , "playing_started" , "playing_paused" , "playing_stopped" , "app_opened" , "power_on" , "power_off" ],
 	rows: [],
 
 	async init() {
-		Dom.show( Dom.get( "automations-tools" ) , House.admin() );
-		Dom.show( Dom.get( "automations-actions" ) , House.admin() );
+		Dom.show( Dom.get( "automations-tools" ) , House.canEdit() );
+		Dom.show( Dom.get( "automations-actions" ) , House.canEdit() );
 		Dom.onPress( Dom.get( "automations-new" ) , () => this.edit( null ) );
 		Changes.watch( "automations" , { screen: "automations" , refresh: () => this.refresh() } );
 		await this.refresh();
@@ -39,7 +39,7 @@ const Automations = {
 			Dom.el( "td" , { text: House.saySteps( rule.steps ) } ),
 			Dom.el( "td" , { children: [ House.lastRun( rule ) ] } ),
 		];
-		if ( House.admin() ) cells.push( Dom.el( "td" , { children: [ Dom.rowActions( rule.name , [
+		if ( House.canEdit() ) cells.push( Dom.el( "td" , { children: [ Dom.rowActions( rule.name , [
 			House.button( I18n.get( "house.edit" ) , "secondary" , () => this.edit( rule ) ),
 			House.button( I18n.get( rule.enabled ? "house.turn_off" : "house.turn_on" ) , "secondary" , () => this.toggle( rule ) ),
 			House.button( I18n.get( "automations.try" ) , "secondary" , () => this.try( rule ) ),

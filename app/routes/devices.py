@@ -1,8 +1,7 @@
 """The devices and the remote: app/devices/ over HTTP and MCP.
 
-Anyone signed in to the house may use the remote. Adding, pairing, renaming and
-forgetting a device is an admin's, since a pairing controls the device for
-good. No route ever answers a pairing key.
+Anyone signed in to the house may use the remote, and add, pair, rename and
+forget devices. A viewer changes nothing. No route ever answers a pairing key.
 
 A device that is asleep, unplugged or refuses answers 409 with what it said:
 the request was fine, the device was not up to it."""
@@ -15,7 +14,7 @@ from msgspec import Meta
 from starlette.requests import Request
 from starlette.responses import Response
 
-from app.apidocs import ADMIN , PATH , QUERY , SESSION_ONLY , Reply , route
+from app.apidocs import PATH , QUERY , SESSION_ONLY , Reply , route
 from app.apidocs import Request as RequestType
 from app.core.db import BUCKET_DEVICES , BUCKET_SCHEDULES , Record
 from app.core.logs import KIND_ADMIN
@@ -134,6 +133,7 @@ class Device( Reply ):
 	headphones: Annotated[ list[ str ] , Meta( description="Headphones connected to it right now." ) ]
 	outputs: Annotated[ list[ str ] , Meta( description="Everything it plays through." ) ]
 	playing: Playing | None
+	group: Annotated[ str , Meta( description="Devices with the same one play the same sound together. Empty when it does not say." ) ]
 	app: AppName | None
 	typing: Annotated[ bool , Meta( description="A text field is open on the screen." ) ]
 	can: Annotated[ list[ str ] , Meta( description="What works right now: button names, and set_volume, speakers, seek, turn_on, turn_off, apps, launch, type, artwork." ) ]
@@ -143,6 +143,11 @@ class Device( Reply ):
 
 def _app_names( record: Record ) -> dict[ str , str ]:
 	return { each[ "id" ]: each[ "name" ] for each in record[ "apps" ] }
+
+
+def _group( request: Request , record: Record ) -> str:
+	found = hub_of( request ).discovery.current( record[ "identifier" ] , record[ "group_id" ] )
+	return found.playing_with if found is not None and found.present else ""
 
 
 def row( request: Request , record: Record , timers: dict[ str , str ] ) -> Device:
@@ -165,6 +170,7 @@ def row( request: Request , record: Record , timers: dict[ str , str ] ) -> Devi
 		headphones=[ each[ "name" ] for each in link.headphones() ] if link is not None and link.connection is not None else [] ,
 		outputs=[ each[ "name" ] for each in state[ "outputs" ] ] ,
 		playing=Playing( ** playing ) if playing else None ,
+		group=_group( request , record ) ,
 		app=AppName( id=app[ "id" ] , name=app[ "name" ] ) if app else None ,
 		typing=state[ "typing" ] , can=state[ "can" ] ,
 		favorites=[ AppName( id=each , name=names.get( each , each ) ) for each in record[ "favorites" ] ] ,
@@ -416,7 +422,7 @@ def list_apps( request: Request , body: ListApps ) -> AppList:
 
 
 class Launch( DevicePath ):
-	app: Annotated[ str , Meta( description="An app's id, from GET /api/devices/{device_id}/apps, or a link an app opens (https://www.youtube.com/watch?v=...)." ) ]
+	app: Annotated[ str , Meta( description="An app's id, from GET /api/devices/{device_id}/apps, or a link an app opens (https://www.youtube.com/watch?v=..., https://music.apple.com/..., or an app's own scheme)." ) ]
 
 
 @route(
@@ -528,8 +534,8 @@ class FoundList( Reply ):
 
 
 @route(
-	"GET /api/admin/devices/found" , summary="Devices on the network that are not added" ,
-	tag="Devices" , role=ADMIN , feature="devices" ,
+	"GET /api/devices/found" , summary="Devices on the network that are not added" ,
+	tag="Devices" , feature="devices" ,
 	description="Heard so far: the server listens all the time. Another app's or a neighbor's device is not listed, only Apple TVs and HomePods." ,
 	mcp="devices_found" , read_only=True , enabled=devices_on ,
 )
@@ -543,14 +549,14 @@ def list_found( request: Request ) -> FoundList:
 
 
 class AddDevice( RequestType ):
-	found_id: Annotated[ str , Meta( description="A found device's id, from GET /api/admin/devices/found." ) ] = ""
+	found_id: Annotated[ str , Meta( description="A found device's id, from GET /api/devices/found." ) ] = ""
 	address: Annotated[ str , Meta( description="Or its IPv4 address, for one that is not found by itself." ) ] = ""
 	name: Annotated[ str , Meta( description="Left out: what the device calls itself." ) ] = ""
 
 
 @route(
-	"POST /api/admin/devices" , summary="Add a device" ,
-	tag="Devices" , role=ADMIN , feature="devices" , errors=( 409 , ) ,
+	"POST /api/devices" , summary="Add a device" ,
+	tag="Devices" , feature="devices" , errors=( 409 , ) ,
 	description="By found_id or by address. An Apple TV then has to be paired; a HomePod works at once if its Home lets people on the same network use it." ,
 	mcp="device_add" , enabled=devices_on ,
 )
@@ -580,8 +586,8 @@ class RenameDevice( DevicePath ):
 
 
 @route(
-	"POST /api/admin/devices/{device_id}/rename" , summary="Rename a device" ,
-	tag="Devices" , role=ADMIN , feature="devices" , errors=( 409 , ) , description="Here, not on the device itself." ,
+	"POST /api/devices/{device_id}/rename" , summary="Rename a device" ,
+	tag="Devices" , feature="devices" , errors=( 409 , ) , description="Here, not on the device itself." ,
 	mcp="device_rename" , enabled=devices_on ,
 )
 def rename_device( request: Request , body: RenameDevice ) -> Device:
@@ -602,8 +608,8 @@ def rename_device( request: Request , body: RenameDevice ) -> Device:
 
 
 @route(
-	"POST /api/admin/devices/{device_id}/delete" , summary="Forget a device" ,
-	tag="Devices" , role=ADMIN , feature="devices" ,
+	"POST /api/devices/{device_id}/delete" , summary="Forget a device" ,
+	tag="Devices" , feature="devices" ,
 	description="Its pairing goes with it. It can be put back for a few minutes." ,
 	mcp="device_forget" , destructive=True , enabled=devices_on ,
 )
@@ -616,8 +622,8 @@ def delete_device( request: Request , body: DevicePath ) -> OkReply:
 
 
 @route(
-	"POST /api/admin/devices/{device_id}/restore" , summary="Put back a forgotten device" ,
-	tag="Devices" , role=ADMIN , feature="devices" , errors=( 409 , ) ,
+	"POST /api/devices/{device_id}/restore" , summary="Put back a forgotten device" ,
+	tag="Devices" , feature="devices" , errors=( 409 , ) ,
 	description="With its pairing, while the deletion can still be undone." ,
 	mcp="device_restore" , enabled=devices_on ,
 )
@@ -640,8 +646,8 @@ class BeginPairing( DevicePath ):
 
 
 @route(
-	"POST /api/admin/devices/{device_id}/pair" , summary="Show a PIN on the device" ,
-	tag="Devices" , role=ADMIN , feature="devices" , errors=( 409 , ) ,
+	"POST /api/devices/{device_id}/pair" , summary="Show a PIN on the device" ,
+	tag="Devices" , feature="devices" , errors=( 409 , ) ,
 	description="The Apple TV shows a PIN for about two minutes. Send it to .../pair/finish." ,
 	mcp="device_pair_start" , enabled=devices_on ,
 )
@@ -660,8 +666,8 @@ class FinishPairing( DevicePath ):
 
 
 @route(
-	"POST /api/admin/devices/{device_id}/pair/finish" , summary="Finish pairing with the PIN" ,
-	tag="Devices" , role=ADMIN , feature="devices" , errors=( 409 , ) , description="A PIN is good for one try: after a wrong one, start again." ,
+	"POST /api/devices/{device_id}/pair/finish" , summary="Finish pairing with the PIN" ,
+	tag="Devices" , feature="devices" , errors=( 409 , ) , description="A PIN is good for one try: after a wrong one, start again." ,
 	mcp="device_pair_finish" , enabled=devices_on ,
 )
 def finish_pairing( request: Request , body: FinishPairing ) -> Device:
@@ -678,8 +684,8 @@ def finish_pairing( request: Request , body: FinishPairing ) -> Device:
 
 
 @route(
-	"POST /api/admin/devices/{device_id}/pair/cancel" , summary="Stop pairing" ,
-	tag="Devices" , role=ADMIN , feature="devices" , description="Takes the PIN off the screen." ,
+	"POST /api/devices/{device_id}/pair/cancel" , summary="Stop pairing" ,
+	tag="Devices" , feature="devices" , description="Takes the PIN off the screen." ,
 	mcp="device_pair_cancel" , enabled=devices_on ,
 )
 def cancel_pairing( request: Request , body: DevicePath ) -> OkReply:
@@ -699,8 +705,8 @@ class ImportReply( Reply ):
 
 
 @route(
-	"POST /api/admin/devices/import" , summary="Bring over pairings made with pyatv" ,
-	tag="Devices" , access=SESSION_ONLY , role=ADMIN , feature="devices" , errors=( 409 , ) ,
+	"POST /api/devices/import" , summary="Bring over pairings made with pyatv" ,
+	tag="Devices" , access=SESSION_ONLY , feature="devices" , errors=( 409 , ) ,
 	description="Reads a pyatv.conf and keeps the pairings of devices that are on the network now, or already added. The keys are stored encrypted and never answered." ,
 )
 def import_pairings( request: Request , body: ImportPairings ) -> ImportReply:

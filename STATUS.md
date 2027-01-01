@@ -1,17 +1,17 @@
 # AppleTVController status
 
-Last updated: 2026-12-31
+Last updated: 2027-01-01
 
 **Goal:** build our own Apple TV controller, starting from what we proved with pyatv.
 
 **Now:** the app is built and running in Docker on the EliteDesk, at
-`http://127.0.0.1:36920`, with both Apple TVs and all 5 HomePod entries added. It has no
-public address yet and is not in git.
+`https://apple-tv-7291-3a75301fe.34353.org`, with both Apple TVs and all 5 HomePod entries
+added. Code is written on the dev machines; a push deploys it.
 
 ## The app
 
 Python (our `python-webserver` template) with pyatv inside. Screens: Remote, Scenes,
-Automations, Schedules, History and, for admins, Devices. Everything is also in the API and MCP.
+Automations, Schedules, History and Devices. Everything is also in the API and MCP.
 
 ```bash
 scripts/login.sh --docker     # a login link for the owner
@@ -19,12 +19,13 @@ docker/run.sh                 # rebuild and restart after a change
 scripts/run.sh                # or run it without Docker (its own, separate database)
 ```
 
-- Any signed-in user can use the remote, scenes and history. Devices, automations and
-  schedules are for admins. Viewers can only look.
-- It is reachable only from this computer. For other people or a phone, put it behind
-  cloudflared like the other apps and set `server.public_url` in `config/config.yaml`.
+- Any signed-in user can use and change everything about the house. Viewers can only look.
+- The Remote screen lists what plays anywhere in the house, and follows it when nobody has
+  touched the remote for a minute. It also opens a pasted link on a TV.
 - Back up `data/` and `config/secret.key` together. The pairing keys are in there, encrypted.
-- docker-autodeploy deploys every push once the repo has an `origin`.
+- docker-autodeploy deploys every push. After a change to the `docker:` settings or
+  `server.public_url`, it stops until `docker/run.sh --accept-docker-changes` is run once in
+  its worktree.
 
 ### Confirmed on real devices
 

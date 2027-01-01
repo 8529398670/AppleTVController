@@ -489,6 +489,10 @@
             },
             "type": "array"
           },
+          "group": {
+            "description": "Devices with the same one play the same sound together. Empty when it does not say.",
+            "type": "string"
+          },
           "headphones": {
             "description": "Headphones connected to it right now.",
             "items": {
@@ -596,6 +600,7 @@
           "can",
           "error",
           "favorites",
+          "group",
           "headphones",
           "id",
           "kind",
@@ -4693,1336 +4698,6 @@
         ]
       }
     },
-    "/api/admin/automations": {
-      "post": {
-        "description": "Steps that name no device are done on the one that set it off. What an automation does never sets off another.",
-        "operationId": "post_api_admin_automations",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "after": {
-                    "description": "Only from this time of day, like 22:00. Give before as well; it may be earlier, for over midnight.",
-                    "type": "string"
-                  },
-                  "app": {
-                    "description": "Only while this app is the one playing. Empty: any.",
-                    "type": "string"
-                  },
-                  "before": {
-                    "description": "Only until this time of day.",
-                    "type": "string"
-                  },
-                  "cooldown_seconds": {
-                    "default": 10,
-                    "description": "Not again within this many seconds. Default 10.",
-                    "type": "integer"
-                  },
-                  "csrf_token": {
-                    "description": "From GET /api/me. Browser sessions only.",
-                    "type": "string"
-                  },
-                  "days": {
-                    "description": "Only on these days: 0 is Monday, 6 is Sunday. Empty: any.",
-                    "items": {
-                      "type": "integer"
-                    },
-                    "type": "array"
-                  },
-                  "device_id": {
-                    "description": "Only on this device. Empty: on any.",
-                    "type": "string"
-                  },
-                  "enabled": {
-                    "default": true,
-                    "type": "boolean"
-                  },
-                  "name": {
-                    "description": "1 to 60 characters.",
-                    "type": "string"
-                  },
-                  "steps": {
-                    "description": "1 to 30, done in order. One that fails ends it.",
-                    "items": {
-                      "$ref": "#/components/schemas/Step"
-                    },
-                    "type": "array"
-                  },
-                  "trigger": {
-                    "enum": [
-                      "headphones_connected",
-                      "headphones_disconnected",
-                      "playing_started",
-                      "playing_paused",
-                      "playing_stopped",
-                      "app_opened",
-                      "power_on",
-                      "power_off"
-                    ],
-                    "type": "string"
-                  },
-                  "zone": {
-                    "description": "An IANA time zone, like America/New_York.",
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "name",
-                  "steps",
-                  "trigger",
-                  "zone"
-                ],
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Automation"
-                }
-              }
-            },
-            "description": "Success"
-          },
-          "400": {
-            "$ref": "#/components/responses/E400"
-          },
-          "401": {
-            "$ref": "#/components/responses/E401"
-          },
-          "403": {
-            "$ref": "#/components/responses/E403"
-          },
-          "404": {
-            "$ref": "#/components/responses/E404"
-          },
-          "429": {
-            "$ref": "#/components/responses/E429"
-          },
-          "503": {
-            "$ref": "#/components/responses/E503"
-          }
-        },
-        "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "apiKey": []
-          }
-        ],
-        "summary": "Make an automation",
-        "tags": [
-          "Automations"
-        ],
-        "x-required-role": "admin"
-      },
-      "x-feature": "devices"
-    },
-    "/api/admin/automations/{automation_id}": {
-      "post": {
-        "description": "Everything about it is replaced by what you send.",
-        "operationId": "post_api_admin_automations_automation_id",
-        "parameters": [
-          {
-            "description": "The automation's id, from GET /api/automations (automations_list over MCP).",
-            "in": "path",
-            "name": "automation_id",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "after": {
-                    "description": "Only from this time of day, like 22:00. Give before as well; it may be earlier, for over midnight.",
-                    "type": "string"
-                  },
-                  "app": {
-                    "description": "Only while this app is the one playing. Empty: any.",
-                    "type": "string"
-                  },
-                  "before": {
-                    "description": "Only until this time of day.",
-                    "type": "string"
-                  },
-                  "cooldown_seconds": {
-                    "default": 10,
-                    "description": "Not again within this many seconds. Default 10.",
-                    "type": "integer"
-                  },
-                  "csrf_token": {
-                    "description": "From GET /api/me. Browser sessions only.",
-                    "type": "string"
-                  },
-                  "days": {
-                    "description": "Only on these days: 0 is Monday, 6 is Sunday. Empty: any.",
-                    "items": {
-                      "type": "integer"
-                    },
-                    "type": "array"
-                  },
-                  "device_id": {
-                    "description": "Only on this device. Empty: on any.",
-                    "type": "string"
-                  },
-                  "enabled": {
-                    "default": true,
-                    "type": "boolean"
-                  },
-                  "name": {
-                    "description": "1 to 60 characters.",
-                    "type": "string"
-                  },
-                  "steps": {
-                    "description": "1 to 30, done in order. One that fails ends it.",
-                    "items": {
-                      "$ref": "#/components/schemas/Step"
-                    },
-                    "type": "array"
-                  },
-                  "trigger": {
-                    "enum": [
-                      "headphones_connected",
-                      "headphones_disconnected",
-                      "playing_started",
-                      "playing_paused",
-                      "playing_stopped",
-                      "app_opened",
-                      "power_on",
-                      "power_off"
-                    ],
-                    "type": "string"
-                  },
-                  "version": {
-                    "description": "The version you were looking at: a 409 when somebody changed it since. Left out, the edit goes through.",
-                    "type": [
-                      "integer",
-                      "null"
-                    ]
-                  },
-                  "zone": {
-                    "description": "An IANA time zone, like America/New_York.",
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "name",
-                  "steps",
-                  "trigger",
-                  "zone"
-                ],
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Automation"
-                }
-              }
-            },
-            "description": "Success"
-          },
-          "400": {
-            "$ref": "#/components/responses/E400"
-          },
-          "401": {
-            "$ref": "#/components/responses/E401"
-          },
-          "403": {
-            "$ref": "#/components/responses/E403"
-          },
-          "404": {
-            "$ref": "#/components/responses/E404"
-          },
-          "409": {
-            "$ref": "#/components/responses/E409"
-          },
-          "429": {
-            "$ref": "#/components/responses/E429"
-          },
-          "503": {
-            "$ref": "#/components/responses/E503"
-          }
-        },
-        "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "apiKey": []
-          }
-        ],
-        "summary": "Change an automation",
-        "tags": [
-          "Automations"
-        ],
-        "x-required-role": "admin"
-      },
-      "x-feature": "devices"
-    },
-    "/api/admin/automations/{automation_id}/delete": {
-      "post": {
-        "description": "It can be put back for a few minutes.",
-        "operationId": "post_api_admin_automations_automation_id_delete",
-        "parameters": [
-          {
-            "description": "The automation's id, from GET /api/automations (automations_list over MCP).",
-            "in": "path",
-            "name": "automation_id",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "csrf_token": {
-                    "description": "From GET /api/me. Browser sessions only.",
-                    "type": "string"
-                  }
-                },
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "properties": {
-                    "ok": {
-                      "type": "boolean"
-                    }
-                  },
-                  "required": [
-                    "ok"
-                  ],
-                  "type": "object"
-                }
-              }
-            },
-            "description": "Success"
-          },
-          "400": {
-            "$ref": "#/components/responses/E400"
-          },
-          "401": {
-            "$ref": "#/components/responses/E401"
-          },
-          "403": {
-            "$ref": "#/components/responses/E403"
-          },
-          "404": {
-            "$ref": "#/components/responses/E404"
-          },
-          "429": {
-            "$ref": "#/components/responses/E429"
-          },
-          "503": {
-            "$ref": "#/components/responses/E503"
-          }
-        },
-        "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "apiKey": []
-          }
-        ],
-        "summary": "Delete an automation",
-        "tags": [
-          "Automations"
-        ],
-        "x-required-role": "admin"
-      },
-      "x-feature": "devices"
-    },
-    "/api/admin/automations/{automation_id}/restore": {
-      "post": {
-        "description": "One deleted in the last few minutes, with its steps and conditions.",
-        "operationId": "post_api_admin_automations_automation_id_restore",
-        "parameters": [
-          {
-            "description": "The automation's id, from GET /api/automations (automations_list over MCP).",
-            "in": "path",
-            "name": "automation_id",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "csrf_token": {
-                    "description": "From GET /api/me. Browser sessions only.",
-                    "type": "string"
-                  }
-                },
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Automation"
-                }
-              }
-            },
-            "description": "Success"
-          },
-          "400": {
-            "$ref": "#/components/responses/E400"
-          },
-          "401": {
-            "$ref": "#/components/responses/E401"
-          },
-          "403": {
-            "$ref": "#/components/responses/E403"
-          },
-          "404": {
-            "$ref": "#/components/responses/E404"
-          },
-          "409": {
-            "$ref": "#/components/responses/E409"
-          },
-          "429": {
-            "$ref": "#/components/responses/E429"
-          },
-          "503": {
-            "$ref": "#/components/responses/E503"
-          }
-        },
-        "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "apiKey": []
-          }
-        ],
-        "summary": "Put back a deleted automation",
-        "tags": [
-          "Automations"
-        ],
-        "x-required-role": "admin"
-      },
-      "x-feature": "devices"
-    },
-    "/api/admin/automations/{automation_id}/run": {
-      "post": {
-        "description": "Does its steps whether or not it is switched on, and whatever its conditions say.",
-        "operationId": "post_api_admin_automations_automation_id_run",
-        "parameters": [
-          {
-            "description": "The automation's id, from GET /api/automations (automations_list over MCP).",
-            "in": "path",
-            "name": "automation_id",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "csrf_token": {
-                    "description": "From GET /api/me. Browser sessions only.",
-                    "type": "string"
-                  },
-                  "device_id": {
-                    "description": "The device to act as if it had set it off. Needed when the automation is for any device.",
-                    "type": "string"
-                  }
-                },
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "properties": {
-                    "error": {
-                      "description": "What went wrong, when it failed.",
-                      "type": "string"
-                    },
-                    "state": {
-                      "description": "running: it takes longer than a few seconds and goes on by itself.",
-                      "enum": [
-                        "done",
-                        "running",
-                        "failed"
-                      ],
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error",
-                    "state"
-                  ],
-                  "type": "object"
-                }
-              }
-            },
-            "description": "Success"
-          },
-          "400": {
-            "$ref": "#/components/responses/E400"
-          },
-          "401": {
-            "$ref": "#/components/responses/E401"
-          },
-          "403": {
-            "$ref": "#/components/responses/E403"
-          },
-          "404": {
-            "$ref": "#/components/responses/E404"
-          },
-          "409": {
-            "$ref": "#/components/responses/E409"
-          },
-          "429": {
-            "$ref": "#/components/responses/E429"
-          },
-          "503": {
-            "$ref": "#/components/responses/E503"
-          }
-        },
-        "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "apiKey": []
-          }
-        ],
-        "summary": "Try an automation now",
-        "tags": [
-          "Automations"
-        ],
-        "x-required-role": "admin"
-      },
-      "x-feature": "devices"
-    },
-    "/api/admin/devices": {
-      "post": {
-        "description": "By found_id or by address. An Apple TV then has to be paired; a HomePod works at once if its Home lets people on the same network use it.",
-        "operationId": "post_api_admin_devices",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "address": {
-                    "description": "Or its IPv4 address, for one that is not found by itself.",
-                    "type": "string"
-                  },
-                  "csrf_token": {
-                    "description": "From GET /api/me. Browser sessions only.",
-                    "type": "string"
-                  },
-                  "found_id": {
-                    "description": "A found device's id, from GET /api/admin/devices/found.",
-                    "type": "string"
-                  },
-                  "name": {
-                    "description": "Left out: what the device calls itself.",
-                    "type": "string"
-                  }
-                },
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Device"
-                }
-              }
-            },
-            "description": "Success"
-          },
-          "400": {
-            "$ref": "#/components/responses/E400"
-          },
-          "401": {
-            "$ref": "#/components/responses/E401"
-          },
-          "403": {
-            "$ref": "#/components/responses/E403"
-          },
-          "404": {
-            "$ref": "#/components/responses/E404"
-          },
-          "409": {
-            "$ref": "#/components/responses/E409"
-          },
-          "429": {
-            "$ref": "#/components/responses/E429"
-          },
-          "503": {
-            "$ref": "#/components/responses/E503"
-          }
-        },
-        "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "apiKey": []
-          }
-        ],
-        "summary": "Add a device",
-        "tags": [
-          "Devices"
-        ],
-        "x-required-role": "admin"
-      },
-      "x-feature": "devices"
-    },
-    "/api/admin/devices/found": {
-      "get": {
-        "description": "Heard so far: the server listens all the time. Another app's or a neighbor's device is not listed, only Apple TVs and HomePods.",
-        "operationId": "get_api_admin_devices_found",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "properties": {
-                    "found": {
-                      "items": {
-                        "$ref": "#/components/schemas/FoundDevice"
-                      },
-                      "type": "array"
-                    }
-                  },
-                  "required": [
-                    "found"
-                  ],
-                  "type": "object"
-                }
-              }
-            },
-            "description": "Success"
-          },
-          "401": {
-            "$ref": "#/components/responses/E401"
-          },
-          "403": {
-            "$ref": "#/components/responses/E403"
-          },
-          "404": {
-            "$ref": "#/components/responses/E404"
-          },
-          "429": {
-            "$ref": "#/components/responses/E429"
-          },
-          "503": {
-            "$ref": "#/components/responses/E503"
-          }
-        },
-        "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "apiKey": []
-          }
-        ],
-        "summary": "Devices on the network that are not added",
-        "tags": [
-          "Devices"
-        ],
-        "x-required-role": "admin"
-      },
-      "x-feature": "devices"
-    },
-    "/api/admin/devices/import": {
-      "post": {
-        "description": "Reads a pyatv.conf and keeps the pairings of devices that are on the network now, or already added. The keys are stored encrypted and never answered.",
-        "operationId": "post_api_admin_devices_import",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "content": {
-                    "description": "The text of a pyatv.conf file.",
-                    "maxLength": 200000,
-                    "type": "string"
-                  },
-                  "csrf_token": {
-                    "description": "From GET /api/me. Browser sessions only.",
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "content"
-                ],
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "properties": {
-                    "added": {
-                      "description": "Names of devices that were added with their pairing.",
-                      "items": {
-                        "type": "string"
-                      },
-                      "type": "array"
-                    },
-                    "updated": {
-                      "description": "Names of devices that already were here and have it now.",
-                      "items": {
-                        "type": "string"
-                      },
-                      "type": "array"
-                    }
-                  },
-                  "required": [
-                    "added",
-                    "updated"
-                  ],
-                  "type": "object"
-                }
-              }
-            },
-            "description": "Success"
-          },
-          "400": {
-            "$ref": "#/components/responses/E400"
-          },
-          "401": {
-            "$ref": "#/components/responses/E401"
-          },
-          "403": {
-            "$ref": "#/components/responses/E403"
-          },
-          "404": {
-            "$ref": "#/components/responses/E404"
-          },
-          "409": {
-            "$ref": "#/components/responses/E409"
-          },
-          "429": {
-            "$ref": "#/components/responses/E429"
-          },
-          "503": {
-            "$ref": "#/components/responses/E503"
-          }
-        },
-        "security": [
-          {
-            "sessionCookie": []
-          }
-        ],
-        "summary": "Bring over pairings made with pyatv",
-        "tags": [
-          "Devices"
-        ],
-        "x-required-role": "admin"
-      },
-      "x-feature": "devices"
-    },
-    "/api/admin/devices/{device_id}/delete": {
-      "post": {
-        "description": "Its pairing goes with it. It can be put back for a few minutes.",
-        "operationId": "post_api_admin_devices_device_id_delete",
-        "parameters": [
-          {
-            "description": "The device's id, from GET /api/devices (devices_list over MCP).",
-            "in": "path",
-            "name": "device_id",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "csrf_token": {
-                    "description": "From GET /api/me. Browser sessions only.",
-                    "type": "string"
-                  }
-                },
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "properties": {
-                    "ok": {
-                      "type": "boolean"
-                    }
-                  },
-                  "required": [
-                    "ok"
-                  ],
-                  "type": "object"
-                }
-              }
-            },
-            "description": "Success"
-          },
-          "400": {
-            "$ref": "#/components/responses/E400"
-          },
-          "401": {
-            "$ref": "#/components/responses/E401"
-          },
-          "403": {
-            "$ref": "#/components/responses/E403"
-          },
-          "404": {
-            "$ref": "#/components/responses/E404"
-          },
-          "429": {
-            "$ref": "#/components/responses/E429"
-          },
-          "503": {
-            "$ref": "#/components/responses/E503"
-          }
-        },
-        "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "apiKey": []
-          }
-        ],
-        "summary": "Forget a device",
-        "tags": [
-          "Devices"
-        ],
-        "x-required-role": "admin"
-      },
-      "x-feature": "devices"
-    },
-    "/api/admin/devices/{device_id}/pair": {
-      "post": {
-        "description": "The Apple TV shows a PIN for about two minutes. Send it to .../pair/finish.",
-        "operationId": "post_api_admin_devices_device_id_pair",
-        "parameters": [
-          {
-            "description": "The device's id, from GET /api/devices (devices_list over MCP).",
-            "in": "path",
-            "name": "device_id",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "csrf_token": {
-                    "description": "From GET /api/me. Browser sessions only.",
-                    "type": "string"
-                  },
-                  "protocol": {
-                    "description": "airplay is the remote, volume and what is playing. companion is apps and typing.",
-                    "enum": [
-                      "airplay",
-                      "companion"
-                    ],
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "protocol"
-                ],
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "properties": {
-                    "ok": {
-                      "type": "boolean"
-                    }
-                  },
-                  "required": [
-                    "ok"
-                  ],
-                  "type": "object"
-                }
-              }
-            },
-            "description": "Success"
-          },
-          "400": {
-            "$ref": "#/components/responses/E400"
-          },
-          "401": {
-            "$ref": "#/components/responses/E401"
-          },
-          "403": {
-            "$ref": "#/components/responses/E403"
-          },
-          "404": {
-            "$ref": "#/components/responses/E404"
-          },
-          "409": {
-            "$ref": "#/components/responses/E409"
-          },
-          "429": {
-            "$ref": "#/components/responses/E429"
-          },
-          "503": {
-            "$ref": "#/components/responses/E503"
-          }
-        },
-        "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "apiKey": []
-          }
-        ],
-        "summary": "Show a PIN on the device",
-        "tags": [
-          "Devices"
-        ],
-        "x-required-role": "admin"
-      },
-      "x-feature": "devices"
-    },
-    "/api/admin/devices/{device_id}/pair/cancel": {
-      "post": {
-        "description": "Takes the PIN off the screen.",
-        "operationId": "post_api_admin_devices_device_id_pair_cancel",
-        "parameters": [
-          {
-            "description": "The device's id, from GET /api/devices (devices_list over MCP).",
-            "in": "path",
-            "name": "device_id",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "csrf_token": {
-                    "description": "From GET /api/me. Browser sessions only.",
-                    "type": "string"
-                  }
-                },
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "properties": {
-                    "ok": {
-                      "type": "boolean"
-                    }
-                  },
-                  "required": [
-                    "ok"
-                  ],
-                  "type": "object"
-                }
-              }
-            },
-            "description": "Success"
-          },
-          "400": {
-            "$ref": "#/components/responses/E400"
-          },
-          "401": {
-            "$ref": "#/components/responses/E401"
-          },
-          "403": {
-            "$ref": "#/components/responses/E403"
-          },
-          "404": {
-            "$ref": "#/components/responses/E404"
-          },
-          "429": {
-            "$ref": "#/components/responses/E429"
-          },
-          "503": {
-            "$ref": "#/components/responses/E503"
-          }
-        },
-        "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "apiKey": []
-          }
-        ],
-        "summary": "Stop pairing",
-        "tags": [
-          "Devices"
-        ],
-        "x-required-role": "admin"
-      },
-      "x-feature": "devices"
-    },
-    "/api/admin/devices/{device_id}/pair/finish": {
-      "post": {
-        "description": "A PIN is good for one try: after a wrong one, start again.",
-        "operationId": "post_api_admin_devices_device_id_pair_finish",
-        "parameters": [
-          {
-            "description": "The device's id, from GET /api/devices (devices_list over MCP).",
-            "in": "path",
-            "name": "device_id",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "csrf_token": {
-                    "description": "From GET /api/me. Browser sessions only.",
-                    "type": "string"
-                  },
-                  "pin": {
-                    "description": "The digits on the screen.",
-                    "pattern": "^[0-9]{4,8}$",
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "pin"
-                ],
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Device"
-                }
-              }
-            },
-            "description": "Success"
-          },
-          "400": {
-            "$ref": "#/components/responses/E400"
-          },
-          "401": {
-            "$ref": "#/components/responses/E401"
-          },
-          "403": {
-            "$ref": "#/components/responses/E403"
-          },
-          "404": {
-            "$ref": "#/components/responses/E404"
-          },
-          "409": {
-            "$ref": "#/components/responses/E409"
-          },
-          "429": {
-            "$ref": "#/components/responses/E429"
-          },
-          "503": {
-            "$ref": "#/components/responses/E503"
-          }
-        },
-        "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "apiKey": []
-          }
-        ],
-        "summary": "Finish pairing with the PIN",
-        "tags": [
-          "Devices"
-        ],
-        "x-required-role": "admin"
-      },
-      "x-feature": "devices"
-    },
-    "/api/admin/devices/{device_id}/rename": {
-      "post": {
-        "description": "Here, not on the device itself.",
-        "operationId": "post_api_admin_devices_device_id_rename",
-        "parameters": [
-          {
-            "description": "The device's id, from GET /api/devices (devices_list over MCP).",
-            "in": "path",
-            "name": "device_id",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "csrf_token": {
-                    "description": "From GET /api/me. Browser sessions only.",
-                    "type": "string"
-                  },
-                  "expect": {
-                    "description": "The name you believe it has: a 409 when it is another by now.",
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "name": {
-                    "description": "1 to 60 characters.",
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "name"
-                ],
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Device"
-                }
-              }
-            },
-            "description": "Success"
-          },
-          "400": {
-            "$ref": "#/components/responses/E400"
-          },
-          "401": {
-            "$ref": "#/components/responses/E401"
-          },
-          "403": {
-            "$ref": "#/components/responses/E403"
-          },
-          "404": {
-            "$ref": "#/components/responses/E404"
-          },
-          "409": {
-            "$ref": "#/components/responses/E409"
-          },
-          "429": {
-            "$ref": "#/components/responses/E429"
-          },
-          "503": {
-            "$ref": "#/components/responses/E503"
-          }
-        },
-        "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "apiKey": []
-          }
-        ],
-        "summary": "Rename a device",
-        "tags": [
-          "Devices"
-        ],
-        "x-required-role": "admin"
-      },
-      "x-feature": "devices"
-    },
-    "/api/admin/devices/{device_id}/restore": {
-      "post": {
-        "description": "With its pairing, while the deletion can still be undone.",
-        "operationId": "post_api_admin_devices_device_id_restore",
-        "parameters": [
-          {
-            "description": "The device's id, from GET /api/devices (devices_list over MCP).",
-            "in": "path",
-            "name": "device_id",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "csrf_token": {
-                    "description": "From GET /api/me. Browser sessions only.",
-                    "type": "string"
-                  }
-                },
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Device"
-                }
-              }
-            },
-            "description": "Success"
-          },
-          "400": {
-            "$ref": "#/components/responses/E400"
-          },
-          "401": {
-            "$ref": "#/components/responses/E401"
-          },
-          "403": {
-            "$ref": "#/components/responses/E403"
-          },
-          "404": {
-            "$ref": "#/components/responses/E404"
-          },
-          "409": {
-            "$ref": "#/components/responses/E409"
-          },
-          "429": {
-            "$ref": "#/components/responses/E429"
-          },
-          "503": {
-            "$ref": "#/components/responses/E503"
-          }
-        },
-        "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "apiKey": []
-          }
-        ],
-        "summary": "Put back a forgotten device",
-        "tags": [
-          "Devices"
-        ],
-        "x-required-role": "admin"
-      },
-      "x-feature": "devices"
-    },
     "/api/admin/files": {
       "get": {
         "description": "Every account's files, a page at a time, with whose each one is (user_id, user_name). next is the offset of the following page, or null on the last one.",
@@ -8368,406 +7043,6 @@
         ],
         "x-required-role": "admin"
       }
-    },
-    "/api/admin/schedules": {
-      "post": {
-        "description": "Weekly, with days and time, or once, with at. It starts within half a minute of its time. One that is more than 10 minutes late, because the server was not running, is skipped.",
-        "operationId": "post_api_admin_schedules",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "at": {
-                    "description": "Or the one moment it runs, as an ISO date and time. Without an offset it is in zone.",
-                    "type": "string"
-                  },
-                  "csrf_token": {
-                    "description": "From GET /api/me. Browser sessions only.",
-                    "type": "string"
-                  },
-                  "days": {
-                    "description": "0 is Monday, 6 is Sunday.",
-                    "items": {
-                      "type": "integer"
-                    },
-                    "type": "array"
-                  },
-                  "enabled": {
-                    "default": true,
-                    "type": "boolean"
-                  },
-                  "name": {
-                    "description": "1 to 60 characters.",
-                    "type": "string"
-                  },
-                  "steps": {
-                    "description": "1 to 30, done in order. One that fails ends it.",
-                    "items": {
-                      "$ref": "#/components/schemas/Step"
-                    },
-                    "type": "array"
-                  },
-                  "time": {
-                    "description": "Like 21:30, as a clock in zone shows it.",
-                    "type": "string"
-                  },
-                  "zone": {
-                    "description": "An IANA time zone, like America/New_York.",
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "name",
-                  "steps",
-                  "zone"
-                ],
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Schedule"
-                }
-              }
-            },
-            "description": "Success"
-          },
-          "400": {
-            "$ref": "#/components/responses/E400"
-          },
-          "401": {
-            "$ref": "#/components/responses/E401"
-          },
-          "403": {
-            "$ref": "#/components/responses/E403"
-          },
-          "404": {
-            "$ref": "#/components/responses/E404"
-          },
-          "429": {
-            "$ref": "#/components/responses/E429"
-          },
-          "503": {
-            "$ref": "#/components/responses/E503"
-          }
-        },
-        "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "apiKey": []
-          }
-        ],
-        "summary": "Make a schedule",
-        "tags": [
-          "Schedules"
-        ],
-        "x-required-role": "admin"
-      },
-      "x-feature": "devices"
-    },
-    "/api/admin/schedules/{schedule_id}": {
-      "post": {
-        "description": "Everything about it is replaced by what you send.",
-        "operationId": "post_api_admin_schedules_schedule_id",
-        "parameters": [
-          {
-            "description": "The schedule's id, from GET /api/schedules (schedules_list over MCP).",
-            "in": "path",
-            "name": "schedule_id",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "at": {
-                    "description": "Or the one moment it runs, as an ISO date and time. Without an offset it is in zone.",
-                    "type": "string"
-                  },
-                  "csrf_token": {
-                    "description": "From GET /api/me. Browser sessions only.",
-                    "type": "string"
-                  },
-                  "days": {
-                    "description": "0 is Monday, 6 is Sunday.",
-                    "items": {
-                      "type": "integer"
-                    },
-                    "type": "array"
-                  },
-                  "enabled": {
-                    "default": true,
-                    "type": "boolean"
-                  },
-                  "name": {
-                    "description": "1 to 60 characters.",
-                    "type": "string"
-                  },
-                  "steps": {
-                    "description": "1 to 30, done in order. One that fails ends it.",
-                    "items": {
-                      "$ref": "#/components/schemas/Step"
-                    },
-                    "type": "array"
-                  },
-                  "time": {
-                    "description": "Like 21:30, as a clock in zone shows it.",
-                    "type": "string"
-                  },
-                  "version": {
-                    "description": "The version you were looking at: a 409 when somebody changed it since. Left out, the edit goes through.",
-                    "type": [
-                      "integer",
-                      "null"
-                    ]
-                  },
-                  "zone": {
-                    "description": "An IANA time zone, like America/New_York.",
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "name",
-                  "steps",
-                  "zone"
-                ],
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Schedule"
-                }
-              }
-            },
-            "description": "Success"
-          },
-          "400": {
-            "$ref": "#/components/responses/E400"
-          },
-          "401": {
-            "$ref": "#/components/responses/E401"
-          },
-          "403": {
-            "$ref": "#/components/responses/E403"
-          },
-          "404": {
-            "$ref": "#/components/responses/E404"
-          },
-          "409": {
-            "$ref": "#/components/responses/E409"
-          },
-          "429": {
-            "$ref": "#/components/responses/E429"
-          },
-          "503": {
-            "$ref": "#/components/responses/E503"
-          }
-        },
-        "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "apiKey": []
-          }
-        ],
-        "summary": "Change a schedule",
-        "tags": [
-          "Schedules"
-        ],
-        "x-required-role": "admin"
-      },
-      "x-feature": "devices"
-    },
-    "/api/admin/schedules/{schedule_id}/delete": {
-      "post": {
-        "description": "It can be put back for a few minutes.",
-        "operationId": "post_api_admin_schedules_schedule_id_delete",
-        "parameters": [
-          {
-            "description": "The schedule's id, from GET /api/schedules (schedules_list over MCP).",
-            "in": "path",
-            "name": "schedule_id",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "csrf_token": {
-                    "description": "From GET /api/me. Browser sessions only.",
-                    "type": "string"
-                  }
-                },
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "properties": {
-                    "ok": {
-                      "type": "boolean"
-                    }
-                  },
-                  "required": [
-                    "ok"
-                  ],
-                  "type": "object"
-                }
-              }
-            },
-            "description": "Success"
-          },
-          "400": {
-            "$ref": "#/components/responses/E400"
-          },
-          "401": {
-            "$ref": "#/components/responses/E401"
-          },
-          "403": {
-            "$ref": "#/components/responses/E403"
-          },
-          "404": {
-            "$ref": "#/components/responses/E404"
-          },
-          "429": {
-            "$ref": "#/components/responses/E429"
-          },
-          "503": {
-            "$ref": "#/components/responses/E503"
-          }
-        },
-        "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "apiKey": []
-          }
-        ],
-        "summary": "Delete a schedule",
-        "tags": [
-          "Schedules"
-        ],
-        "x-required-role": "admin"
-      },
-      "x-feature": "devices"
-    },
-    "/api/admin/schedules/{schedule_id}/restore": {
-      "post": {
-        "description": "One deleted in the last few minutes. What it missed meanwhile stays missed.",
-        "operationId": "post_api_admin_schedules_schedule_id_restore",
-        "parameters": [
-          {
-            "description": "The schedule's id, from GET /api/schedules (schedules_list over MCP).",
-            "in": "path",
-            "name": "schedule_id",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "csrf_token": {
-                    "description": "From GET /api/me. Browser sessions only.",
-                    "type": "string"
-                  }
-                },
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Schedule"
-                }
-              }
-            },
-            "description": "Success"
-          },
-          "400": {
-            "$ref": "#/components/responses/E400"
-          },
-          "401": {
-            "$ref": "#/components/responses/E401"
-          },
-          "403": {
-            "$ref": "#/components/responses/E403"
-          },
-          "404": {
-            "$ref": "#/components/responses/E404"
-          },
-          "409": {
-            "$ref": "#/components/responses/E409"
-          },
-          "429": {
-            "$ref": "#/components/responses/E429"
-          },
-          "503": {
-            "$ref": "#/components/responses/E503"
-          }
-        },
-        "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "apiKey": []
-          }
-        ],
-        "summary": "Put back a deleted schedule",
-        "tags": [
-          "Schedules"
-        ],
-        "x-required-role": "admin"
-      },
-      "x-feature": "devices"
     },
     "/api/admin/storage": {
       "get": {
@@ -11435,6 +9710,556 @@
           "Automations"
         ]
       },
+      "post": {
+        "description": "Steps that name no device are done on the one that set it off. What an automation does never sets off another.",
+        "operationId": "post_api_automations",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "after": {
+                    "description": "Only from this time of day, like 22:00. Give before as well; it may be earlier, for over midnight.",
+                    "type": "string"
+                  },
+                  "app": {
+                    "description": "Only while this app is the one playing. Empty: any.",
+                    "type": "string"
+                  },
+                  "before": {
+                    "description": "Only until this time of day.",
+                    "type": "string"
+                  },
+                  "cooldown_seconds": {
+                    "default": 10,
+                    "description": "Not again within this many seconds. Default 10.",
+                    "type": "integer"
+                  },
+                  "csrf_token": {
+                    "description": "From GET /api/me. Browser sessions only.",
+                    "type": "string"
+                  },
+                  "days": {
+                    "description": "Only on these days: 0 is Monday, 6 is Sunday. Empty: any.",
+                    "items": {
+                      "type": "integer"
+                    },
+                    "type": "array"
+                  },
+                  "device_id": {
+                    "description": "Only on this device. Empty: on any.",
+                    "type": "string"
+                  },
+                  "enabled": {
+                    "default": true,
+                    "type": "boolean"
+                  },
+                  "name": {
+                    "description": "1 to 60 characters.",
+                    "type": "string"
+                  },
+                  "steps": {
+                    "description": "1 to 30, done in order. One that fails ends it.",
+                    "items": {
+                      "$ref": "#/components/schemas/Step"
+                    },
+                    "type": "array"
+                  },
+                  "trigger": {
+                    "enum": [
+                      "headphones_connected",
+                      "headphones_disconnected",
+                      "playing_started",
+                      "playing_paused",
+                      "playing_stopped",
+                      "app_opened",
+                      "power_on",
+                      "power_off"
+                    ],
+                    "type": "string"
+                  },
+                  "zone": {
+                    "description": "An IANA time zone, like America/New_York.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "steps",
+                  "trigger",
+                  "zone"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Automation"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Make an automation",
+        "tags": [
+          "Automations"
+        ]
+      },
+      "x-feature": "devices"
+    },
+    "/api/automations/{automation_id}": {
+      "post": {
+        "description": "Everything about it is replaced by what you send.",
+        "operationId": "post_api_automations_automation_id",
+        "parameters": [
+          {
+            "description": "The automation's id, from GET /api/automations (automations_list over MCP).",
+            "in": "path",
+            "name": "automation_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "after": {
+                    "description": "Only from this time of day, like 22:00. Give before as well; it may be earlier, for over midnight.",
+                    "type": "string"
+                  },
+                  "app": {
+                    "description": "Only while this app is the one playing. Empty: any.",
+                    "type": "string"
+                  },
+                  "before": {
+                    "description": "Only until this time of day.",
+                    "type": "string"
+                  },
+                  "cooldown_seconds": {
+                    "default": 10,
+                    "description": "Not again within this many seconds. Default 10.",
+                    "type": "integer"
+                  },
+                  "csrf_token": {
+                    "description": "From GET /api/me. Browser sessions only.",
+                    "type": "string"
+                  },
+                  "days": {
+                    "description": "Only on these days: 0 is Monday, 6 is Sunday. Empty: any.",
+                    "items": {
+                      "type": "integer"
+                    },
+                    "type": "array"
+                  },
+                  "device_id": {
+                    "description": "Only on this device. Empty: on any.",
+                    "type": "string"
+                  },
+                  "enabled": {
+                    "default": true,
+                    "type": "boolean"
+                  },
+                  "name": {
+                    "description": "1 to 60 characters.",
+                    "type": "string"
+                  },
+                  "steps": {
+                    "description": "1 to 30, done in order. One that fails ends it.",
+                    "items": {
+                      "$ref": "#/components/schemas/Step"
+                    },
+                    "type": "array"
+                  },
+                  "trigger": {
+                    "enum": [
+                      "headphones_connected",
+                      "headphones_disconnected",
+                      "playing_started",
+                      "playing_paused",
+                      "playing_stopped",
+                      "app_opened",
+                      "power_on",
+                      "power_off"
+                    ],
+                    "type": "string"
+                  },
+                  "version": {
+                    "description": "The version you were looking at: a 409 when somebody changed it since. Left out, the edit goes through.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "zone": {
+                    "description": "An IANA time zone, like America/New_York.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "steps",
+                  "trigger",
+                  "zone"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Automation"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Change an automation",
+        "tags": [
+          "Automations"
+        ]
+      },
+      "x-feature": "devices"
+    },
+    "/api/automations/{automation_id}/delete": {
+      "post": {
+        "description": "It can be put back for a few minutes.",
+        "operationId": "post_api_automations_automation_id_delete",
+        "parameters": [
+          {
+            "description": "The automation's id, from GET /api/automations (automations_list over MCP).",
+            "in": "path",
+            "name": "automation_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "csrf_token": {
+                    "description": "From GET /api/me. Browser sessions only.",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Delete an automation",
+        "tags": [
+          "Automations"
+        ]
+      },
+      "x-feature": "devices"
+    },
+    "/api/automations/{automation_id}/restore": {
+      "post": {
+        "description": "One deleted in the last few minutes, with its steps and conditions.",
+        "operationId": "post_api_automations_automation_id_restore",
+        "parameters": [
+          {
+            "description": "The automation's id, from GET /api/automations (automations_list over MCP).",
+            "in": "path",
+            "name": "automation_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "csrf_token": {
+                    "description": "From GET /api/me. Browser sessions only.",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Automation"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Put back a deleted automation",
+        "tags": [
+          "Automations"
+        ]
+      },
+      "x-feature": "devices"
+    },
+    "/api/automations/{automation_id}/run": {
+      "post": {
+        "description": "Does its steps whether or not it is switched on, and whatever its conditions say.",
+        "operationId": "post_api_automations_automation_id_run",
+        "parameters": [
+          {
+            "description": "The automation's id, from GET /api/automations (automations_list over MCP).",
+            "in": "path",
+            "name": "automation_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "csrf_token": {
+                    "description": "From GET /api/me. Browser sessions only.",
+                    "type": "string"
+                  },
+                  "device_id": {
+                    "description": "The device to act as if it had set it off. Needed when the automation is for any device.",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "description": "What went wrong, when it failed.",
+                      "type": "string"
+                    },
+                    "state": {
+                      "description": "running: it takes longer than a few seconds and goes on by itself.",
+                      "enum": [
+                        "done",
+                        "running",
+                        "failed"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "state"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Try an automation now",
+        "tags": [
+          "Automations"
+        ]
+      },
       "x-feature": "devices"
     },
     "/api/bulk/account/sessions/revoke": {
@@ -13092,6 +11917,232 @@
           "Devices"
         ]
       },
+      "post": {
+        "description": "By found_id or by address. An Apple TV then has to be paired; a HomePod works at once if its Home lets people on the same network use it.",
+        "operationId": "post_api_devices",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "address": {
+                    "description": "Or its IPv4 address, for one that is not found by itself.",
+                    "type": "string"
+                  },
+                  "csrf_token": {
+                    "description": "From GET /api/me. Browser sessions only.",
+                    "type": "string"
+                  },
+                  "found_id": {
+                    "description": "A found device's id, from GET /api/devices/found.",
+                    "type": "string"
+                  },
+                  "name": {
+                    "description": "Left out: what the device calls itself.",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Device"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Add a device",
+        "tags": [
+          "Devices"
+        ]
+      },
+      "x-feature": "devices"
+    },
+    "/api/devices/found": {
+      "get": {
+        "description": "Heard so far: the server listens all the time. Another app's or a neighbor's device is not listed, only Apple TVs and HomePods.",
+        "operationId": "get_api_devices_found",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "found": {
+                      "items": {
+                        "$ref": "#/components/schemas/FoundDevice"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "found"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Devices on the network that are not added",
+        "tags": [
+          "Devices"
+        ]
+      },
+      "x-feature": "devices"
+    },
+    "/api/devices/import": {
+      "post": {
+        "description": "Reads a pyatv.conf and keeps the pairings of devices that are on the network now, or already added. The keys are stored encrypted and never answered.",
+        "operationId": "post_api_devices_import",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "content": {
+                    "description": "The text of a pyatv.conf file.",
+                    "maxLength": 200000,
+                    "type": "string"
+                  },
+                  "csrf_token": {
+                    "description": "From GET /api/me. Browser sessions only.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "content"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "added": {
+                      "description": "Names of devices that were added with their pairing.",
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "updated": {
+                      "description": "Names of devices that already were here and have it now.",
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "added",
+                    "updated"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Bring over pairings made with pyatv",
+        "tags": [
+          "Devices"
+        ]
+      },
       "x-feature": "devices"
     },
     "/api/devices/{device_id}": {
@@ -13299,6 +12350,91 @@
       },
       "x-feature": "devices"
     },
+    "/api/devices/{device_id}/delete": {
+      "post": {
+        "description": "Its pairing goes with it. It can be put back for a few minutes.",
+        "operationId": "post_api_devices_device_id_delete",
+        "parameters": [
+          {
+            "description": "The device's id, from GET /api/devices (devices_list over MCP).",
+            "in": "path",
+            "name": "device_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "csrf_token": {
+                    "description": "From GET /api/me. Browser sessions only.",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Forget a device",
+        "tags": [
+          "Devices"
+        ]
+      },
+      "x-feature": "devices"
+    },
     "/api/devices/{device_id}/favorites": {
       "post": {
         "description": "For everyone in the house.",
@@ -13408,7 +12544,7 @@
                 "additionalProperties": false,
                 "properties": {
                   "app": {
-                    "description": "An app's id, from GET /api/devices/{device_id}/apps, or a link an app opens (https://www.youtube.com/watch?v=...).",
+                    "description": "An app's id, from GET /api/devices/{device_id}/apps, or a link an app opens (https://www.youtube.com/watch?v=..., https://music.apple.com/..., or an app's own scheme).",
                     "type": "string"
                   },
                   "csrf_token": {
@@ -13475,6 +12611,278 @@
           }
         ],
         "summary": "Open an app or a link",
+        "tags": [
+          "Devices"
+        ]
+      },
+      "x-feature": "devices"
+    },
+    "/api/devices/{device_id}/pair": {
+      "post": {
+        "description": "The Apple TV shows a PIN for about two minutes. Send it to .../pair/finish.",
+        "operationId": "post_api_devices_device_id_pair",
+        "parameters": [
+          {
+            "description": "The device's id, from GET /api/devices (devices_list over MCP).",
+            "in": "path",
+            "name": "device_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "csrf_token": {
+                    "description": "From GET /api/me. Browser sessions only.",
+                    "type": "string"
+                  },
+                  "protocol": {
+                    "description": "airplay is the remote, volume and what is playing. companion is apps and typing.",
+                    "enum": [
+                      "airplay",
+                      "companion"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "protocol"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Show a PIN on the device",
+        "tags": [
+          "Devices"
+        ]
+      },
+      "x-feature": "devices"
+    },
+    "/api/devices/{device_id}/pair/cancel": {
+      "post": {
+        "description": "Takes the PIN off the screen.",
+        "operationId": "post_api_devices_device_id_pair_cancel",
+        "parameters": [
+          {
+            "description": "The device's id, from GET /api/devices (devices_list over MCP).",
+            "in": "path",
+            "name": "device_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "csrf_token": {
+                    "description": "From GET /api/me. Browser sessions only.",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Stop pairing",
+        "tags": [
+          "Devices"
+        ]
+      },
+      "x-feature": "devices"
+    },
+    "/api/devices/{device_id}/pair/finish": {
+      "post": {
+        "description": "A PIN is good for one try: after a wrong one, start again.",
+        "operationId": "post_api_devices_device_id_pair_finish",
+        "parameters": [
+          {
+            "description": "The device's id, from GET /api/devices (devices_list over MCP).",
+            "in": "path",
+            "name": "device_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "csrf_token": {
+                    "description": "From GET /api/me. Browser sessions only.",
+                    "type": "string"
+                  },
+                  "pin": {
+                    "description": "The digits on the screen.",
+                    "pattern": "^[0-9]{4,8}$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "pin"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Device"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Finish pairing with the PIN",
         "tags": [
           "Devices"
         ]
@@ -13698,6 +13106,180 @@
           }
         ],
         "summary": "Press a button",
+        "tags": [
+          "Devices"
+        ]
+      },
+      "x-feature": "devices"
+    },
+    "/api/devices/{device_id}/rename": {
+      "post": {
+        "description": "Here, not on the device itself.",
+        "operationId": "post_api_devices_device_id_rename",
+        "parameters": [
+          {
+            "description": "The device's id, from GET /api/devices (devices_list over MCP).",
+            "in": "path",
+            "name": "device_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "csrf_token": {
+                    "description": "From GET /api/me. Browser sessions only.",
+                    "type": "string"
+                  },
+                  "expect": {
+                    "description": "The name you believe it has: a 409 when it is another by now.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "name": {
+                    "description": "1 to 60 characters.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Device"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Rename a device",
+        "tags": [
+          "Devices"
+        ]
+      },
+      "x-feature": "devices"
+    },
+    "/api/devices/{device_id}/restore": {
+      "post": {
+        "description": "With its pairing, while the deletion can still be undone.",
+        "operationId": "post_api_devices_device_id_restore",
+        "parameters": [
+          {
+            "description": "The device's id, from GET /api/devices (devices_list over MCP).",
+            "in": "path",
+            "name": "device_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "csrf_token": {
+                    "description": "From GET /api/me. Browser sessions only.",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Device"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Put back a forgotten device",
         "tags": [
           "Devices"
         ]
@@ -21913,6 +21495,399 @@
           }
         ],
         "summary": "The schedules",
+        "tags": [
+          "Schedules"
+        ]
+      },
+      "post": {
+        "description": "Weekly, with days and time, or once, with at. It starts within half a minute of its time. One that is more than 10 minutes late, because the server was not running, is skipped.",
+        "operationId": "post_api_schedules",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "at": {
+                    "description": "Or the one moment it runs, as an ISO date and time. Without an offset it is in zone.",
+                    "type": "string"
+                  },
+                  "csrf_token": {
+                    "description": "From GET /api/me. Browser sessions only.",
+                    "type": "string"
+                  },
+                  "days": {
+                    "description": "0 is Monday, 6 is Sunday.",
+                    "items": {
+                      "type": "integer"
+                    },
+                    "type": "array"
+                  },
+                  "enabled": {
+                    "default": true,
+                    "type": "boolean"
+                  },
+                  "name": {
+                    "description": "1 to 60 characters.",
+                    "type": "string"
+                  },
+                  "steps": {
+                    "description": "1 to 30, done in order. One that fails ends it.",
+                    "items": {
+                      "$ref": "#/components/schemas/Step"
+                    },
+                    "type": "array"
+                  },
+                  "time": {
+                    "description": "Like 21:30, as a clock in zone shows it.",
+                    "type": "string"
+                  },
+                  "zone": {
+                    "description": "An IANA time zone, like America/New_York.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "steps",
+                  "zone"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Schedule"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Make a schedule",
+        "tags": [
+          "Schedules"
+        ]
+      },
+      "x-feature": "devices"
+    },
+    "/api/schedules/{schedule_id}": {
+      "post": {
+        "description": "Everything about it is replaced by what you send.",
+        "operationId": "post_api_schedules_schedule_id",
+        "parameters": [
+          {
+            "description": "The schedule's id, from GET /api/schedules (schedules_list over MCP).",
+            "in": "path",
+            "name": "schedule_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "at": {
+                    "description": "Or the one moment it runs, as an ISO date and time. Without an offset it is in zone.",
+                    "type": "string"
+                  },
+                  "csrf_token": {
+                    "description": "From GET /api/me. Browser sessions only.",
+                    "type": "string"
+                  },
+                  "days": {
+                    "description": "0 is Monday, 6 is Sunday.",
+                    "items": {
+                      "type": "integer"
+                    },
+                    "type": "array"
+                  },
+                  "enabled": {
+                    "default": true,
+                    "type": "boolean"
+                  },
+                  "name": {
+                    "description": "1 to 60 characters.",
+                    "type": "string"
+                  },
+                  "steps": {
+                    "description": "1 to 30, done in order. One that fails ends it.",
+                    "items": {
+                      "$ref": "#/components/schemas/Step"
+                    },
+                    "type": "array"
+                  },
+                  "time": {
+                    "description": "Like 21:30, as a clock in zone shows it.",
+                    "type": "string"
+                  },
+                  "version": {
+                    "description": "The version you were looking at: a 409 when somebody changed it since. Left out, the edit goes through.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "zone": {
+                    "description": "An IANA time zone, like America/New_York.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "steps",
+                  "zone"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Schedule"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Change a schedule",
+        "tags": [
+          "Schedules"
+        ]
+      },
+      "x-feature": "devices"
+    },
+    "/api/schedules/{schedule_id}/delete": {
+      "post": {
+        "description": "It can be put back for a few minutes.",
+        "operationId": "post_api_schedules_schedule_id_delete",
+        "parameters": [
+          {
+            "description": "The schedule's id, from GET /api/schedules (schedules_list over MCP).",
+            "in": "path",
+            "name": "schedule_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "csrf_token": {
+                    "description": "From GET /api/me. Browser sessions only.",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Delete a schedule",
+        "tags": [
+          "Schedules"
+        ]
+      },
+      "x-feature": "devices"
+    },
+    "/api/schedules/{schedule_id}/restore": {
+      "post": {
+        "description": "One deleted in the last few minutes. What it missed meanwhile stays missed.",
+        "operationId": "post_api_schedules_schedule_id_restore",
+        "parameters": [
+          {
+            "description": "The schedule's id, from GET /api/schedules (schedules_list over MCP).",
+            "in": "path",
+            "name": "schedule_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "csrf_token": {
+                    "description": "From GET /api/me. Browser sessions only.",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Schedule"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Put back a deleted schedule",
         "tags": [
           "Schedules"
         ]

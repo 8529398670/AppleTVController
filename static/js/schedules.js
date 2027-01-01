@@ -2,8 +2,8 @@
 // are listed too, and set on the remote.
 const Schedules = {
 	async init() {
-		Dom.show( Dom.get( "schedules-tools" ) , House.admin() );
-		Dom.show( Dom.get( "schedules-actions" ) , House.admin() );
+		Dom.show( Dom.get( "schedules-tools" ) , House.canEdit() );
+		Dom.show( Dom.get( "schedules-actions" ) , House.canEdit() );
 		Dom.onPress( Dom.get( "schedules-new" ) , () => this.edit( null ) );
 		Changes.watch( "schedules" , { screen: "schedules" , refresh: () => this.refresh() } );
 		await this.refresh();
@@ -36,7 +36,7 @@ const Schedules = {
 			Dom.el( "td" , { text: this.next( schedule ) } ),
 			Dom.el( "td" , { children: [ House.lastRun( schedule ) ] } ),
 		];
-		if ( House.admin() ) cells.push( Dom.el( "td" , { children: [ Dom.rowActions( schedule.name , schedule.sleep ? [] : [
+		if ( House.canEdit() ) cells.push( Dom.el( "td" , { children: [ Dom.rowActions( schedule.name , schedule.sleep ? [] : [
 			House.button( I18n.get( "house.edit" ) , "secondary" , () => this.edit( schedule ) ),
 			House.button( I18n.get( schedule.enabled ? "house.turn_off" : "house.turn_on" ) , "secondary" , () => this.toggle( schedule ) ),
 			House.button( I18n.get( "house.delete" ) , "danger" , () => House.remove( "schedules" , schedule , "undo.deleted_schedule" , () => this.refresh() ) ),

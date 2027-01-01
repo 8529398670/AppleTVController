@@ -116,6 +116,9 @@ def tv_link( app: str ) -> str:
 	if host == "youtu.be" and parts.path.strip( "/" ):
 		return f"youtube://www.youtube.com/watch?v={parts.path.strip( '/' )}{query}"
 	if host in YOUTUBE_HOSTS:
+		kind , _ , video = parts.path.strip( "/" ).partition( "/" )
+		if kind in ( "shorts" , "live" ) and video:
+			return f"youtube://www.youtube.com/watch?v={video}{query}"
 		return f"youtube://www.youtube.com{parts.path}" + ( f"?{parts.query}" if parts.query else "" )
 	return app
 

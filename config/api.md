@@ -4340,14 +4340,32 @@ Text, as `text/plain`.
 
 | Method | Path | Summary | Who may call |
 |---|---|---|---|
-| POST | [`/api/admin/automations`](#post-apiadminautomations) | Make an automation | browser session or API key, admins |
-| POST | [`/api/admin/automations/{automation_id}`](#post-apiadminautomationsautomation_id) | Change an automation | browser session or API key, admins |
-| POST | [`/api/admin/automations/{automation_id}/delete`](#post-apiadminautomationsautomation_iddelete) | Delete an automation | browser session or API key, admins |
-| POST | [`/api/admin/automations/{automation_id}/restore`](#post-apiadminautomationsautomation_idrestore) | Put back a deleted automation | browser session or API key, admins |
-| POST | [`/api/admin/automations/{automation_id}/run`](#post-apiadminautomationsautomation_idrun) | Try an automation now | browser session or API key, admins |
 | GET | [`/api/automations`](#get-apiautomations) | The automations | browser session or API key, anyone signed in |
+| POST | [`/api/automations`](#post-apiautomations) | Make an automation | browser session or API key, anyone signed in |
+| POST | [`/api/automations/{automation_id}`](#post-apiautomationsautomation_id) | Change an automation | browser session or API key, anyone signed in |
+| POST | [`/api/automations/{automation_id}/delete`](#post-apiautomationsautomation_iddelete) | Delete an automation | browser session or API key, anyone signed in |
+| POST | [`/api/automations/{automation_id}/restore`](#post-apiautomationsautomation_idrestore) | Put back a deleted automation | browser session or API key, anyone signed in |
+| POST | [`/api/automations/{automation_id}/run`](#post-apiautomationsautomation_idrun) | Try an automation now | browser session or API key, anyone signed in |
 
-### POST /api/admin/automations
+### GET /api/automations
+
+The automations
+
+With when each last ran and how it went.
+
+|  |  |
+|---|---|
+| Who may call | browser session or API key, anyone signed in |
+| MCP tool | [`automations_list`](mcp.md#automations_list) |
+| Errors | 401, 404, 429, 503 |
+
+**Reply 200**: Success
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `automations` | array of [`Automation`](#automation) | yes |  |  |
+
+### POST /api/automations
 
 Make an automation
 
@@ -4355,7 +4373,7 @@ Steps that name no device are done on the one that set it off. What an automatio
 
 |  |  |
 |---|---|
-| Who may call | browser session or API key, admins |
+| Who may call | browser session or API key, anyone signed in |
 | MCP tool | [`automation_create`](mcp.md#automation_create) |
 | Errors | 400, 401, 403, 404, 429, 503 |
 
@@ -4380,7 +4398,7 @@ Steps that name no device are done on the one that set it off. What an automatio
 
 [`Automation`](#automation).
 
-### POST /api/admin/automations/{automation_id}
+### POST /api/automations/{automation_id}
 
 Change an automation
 
@@ -4388,7 +4406,7 @@ Everything about it is replaced by what you send.
 
 |  |  |
 |---|---|
-| Who may call | browser session or API key, admins |
+| Who may call | browser session or API key, anyone signed in |
 | MCP tool | [`automation_update`](mcp.md#automation_update) |
 | Errors | 400, 401, 403, 404, 409, 429, 503 |
 
@@ -4420,7 +4438,7 @@ Everything about it is replaced by what you send.
 
 [`Automation`](#automation).
 
-### POST /api/admin/automations/{automation_id}/delete
+### POST /api/automations/{automation_id}/delete
 
 Delete an automation
 
@@ -4428,7 +4446,7 @@ It can be put back for a few minutes.
 
 |  |  |
 |---|---|
-| Who may call | browser session or API key, admins |
+| Who may call | browser session or API key, anyone signed in |
 | MCP tool | [`automation_delete`](mcp.md#automation_delete) |
 | Errors | 400, 401, 403, 404, 429, 503 |
 
@@ -4450,7 +4468,7 @@ It can be put back for a few minutes.
 |---|---|---|---|---|
 | `ok` | boolean | yes |  |  |
 
-### POST /api/admin/automations/{automation_id}/restore
+### POST /api/automations/{automation_id}/restore
 
 Put back a deleted automation
 
@@ -4458,7 +4476,7 @@ One deleted in the last few minutes, with its steps and conditions.
 
 |  |  |
 |---|---|
-| Who may call | browser session or API key, admins |
+| Who may call | browser session or API key, anyone signed in |
 | MCP tool | [`automation_restore`](mcp.md#automation_restore) |
 | Errors | 400, 401, 403, 404, 409, 429, 503 |
 
@@ -4478,7 +4496,7 @@ One deleted in the last few minutes, with its steps and conditions.
 
 [`Automation`](#automation).
 
-### POST /api/admin/automations/{automation_id}/run
+### POST /api/automations/{automation_id}/run
 
 Try an automation now
 
@@ -4486,7 +4504,7 @@ Does its steps whether or not it is switched on, and whatever its conditions say
 
 |  |  |
 |---|---|
-| Who may call | browser session or API key, admins |
+| Who may call | browser session or API key, anyone signed in |
 | MCP tool | [`automation_run`](mcp.md#automation_run) |
 | Errors | 400, 401, 403, 404, 409, 429, 503 |
 
@@ -4510,45 +4528,27 @@ Does its steps whether or not it is switched on, and whatever its conditions say
 | `error` | string | yes |  | What went wrong, when it failed. |
 | `state` | string | yes | one of `done`, `running`, `failed` | running: it takes longer than a few seconds and goes on by itself. |
 
-### GET /api/automations
-
-The automations
-
-With when each last ran and how it went.
-
-|  |  |
-|---|---|
-| Who may call | browser session or API key, anyone signed in |
-| MCP tool | [`automations_list`](mcp.md#automations_list) |
-| Errors | 401, 404, 429, 503 |
-
-**Reply 200**: Success
-
-| Field | Type | Required | Limits | Description |
-|---|---|---|---|---|
-| `automations` | array of [`Automation`](#automation) | yes |  |  |
-
 ## Devices
 
 | Method | Path | Summary | Who may call |
 |---|---|---|---|
-| POST | [`/api/admin/devices`](#post-apiadmindevices) | Add a device | browser session or API key, admins |
-| GET | [`/api/admin/devices/found`](#get-apiadmindevicesfound) | Devices on the network that are not added | browser session or API key, admins |
-| POST | [`/api/admin/devices/import`](#post-apiadmindevicesimport) | Bring over pairings made with pyatv | browser session only, admins |
-| POST | [`/api/admin/devices/{device_id}/delete`](#post-apiadmindevicesdevice_iddelete) | Forget a device | browser session or API key, admins |
-| POST | [`/api/admin/devices/{device_id}/pair`](#post-apiadmindevicesdevice_idpair) | Show a PIN on the device | browser session or API key, admins |
-| POST | [`/api/admin/devices/{device_id}/pair/cancel`](#post-apiadmindevicesdevice_idpaircancel) | Stop pairing | browser session or API key, admins |
-| POST | [`/api/admin/devices/{device_id}/pair/finish`](#post-apiadmindevicesdevice_idpairfinish) | Finish pairing with the PIN | browser session or API key, admins |
-| POST | [`/api/admin/devices/{device_id}/rename`](#post-apiadmindevicesdevice_idrename) | Rename a device | browser session or API key, admins |
-| POST | [`/api/admin/devices/{device_id}/restore`](#post-apiadmindevicesdevice_idrestore) | Put back a forgotten device | browser session or API key, admins |
 | GET | [`/api/devices`](#get-apidevices) | The devices and what they are doing | browser session or API key, anyone signed in |
+| POST | [`/api/devices`](#post-apidevices) | Add a device | browser session or API key, anyone signed in |
+| GET | [`/api/devices/found`](#get-apidevicesfound) | Devices on the network that are not added | browser session or API key, anyone signed in |
+| POST | [`/api/devices/import`](#post-apidevicesimport) | Bring over pairings made with pyatv | browser session only, anyone signed in |
 | GET | [`/api/devices/{device_id}`](#get-apidevicesdevice_id) | One device | browser session or API key, anyone signed in |
 | GET | [`/api/devices/{device_id}/apps`](#get-apidevicesdevice_idapps) | The apps on an Apple TV | browser session or API key, anyone signed in |
 | GET | [`/api/devices/{device_id}/artwork`](#get-apidevicesdevice_idartwork) | The picture of what is playing | browser session or API key, anyone signed in |
+| POST | [`/api/devices/{device_id}/delete`](#post-apidevicesdevice_iddelete) | Forget a device | browser session or API key, anyone signed in |
 | POST | [`/api/devices/{device_id}/favorites`](#post-apidevicesdevice_idfavorites) | Choose the apps shown on the remote | browser session or API key, anyone signed in |
 | POST | [`/api/devices/{device_id}/launch`](#post-apidevicesdevice_idlaunch) | Open an app or a link | browser session or API key, anyone signed in |
+| POST | [`/api/devices/{device_id}/pair`](#post-apidevicesdevice_idpair) | Show a PIN on the device | browser session or API key, anyone signed in |
+| POST | [`/api/devices/{device_id}/pair/cancel`](#post-apidevicesdevice_idpaircancel) | Stop pairing | browser session or API key, anyone signed in |
+| POST | [`/api/devices/{device_id}/pair/finish`](#post-apidevicesdevice_idpairfinish) | Finish pairing with the PIN | browser session or API key, anyone signed in |
 | POST | [`/api/devices/{device_id}/power`](#post-apidevicesdevice_idpower) | Switch it on or off | browser session or API key, anyone signed in |
 | POST | [`/api/devices/{device_id}/press`](#post-apidevicesdevice_idpress) | Press a button | browser session or API key, anyone signed in |
+| POST | [`/api/devices/{device_id}/rename`](#post-apidevicesdevice_idrename) | Rename a device | browser session or API key, anyone signed in |
+| POST | [`/api/devices/{device_id}/restore`](#post-apidevicesdevice_idrestore) | Put back a forgotten device | browser session or API key, anyone signed in |
 | POST | [`/api/devices/{device_id}/seek`](#post-apidevicesdevice_idseek) | Go to a moment in what is playing | browser session or API key, anyone signed in |
 | POST | [`/api/devices/{device_id}/sleep-timer`](#post-apidevicesdevice_idsleep-timer) | Switch it off in a while | browser session or API key, anyone signed in |
 | GET | [`/api/devices/{device_id}/speakers`](#get-apidevicesdevice_idspeakers) | What an Apple TV can play through | browser session or API key, anyone signed in |
@@ -4556,252 +4556,6 @@ With when each last ran and how it went.
 | GET | [`/api/devices/{device_id}/text`](#get-apidevicesdevice_idtext) | What is typed in the open text field | browser session or API key, anyone signed in |
 | POST | [`/api/devices/{device_id}/text`](#post-apidevicesdevice_idtext) | Type on the device | browser session or API key, anyone signed in |
 | POST | [`/api/devices/{device_id}/volume`](#post-apidevicesdevice_idvolume) | Set the volume | browser session or API key, anyone signed in |
-
-### POST /api/admin/devices
-
-Add a device
-
-By found_id or by address. An Apple TV then has to be paired; a HomePod works at once if its Home lets people on the same network use it.
-
-|  |  |
-|---|---|
-| Who may call | browser session or API key, admins |
-| MCP tool | [`device_add`](mcp.md#device_add) |
-| Errors | 400, 401, 403, 404, 409, 429, 503 |
-
-**Request body**
-
-| Field | Type | Required | Limits | Description |
-|---|---|---|---|---|
-| `address` | string | no |  | Or its IPv4 address, for one that is not found by itself. |
-| `csrf_token` | string | no |  | From GET /api/me. Browser sessions only. |
-| `found_id` | string | no |  | A found device's id, from GET /api/admin/devices/found. |
-| `name` | string | no |  | Left out: what the device calls itself. |
-
-**Reply 200**: Success
-
-[`Device`](#device).
-
-### GET /api/admin/devices/found
-
-Devices on the network that are not added
-
-Heard so far: the server listens all the time. Another app's or a neighbor's device is not listed, only Apple TVs and HomePods.
-
-|  |  |
-|---|---|
-| Who may call | browser session or API key, admins |
-| MCP tool | [`devices_found`](mcp.md#devices_found) |
-| Errors | 401, 403, 404, 429, 503 |
-
-**Reply 200**: Success
-
-| Field | Type | Required | Limits | Description |
-|---|---|---|---|---|
-| `found` | array of [`FoundDevice`](#founddevice) | yes |  |  |
-
-### POST /api/admin/devices/import
-
-Bring over pairings made with pyatv
-
-Reads a pyatv.conf and keeps the pairings of devices that are on the network now, or already added. The keys are stored encrypted and never answered.
-
-|  |  |
-|---|---|
-| Who may call | browser session only, admins |
-| Errors | 400, 401, 403, 404, 409, 429, 503 |
-
-**Request body**
-
-| Field | Type | Required | Limits | Description |
-|---|---|---|---|---|
-| `content` | string | yes | at most 200000 characters | The text of a pyatv.conf file. |
-| `csrf_token` | string | no |  | From GET /api/me. Browser sessions only. |
-
-**Reply 200**: Success
-
-| Field | Type | Required | Limits | Description |
-|---|---|---|---|---|
-| `added` | array of string | yes |  | Names of devices that were added with their pairing. |
-| `updated` | array of string | yes |  | Names of devices that already were here and have it now. |
-
-### POST /api/admin/devices/{device_id}/delete
-
-Forget a device
-
-Its pairing goes with it. It can be put back for a few minutes.
-
-|  |  |
-|---|---|
-| Who may call | browser session or API key, admins |
-| MCP tool | [`device_forget`](mcp.md#device_forget) |
-| Errors | 400, 401, 403, 404, 429, 503 |
-
-**Parameters**
-
-| Name | In | Type | Required | Limits | Description |
-|---|---|---|---|---|---|
-| `device_id` | path | string | yes |  | The device's id, from GET /api/devices (devices_list over MCP). |
-
-**Request body**
-
-| Field | Type | Required | Limits | Description |
-|---|---|---|---|---|
-| `csrf_token` | string | no |  | From GET /api/me. Browser sessions only. |
-
-**Reply 200**: Success
-
-| Field | Type | Required | Limits | Description |
-|---|---|---|---|---|
-| `ok` | boolean | yes |  |  |
-
-### POST /api/admin/devices/{device_id}/pair
-
-Show a PIN on the device
-
-The Apple TV shows a PIN for about two minutes. Send it to .../pair/finish.
-
-|  |  |
-|---|---|
-| Who may call | browser session or API key, admins |
-| MCP tool | [`device_pair_start`](mcp.md#device_pair_start) |
-| Errors | 400, 401, 403, 404, 409, 429, 503 |
-
-**Parameters**
-
-| Name | In | Type | Required | Limits | Description |
-|---|---|---|---|---|---|
-| `device_id` | path | string | yes |  | The device's id, from GET /api/devices (devices_list over MCP). |
-
-**Request body**
-
-| Field | Type | Required | Limits | Description |
-|---|---|---|---|---|
-| `csrf_token` | string | no |  | From GET /api/me. Browser sessions only. |
-| `protocol` | string | yes | one of `airplay`, `companion` | airplay is the remote, volume and what is playing. companion is apps and typing. |
-
-**Reply 200**: Success
-
-| Field | Type | Required | Limits | Description |
-|---|---|---|---|---|
-| `ok` | boolean | yes |  |  |
-
-### POST /api/admin/devices/{device_id}/pair/cancel
-
-Stop pairing
-
-Takes the PIN off the screen.
-
-|  |  |
-|---|---|
-| Who may call | browser session or API key, admins |
-| MCP tool | [`device_pair_cancel`](mcp.md#device_pair_cancel) |
-| Errors | 400, 401, 403, 404, 429, 503 |
-
-**Parameters**
-
-| Name | In | Type | Required | Limits | Description |
-|---|---|---|---|---|---|
-| `device_id` | path | string | yes |  | The device's id, from GET /api/devices (devices_list over MCP). |
-
-**Request body**
-
-| Field | Type | Required | Limits | Description |
-|---|---|---|---|---|
-| `csrf_token` | string | no |  | From GET /api/me. Browser sessions only. |
-
-**Reply 200**: Success
-
-| Field | Type | Required | Limits | Description |
-|---|---|---|---|---|
-| `ok` | boolean | yes |  |  |
-
-### POST /api/admin/devices/{device_id}/pair/finish
-
-Finish pairing with the PIN
-
-A PIN is good for one try: after a wrong one, start again.
-
-|  |  |
-|---|---|
-| Who may call | browser session or API key, admins |
-| MCP tool | [`device_pair_finish`](mcp.md#device_pair_finish) |
-| Errors | 400, 401, 403, 404, 409, 429, 503 |
-
-**Parameters**
-
-| Name | In | Type | Required | Limits | Description |
-|---|---|---|---|---|---|
-| `device_id` | path | string | yes |  | The device's id, from GET /api/devices (devices_list over MCP). |
-
-**Request body**
-
-| Field | Type | Required | Limits | Description |
-|---|---|---|---|---|
-| `csrf_token` | string | no |  | From GET /api/me. Browser sessions only. |
-| `pin` | string | yes |  | The digits on the screen. |
-
-**Reply 200**: Success
-
-[`Device`](#device).
-
-### POST /api/admin/devices/{device_id}/rename
-
-Rename a device
-
-Here, not on the device itself.
-
-|  |  |
-|---|---|
-| Who may call | browser session or API key, admins |
-| MCP tool | [`device_rename`](mcp.md#device_rename) |
-| Errors | 400, 401, 403, 404, 409, 429, 503 |
-
-**Parameters**
-
-| Name | In | Type | Required | Limits | Description |
-|---|---|---|---|---|---|
-| `device_id` | path | string | yes |  | The device's id, from GET /api/devices (devices_list over MCP). |
-
-**Request body**
-
-| Field | Type | Required | Limits | Description |
-|---|---|---|---|---|
-| `csrf_token` | string | no |  | From GET /api/me. Browser sessions only. |
-| `expect` | string or null | no |  | The name you believe it has: a 409 when it is another by now. |
-| `name` | string | yes |  | 1 to 60 characters. |
-
-**Reply 200**: Success
-
-[`Device`](#device).
-
-### POST /api/admin/devices/{device_id}/restore
-
-Put back a forgotten device
-
-With its pairing, while the deletion can still be undone.
-
-|  |  |
-|---|---|
-| Who may call | browser session or API key, admins |
-| MCP tool | [`device_restore`](mcp.md#device_restore) |
-| Errors | 400, 401, 403, 404, 409, 429, 503 |
-
-**Parameters**
-
-| Name | In | Type | Required | Limits | Description |
-|---|---|---|---|---|---|
-| `device_id` | path | string | yes |  | The device's id, from GET /api/devices (devices_list over MCP). |
-
-**Request body**
-
-| Field | Type | Required | Limits | Description |
-|---|---|---|---|---|
-| `csrf_token` | string | no |  | From GET /api/me. Browser sessions only. |
-
-**Reply 200**: Success
-
-[`Device`](#device).
 
 ### GET /api/devices
 
@@ -4820,6 +4574,74 @@ Every device added, with its state as it is now. Watch the devices topic of GET 
 | Field | Type | Required | Limits | Description |
 |---|---|---|---|---|
 | `devices` | array of [`Device`](#device) | yes |  |  |
+
+### POST /api/devices
+
+Add a device
+
+By found_id or by address. An Apple TV then has to be paired; a HomePod works at once if its Home lets people on the same network use it.
+
+|  |  |
+|---|---|
+| Who may call | browser session or API key, anyone signed in |
+| MCP tool | [`device_add`](mcp.md#device_add) |
+| Errors | 400, 401, 403, 404, 409, 429, 503 |
+
+**Request body**
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `address` | string | no |  | Or its IPv4 address, for one that is not found by itself. |
+| `csrf_token` | string | no |  | From GET /api/me. Browser sessions only. |
+| `found_id` | string | no |  | A found device's id, from GET /api/devices/found. |
+| `name` | string | no |  | Left out: what the device calls itself. |
+
+**Reply 200**: Success
+
+[`Device`](#device).
+
+### GET /api/devices/found
+
+Devices on the network that are not added
+
+Heard so far: the server listens all the time. Another app's or a neighbor's device is not listed, only Apple TVs and HomePods.
+
+|  |  |
+|---|---|
+| Who may call | browser session or API key, anyone signed in |
+| MCP tool | [`devices_found`](mcp.md#devices_found) |
+| Errors | 401, 404, 429, 503 |
+
+**Reply 200**: Success
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `found` | array of [`FoundDevice`](#founddevice) | yes |  |  |
+
+### POST /api/devices/import
+
+Bring over pairings made with pyatv
+
+Reads a pyatv.conf and keeps the pairings of devices that are on the network now, or already added. The keys are stored encrypted and never answered.
+
+|  |  |
+|---|---|
+| Who may call | browser session only, anyone signed in |
+| Errors | 400, 401, 403, 404, 409, 429, 503 |
+
+**Request body**
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `content` | string | yes | at most 200000 characters | The text of a pyatv.conf file. |
+| `csrf_token` | string | no |  | From GET /api/me. Browser sessions only. |
+
+**Reply 200**: Success
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `added` | array of string | yes |  | Names of devices that were added with their pairing. |
+| `updated` | array of string | yes |  | Names of devices that already were here and have it now. |
 
 ### GET /api/devices/{device_id}
 
@@ -4889,6 +4711,36 @@ The picture of what is playing
 
 Raw bytes, as `application/octet-stream`.
 
+### POST /api/devices/{device_id}/delete
+
+Forget a device
+
+Its pairing goes with it. It can be put back for a few minutes.
+
+|  |  |
+|---|---|
+| Who may call | browser session or API key, anyone signed in |
+| MCP tool | [`device_forget`](mcp.md#device_forget) |
+| Errors | 400, 401, 403, 404, 429, 503 |
+
+**Parameters**
+
+| Name | In | Type | Required | Limits | Description |
+|---|---|---|---|---|---|
+| `device_id` | path | string | yes |  | The device's id, from GET /api/devices (devices_list over MCP). |
+
+**Request body**
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `csrf_token` | string | no |  | From GET /api/me. Browser sessions only. |
+
+**Reply 200**: Success
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `ok` | boolean | yes |  |  |
+
 ### POST /api/devices/{device_id}/favorites
 
 Choose the apps shown on the remote
@@ -4940,7 +4792,7 @@ Needs the companion pairing. Answers 409, with the reason, when the device is as
 
 | Field | Type | Required | Limits | Description |
 |---|---|---|---|---|
-| `app` | string | yes |  | An app's id, from GET /api/devices/{device_id}/apps, or a link an app opens (https://www.youtube.com/watch?v=...). |
+| `app` | string | yes |  | An app's id, from GET /api/devices/{device_id}/apps, or a link an app opens (https://www.youtube.com/watch?v=..., https://music.apple.com/..., or an app's own scheme). |
 | `csrf_token` | string | no |  | From GET /api/me. Browser sessions only. |
 
 **Reply 200**: Success
@@ -4948,6 +4800,96 @@ Needs the companion pairing. Answers 409, with the reason, when the device is as
 | Field | Type | Required | Limits | Description |
 |---|---|---|---|---|
 | `ok` | boolean | yes |  |  |
+
+### POST /api/devices/{device_id}/pair
+
+Show a PIN on the device
+
+The Apple TV shows a PIN for about two minutes. Send it to .../pair/finish.
+
+|  |  |
+|---|---|
+| Who may call | browser session or API key, anyone signed in |
+| MCP tool | [`device_pair_start`](mcp.md#device_pair_start) |
+| Errors | 400, 401, 403, 404, 409, 429, 503 |
+
+**Parameters**
+
+| Name | In | Type | Required | Limits | Description |
+|---|---|---|---|---|---|
+| `device_id` | path | string | yes |  | The device's id, from GET /api/devices (devices_list over MCP). |
+
+**Request body**
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `csrf_token` | string | no |  | From GET /api/me. Browser sessions only. |
+| `protocol` | string | yes | one of `airplay`, `companion` | airplay is the remote, volume and what is playing. companion is apps and typing. |
+
+**Reply 200**: Success
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `ok` | boolean | yes |  |  |
+
+### POST /api/devices/{device_id}/pair/cancel
+
+Stop pairing
+
+Takes the PIN off the screen.
+
+|  |  |
+|---|---|
+| Who may call | browser session or API key, anyone signed in |
+| MCP tool | [`device_pair_cancel`](mcp.md#device_pair_cancel) |
+| Errors | 400, 401, 403, 404, 429, 503 |
+
+**Parameters**
+
+| Name | In | Type | Required | Limits | Description |
+|---|---|---|---|---|---|
+| `device_id` | path | string | yes |  | The device's id, from GET /api/devices (devices_list over MCP). |
+
+**Request body**
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `csrf_token` | string | no |  | From GET /api/me. Browser sessions only. |
+
+**Reply 200**: Success
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `ok` | boolean | yes |  |  |
+
+### POST /api/devices/{device_id}/pair/finish
+
+Finish pairing with the PIN
+
+A PIN is good for one try: after a wrong one, start again.
+
+|  |  |
+|---|---|
+| Who may call | browser session or API key, anyone signed in |
+| MCP tool | [`device_pair_finish`](mcp.md#device_pair_finish) |
+| Errors | 400, 401, 403, 404, 409, 429, 503 |
+
+**Parameters**
+
+| Name | In | Type | Required | Limits | Description |
+|---|---|---|---|---|---|
+| `device_id` | path | string | yes |  | The device's id, from GET /api/devices (devices_list over MCP). |
+
+**Request body**
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `csrf_token` | string | no |  | From GET /api/me. Browser sessions only. |
+| `pin` | string | yes |  | The digits on the screen. |
+
+**Reply 200**: Success
+
+[`Device`](#device).
 
 ### POST /api/devices/{device_id}/power
 
@@ -5011,6 +4953,64 @@ Answers 409, with the reason, when the device is asleep, out of reach or cannot 
 | Field | Type | Required | Limits | Description |
 |---|---|---|---|---|
 | `ok` | boolean | yes |  |  |
+
+### POST /api/devices/{device_id}/rename
+
+Rename a device
+
+Here, not on the device itself.
+
+|  |  |
+|---|---|
+| Who may call | browser session or API key, anyone signed in |
+| MCP tool | [`device_rename`](mcp.md#device_rename) |
+| Errors | 400, 401, 403, 404, 409, 429, 503 |
+
+**Parameters**
+
+| Name | In | Type | Required | Limits | Description |
+|---|---|---|---|---|---|
+| `device_id` | path | string | yes |  | The device's id, from GET /api/devices (devices_list over MCP). |
+
+**Request body**
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `csrf_token` | string | no |  | From GET /api/me. Browser sessions only. |
+| `expect` | string or null | no |  | The name you believe it has: a 409 when it is another by now. |
+| `name` | string | yes |  | 1 to 60 characters. |
+
+**Reply 200**: Success
+
+[`Device`](#device).
+
+### POST /api/devices/{device_id}/restore
+
+Put back a forgotten device
+
+With its pairing, while the deletion can still be undone.
+
+|  |  |
+|---|---|
+| Who may call | browser session or API key, anyone signed in |
+| MCP tool | [`device_restore`](mcp.md#device_restore) |
+| Errors | 400, 401, 403, 404, 409, 429, 503 |
+
+**Parameters**
+
+| Name | In | Type | Required | Limits | Description |
+|---|---|---|---|---|---|
+| `device_id` | path | string | yes |  | The device's id, from GET /api/devices (devices_list over MCP). |
+
+**Request body**
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `csrf_token` | string | no |  | From GET /api/me. Browser sessions only. |
+
+**Reply 200**: Success
+
+[`Device`](#device).
 
 ### POST /api/devices/{device_id}/seek
 
@@ -5984,13 +5984,31 @@ Answers how it went if it is over within a few seconds, and otherwise that it is
 
 | Method | Path | Summary | Who may call |
 |---|---|---|---|
-| POST | [`/api/admin/schedules`](#post-apiadminschedules) | Make a schedule | browser session or API key, admins |
-| POST | [`/api/admin/schedules/{schedule_id}`](#post-apiadminschedulesschedule_id) | Change a schedule | browser session or API key, admins |
-| POST | [`/api/admin/schedules/{schedule_id}/delete`](#post-apiadminschedulesschedule_iddelete) | Delete a schedule | browser session or API key, admins |
-| POST | [`/api/admin/schedules/{schedule_id}/restore`](#post-apiadminschedulesschedule_idrestore) | Put back a deleted schedule | browser session or API key, admins |
 | GET | [`/api/schedules`](#get-apischedules) | The schedules | browser session or API key, anyone signed in |
+| POST | [`/api/schedules`](#post-apischedules) | Make a schedule | browser session or API key, anyone signed in |
+| POST | [`/api/schedules/{schedule_id}`](#post-apischedulesschedule_id) | Change a schedule | browser session or API key, anyone signed in |
+| POST | [`/api/schedules/{schedule_id}/delete`](#post-apischedulesschedule_iddelete) | Delete a schedule | browser session or API key, anyone signed in |
+| POST | [`/api/schedules/{schedule_id}/restore`](#post-apischedulesschedule_idrestore) | Put back a deleted schedule | browser session or API key, anyone signed in |
 
-### POST /api/admin/schedules
+### GET /api/schedules
+
+The schedules
+
+Sleep timers are among them, with sleep set.
+
+|  |  |
+|---|---|
+| Who may call | browser session or API key, anyone signed in |
+| MCP tool | [`schedules_list`](mcp.md#schedules_list) |
+| Errors | 401, 404, 429, 503 |
+
+**Reply 200**: Success
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `schedules` | array of [`Schedule`](#schedule) | yes |  |  |
+
+### POST /api/schedules
 
 Make a schedule
 
@@ -5998,7 +6016,7 @@ Weekly, with days and time, or once, with at. It starts within half a minute of 
 
 |  |  |
 |---|---|
-| Who may call | browser session or API key, admins |
+| Who may call | browser session or API key, anyone signed in |
 | MCP tool | [`schedule_create`](mcp.md#schedule_create) |
 | Errors | 400, 401, 403, 404, 429, 503 |
 
@@ -6019,7 +6037,7 @@ Weekly, with days and time, or once, with at. It starts within half a minute of 
 
 [`Schedule`](#schedule).
 
-### POST /api/admin/schedules/{schedule_id}
+### POST /api/schedules/{schedule_id}
 
 Change a schedule
 
@@ -6027,7 +6045,7 @@ Everything about it is replaced by what you send.
 
 |  |  |
 |---|---|
-| Who may call | browser session or API key, admins |
+| Who may call | browser session or API key, anyone signed in |
 | MCP tool | [`schedule_update`](mcp.md#schedule_update) |
 | Errors | 400, 401, 403, 404, 409, 429, 503 |
 
@@ -6055,7 +6073,7 @@ Everything about it is replaced by what you send.
 
 [`Schedule`](#schedule).
 
-### POST /api/admin/schedules/{schedule_id}/delete
+### POST /api/schedules/{schedule_id}/delete
 
 Delete a schedule
 
@@ -6063,7 +6081,7 @@ It can be put back for a few minutes.
 
 |  |  |
 |---|---|
-| Who may call | browser session or API key, admins |
+| Who may call | browser session or API key, anyone signed in |
 | MCP tool | [`schedule_delete`](mcp.md#schedule_delete) |
 | Errors | 400, 401, 403, 404, 429, 503 |
 
@@ -6085,7 +6103,7 @@ It can be put back for a few minutes.
 |---|---|---|---|---|
 | `ok` | boolean | yes |  |  |
 
-### POST /api/admin/schedules/{schedule_id}/restore
+### POST /api/schedules/{schedule_id}/restore
 
 Put back a deleted schedule
 
@@ -6093,7 +6111,7 @@ One deleted in the last few minutes. What it missed meanwhile stays missed.
 
 |  |  |
 |---|---|
-| Who may call | browser session or API key, admins |
+| Who may call | browser session or API key, anyone signed in |
 | MCP tool | [`schedule_restore`](mcp.md#schedule_restore) |
 | Errors | 400, 401, 403, 404, 409, 429, 503 |
 
@@ -6112,24 +6130,6 @@ One deleted in the last few minutes. What it missed meanwhile stays missed.
 **Reply 200**: Success
 
 [`Schedule`](#schedule).
-
-### GET /api/schedules
-
-The schedules
-
-Sleep timers are among them, with sleep set.
-
-|  |  |
-|---|---|
-| Who may call | browser session or API key, anyone signed in |
-| MCP tool | [`schedules_list`](mcp.md#schedules_list) |
-| Errors | 401, 404, 429, 503 |
-
-**Reply 200**: Success
-
-| Field | Type | Required | Limits | Description |
-|---|---|---|---|---|
-| `schedules` | array of [`Schedule`](#schedule) | yes |  |  |
 
 ## Schemas
 
@@ -6242,6 +6242,7 @@ The shapes the routes above refer to by name.
 | `can` | array of string | yes |  | What works right now: button names, and set_volume, speakers, seek, turn_on, turn_off, apps, launch, type, artwork. |
 | `error` | string | yes |  |  |
 | `favorites` | array of [`App`](#app) | yes |  |  |
+| `group` | string | yes |  | Devices with the same one play the same sound together. Empty when it does not say. |
 | `headphones` | array of string | yes |  | Headphones connected to it right now. |
 | `id` | string | yes |  |  |
 | `kind` | string | yes | one of `apple_tv`, `homepod` |  |
