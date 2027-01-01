@@ -38,6 +38,8 @@ scripts/run.sh                # or run it without Docker (its own, separate data
   one named with only an emoji is not found, and a private playlist cannot be looked up. The steps are at the top of `app/devices/spotify.py`.
 - A Netflix link (`https://www.netflix.com/title/ID`) is handed to the TV as it is. When Netflix
   asks who is watching, the profile is chosen with the remote: the app does not do that yet.
+- A Disney+ link (`https://www.disneyplus.com/browse/entity-ID`) is handed over as it is too. Its
+  list of profiles starts on the first one, so OK is enough when that is the one wanted.
 - Back up `data/` and `config/secret.key` together. The pairing keys are in there, encrypted.
 - docker-autodeploy deploys every push. After a change to the `docker:` settings or
   `server.public_url`, it stops until `docker/run.sh --accept-docker-changes` is run once in
@@ -66,13 +68,14 @@ scripts/run.sh                # or run it without Docker (its own, separate data
   Music had played on Family Room; before that the one that joined showed album art
 - Spotify on Family Room: a playlist link and a track link, each searched for and played (2027-01-01)
 - Netflix on Family Room: opening a title link, with the profile chosen after it (2027-01-01)
+- Disney+ on Family Room: a movie link, then OK for the first profile, and it played (2027-01-01)
 - Twitch on Family Room: searching for a channel and opening its stream (2027-01-01)
 
 ### Not tried on a real device yet
 
 - Panned sound of our own on a HomePod pair
 - Volume buttons on a TV without AirPods: accepted, but the TV does not say its level
-- Links for apps other than YouTube, Netflix, Apple Music, Twitch and Spotify (YouTube sends no artwork)
+- Links for apps other than YouTube, Netflix, Disney+, Apple Music, Twitch and Spotify (YouTube sends no artwork)
 - Twitch and Spotify on Master Bedroom
 - Spotify links to an artist, a show or an episode
 - Double press and hold, screensaver, guide and channel buttons
