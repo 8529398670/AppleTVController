@@ -69,6 +69,10 @@ PAIRING_SECONDS = 150
 FADE_TICK_SECONDS = 0.25
 # A device's own speakers, in the list of what it can play through.
 OWN_SPEAKERS = "self"
+# Every HomePod on the network, where a list of speakers is asked for.
+ALL_HOMEPODS = "homepods"
+# A TV that was just switched on is given this long to take a link.
+WAKE_SECONDS = 10.0
 # Several changes arriving together are one nudge to the open pages.
 TELL_SECONDS = 0.15
 TOPIC = "devices"
@@ -204,9 +208,25 @@ class Link:
 
 	async def set_speakers( self , wanted: list[ str ] ) -> None:
 		rows = { each[ "id" ]: each for each in self.speakers() }
+		if ALL_HOMEPODS in wanted:
+			wanted = [ key for key , each in rows.items() if key != OWN_SPEAKERS and each[ "outputs" ] ]
+			if not wanted:
+				raise NotSupportedError( "no HomePod is on the network right now" )
 		if not wanted or any( each not in rows or not rows[ each ][ "outputs" ] for each in wanted ):
 			raise NotSupportedError( "one of those speakers is not on the network right now" )
 		await self.hub.connection( self.id ).set_outputs( [ one for each in wanted for one in rows[ each ][ "outputs" ] ] )
+
+	async def launch( self , app: str , speakers: list[ str ] ) -> None:
+		"""Open an app or a link, with its sound on those speakers from the
+		start. None given leaves the sound where it is."""
+		if speakers:
+			if self.state[ "power" ] is False and "turn_on" in self.state[ "can" ]:
+				await self.hub.connection( self.id ).set_power( True )
+				until = time.monotonic() + WAKE_SECONDS
+				while self.state[ "power" ] is False and time.monotonic() < until:
+					await asyncio.sleep( 0.2 )
+			await self.set_speakers( speakers )
+		await self.hub.connection( self.id ).launch( app )
 
 	# -- staying connected -------------------------------------------------
 

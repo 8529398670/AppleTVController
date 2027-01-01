@@ -363,7 +363,7 @@ def list_speakers( request: Request , body: DevicePath ) -> SpeakerList:
 
 
 class SetSpeakers( DevicePath ):
-	speakers: Annotated[ list[ str ] , Meta( min_length=1 , max_length=16 , description="Their ids: these and nothing else." , extra={ "error": "choose 1 to 16 speakers" } ) ]
+	speakers: Annotated[ list[ str ] , Meta( min_length=1 , max_length=16 , description="Their ids: these and nothing else. homepods stands for every HomePod in the house." , extra={ "error": "choose 1 to 16 speakers" } ) ]
 
 
 @route(
@@ -438,6 +438,7 @@ def list_apps( request: Request , body: ListApps ) -> AppList:
 
 class Launch( DevicePath ):
 	app: Annotated[ str , Meta( description="An app's id, from GET /api/devices/{device_id}/apps, or a link an app opens (https://www.youtube.com/watch?v=..., https://music.apple.com/..., or an app's own scheme)." ) ]
+	speakers: Annotated[ list[ str ] , Meta( max_length=16 , description="Play it through these: ids from GET /api/devices/{device_id}/speakers, or homepods for every HomePod in the house. Left out: wherever its sound goes now." , extra={ "error": "choose at most 16 speakers" } ) ] = []
 
 
 @route(
@@ -450,7 +451,12 @@ def launch( request: Request , body: Launch ) -> OkReply:
 		app = models.clean_app( body.app )
 	except HouseError as error:
 		raise refusal( error ) from None
-	_do( request , body.device_id , lambda connection: connection.launch( app ) )
+	device_or_404( request , body.device_id )
+	hub = hub_of( request )
+	try:
+		hub.call( lambda: hub.link( body.device_id ).launch( app , body.speakers ) , SLOW_SECONDS )
+	except DeviceError as error:
+		raise refusal( error ) from None
 	return OkReply( ok=True )
 
 

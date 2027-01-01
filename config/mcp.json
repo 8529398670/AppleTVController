@@ -2930,6 +2930,14 @@
           "device_id": {
             "description": "The device's id, from GET /api/devices (devices_list over MCP).",
             "type": "string"
+          },
+          "speakers": {
+            "description": "Play it through these: ids from GET /api/devices/{device_id}/speakers, or homepods for every HomePod in the house. Left out: wherever its sound goes now.",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 16,
+            "type": "array"
           }
         },
         "required": [
@@ -3278,7 +3286,7 @@
             "type": "string"
           },
           "speakers": {
-            "description": "Their ids: these and nothing else.",
+            "description": "Their ids: these and nothing else. homepods stands for every HomePod in the house.",
             "items": {
               "type": "string"
             },

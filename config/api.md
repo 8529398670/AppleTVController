@@ -4794,6 +4794,7 @@ Needs the companion pairing. Answers 409, with the reason, when the device is as
 |---|---|---|---|---|
 | `app` | string | yes |  | An app's id, from GET /api/devices/{device_id}/apps, or a link an app opens (https://www.youtube.com/watch?v=..., https://music.apple.com/..., or an app's own scheme). |
 | `csrf_token` | string | no |  | From GET /api/me. Browser sessions only. |
+| `speakers` | array of string | no |  | Play it through these: ids from GET /api/devices/{device_id}/speakers, or homepods for every HomePod in the house. Left out: wherever its sound goes now. |
 
 **Reply 200**: Success
 
@@ -5119,7 +5120,7 @@ Answers 409, with the reason, when the device is asleep, out of reach or cannot 
 | Field | Type | Required | Limits | Description |
 |---|---|---|---|---|
 | `csrf_token` | string | no |  | From GET /api/me. Browser sessions only. |
-| `speakers` | array of string | yes |  | Their ids: these and nothing else. |
+| `speakers` | array of string | yes |  | Their ids: these and nothing else. homepods stands for every HomePod in the house. |
 
 **Reply 200**: Success
 

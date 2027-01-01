@@ -1247,6 +1247,7 @@ Needs the companion pairing. Answers 409, with the reason, when the device is as
 |---|---|---|---|---|
 | `app` | string | yes |  | An app's id, from GET /api/devices/{device_id}/apps, or a link an app opens (https://www.youtube.com/watch?v=..., https://music.apple.com/..., or an app's own scheme). |
 | `device_id` | string | yes |  | The device's id, from GET /api/devices (devices_list over MCP). |
+| `speakers` | array of string | no |  | Play it through these: ids from GET /api/devices/{device_id}/speakers, or homepods for every HomePod in the house. Left out: wherever its sound goes now. |
 
 ## device_pair_cancel
 
@@ -1416,7 +1417,7 @@ Answers 409, with the reason, when the device is asleep, out of reach or cannot 
 | Field | Type | Required | Limits | Description |
 |---|---|---|---|---|
 | `device_id` | string | yes |  | The device's id, from GET /api/devices (devices_list over MCP). |
-| `speakers` | array of string | yes |  | Their ids: these and nothing else. |
+| `speakers` | array of string | yes |  | Their ids: these and nothing else. homepods stands for every HomePod in the house. |
 
 ## device_set_volume
 

@@ -3,8 +3,11 @@ nothing. And what an Apple TV is handed for a pasted link."""
 from __future__ import annotations
 
 import unittest
+from types import SimpleNamespace
+from unittest import mock
 
 from app.devices.apple import tv_link
+from app.devices.hub import Link
 from app.models import users
 from app.models.devices import clean_app
 from app.models.house import HouseError
@@ -52,6 +55,20 @@ class HouseAccessTest( RoutesTestCase ):
 
 	def test_signed_out_there_are_no_devices( self ) -> None:
 		self.assertEqual( self.call( "GET" , "/api/devices" )[ 0 ] , 404 )
+
+
+class WholeHouseTest( unittest.IsolatedAsyncioTestCase ):
+	async def test_a_link_plays_on_every_homepod( self ) -> None:
+		rows = [ { "id": "self" , "outputs": [ "TV" ] } , { "id": "pair" , "outputs": [ "L" , "R" ] } , { "id": "bath" , "outputs": [ "B" ] } , { "id": "gone" , "outputs": [] } ]
+		done: list[ object ] = []
+		connection = SimpleNamespace( set_outputs=mock.AsyncMock( side_effect=done.append ) , launch=mock.AsyncMock( side_effect=done.append ) )
+		link = Link.__new__( Link )
+		link.record , link.state = { "id": "tv" } , { "power": True , "can": [] }
+		link.hub = SimpleNamespace( connection=lambda _id: connection )  # type: ignore[assignment]
+		with mock.patch.object( Link , "speakers" , lambda _self: rows ):
+			await link.launch( "x:y" , [ "homepods" ] )
+			await link.launch( "x:y" , [] )
+		self.assertEqual( done , [ [ "L" , "R" , "B" ] , "x:y" , "x:y" ] )
 
 
 class LinkTest( unittest.TestCase ):

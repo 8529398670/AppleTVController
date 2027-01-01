@@ -1248,7 +1248,11 @@ remote:
   link_label: "Paste a link"
   link_device: "Open it on"
   link_sent: "Sent to {device}."
-  link_help: "YouTube, Apple Music, or any web address or app link that an app on the TV opens. The TV may ask first: press OK to open it. Send it once, or it asks twice."
+  link_sent_to: "Sent to {device}. Sound: {speakers}."
+  link_sound: "Play the sound on"
+  link_sound_same: "Sound as it is now"
+  link_sound_all: "Every HomePod"
+  link_help: "YouTube, Apple Music, or any web address or app link that an app on the TV opens. The TV may ask first: press OK to open it. Send it once, or it asks twice. HomePods cannot open links themselves, so the TV plays it through them."
   link_submit: "Open"
 
 # The Now playing card on the Remote screen (static/js/now_playing.js).

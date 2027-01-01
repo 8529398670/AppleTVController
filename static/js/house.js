@@ -60,6 +60,7 @@ const House = {
 			if ( list.status !== "fulfilled" ) return;
 			list.value.speakers.forEach( ( each ) => { this.speakerNames[ each.id ] = each.id === "self" ? I18n.get( "remote.speakers_own" ) : each.name; } );
 		});
+		Remote.paintLink();
 		if ( withApps.length > 0 || tvs.length > 0 ) await Promise.all( [ Automations.refresh() , Schedules.refresh() ] );
 	},
 

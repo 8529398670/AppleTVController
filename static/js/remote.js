@@ -3,6 +3,7 @@
 // the buttons under a thumb.
 const Remote = {
 	storageKey: "remote-device",
+	soundKey: "remote-link-sound",
 	// How long a press has to last to hold the button on the TV.
 	holdMs: 600,
 	// How far a finger has to go across the pad to be a swipe.
@@ -334,6 +335,8 @@ const Remote = {
 		const input = Dom.get( "remote-link" );
 		const button = Dom.get( "remote-link-open" );
 		Dom.get( "remote-link-device" ).addEventListener( "change" , ( event ) => { this.linkTo = event.target.value; } );
+		const sound = Dom.get( "remote-link-sound" );
+		sound.addEventListener( "change" , () => localStorage.setItem( this.soundKey , sound.value ) );
 		Dom.get( "remote-link-form" ).addEventListener( "submit" , ( event ) => {
 			event.preventDefault();
 			Dom.busy( button , async () => {
@@ -341,9 +344,10 @@ const Remote = {
 				if ( !link ) { input.focus(); return; }
 				const id = Dom.get( "remote-link-device" ).value;
 				try {
-					await Api.deviceDo( id , "launch" , { app: link } );
+					await Api.deviceDo( id , "launch" , { app: link , speakers: sound.value ? [ sound.value ] : [] } );
 					input.value = "";
-					Dom.toast( House.fill( "remote.link_sent" , { device: House.deviceName( id ) } ) , "ok" );
+					const words = { device: House.deviceName( id ) , speakers: sound.selectedOptions[ 0 ].textContent };
+					Dom.toast( House.fill( sound.value ? "remote.link_sent_to" : "remote.link_sent" , words ) , "ok" );
 				} catch ( error ) { Dom.toast( Dom.worded( error ) , "error" ); }
 			});
 		});
@@ -368,6 +372,22 @@ const Remote = {
 		}
 		const wanted = [ this.linkTo , this.chosen ].find( ( id ) => tvs.some( ( device ) => device.id === id ) );
 		picker.value = wanted || tvs[ 0 ].id;
+		this.paintLinkSound();
+	},
+
+	// Where a link's sound goes: as it is, every HomePod, or one of them.
+	paintLinkSound() {
+		const picker = Dom.get( "remote-link-sound" );
+		const homepods = Object.entries( House.speakerNames ).filter( ( [ id ] ) => id !== "self" );
+		Dom.show( picker , homepods.length > 0 );
+		const rows = [ [ "" , I18n.get( "remote.link_sound_same" ) ] ];
+		if ( homepods.length ) rows.push( [ "homepods" , I18n.get( "remote.link_sound_all" ) ] , ...homepods );
+		const options = rows.flat().join( "|" );
+		if ( picker.dataset.options === options ) return;
+		picker.dataset.options = options;
+		Dom.swap( picker , ...rows.map( ( [ id , name ] ) => Dom.el( "option" , { text: name , attrs: { value: id } } ) ) );
+		const kept = localStorage.getItem( this.soundKey );
+		picker.value = rows.some( ( [ id ] ) => id === kept ) ? kept : "";
 	},
 
 	// ---- what it shows ----
