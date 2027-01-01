@@ -122,6 +122,13 @@ class Connection( ABC ):
 	@abstractmethod
 	async def set_shuffle( self , on: bool ) -> None: ...
 
+	async def captions( self ) -> str:
+		"""Whether captions show: on, off or auto."""
+		raise NotSupportedError()
+
+	async def set_captions( self , setting: str ) -> None:
+		raise NotSupportedError()
+
 	@abstractmethod
 	async def apps( self ) -> list[ dict[ str , str ] ]: ...
 

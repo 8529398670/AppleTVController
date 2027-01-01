@@ -56,6 +56,18 @@ Tested 2026-12-31 on the Family Room Apple TV 4K (gen 3), tvOS 27.3, with pyatv 
   or lower instead.
 - pyatv cannot take a screenshot of the TV.
 
+## Captions
+- Companion `_mcc` command 12 asks and 13 sets, with the setting as a number in `_mcs`, beside `_mcc`:
+  1 automatic, 2 always on, 3 forced only (off), 4 switches between 2 and 3. 0 is refused.
+  Tried on Family Room (tvOS 27.3), 2027-01-01. It answers with nothing playing too.
+- It is the TV's own setting, not the app's. An app that draws its own captions may not follow it.
+- pyatv names both commands and never sends them. The app sends them through pyatv's connection
+  (`captions` in `app/devices/apple.py`). `probes/captions.py` does it by hand.
+- **Where the names came from:** macOS has Apple's own side of this protocol, so no traffic had to be
+  recorded. `dyld_info -disassemble` on `Rapport.framework` (`RPMediaControlSession`) gave `_mcs` and its type,
+  and `TVRemoteCore.framework` the names of the numbers. Both are in `/System/Library/PrivateFrameworks`. Look
+  there first for anything else the Companion protocol does.
+
 ## HomePods as a TV's speakers
 - **Joining:** `atv.audio.set_output_devices( ids )` on the Apple TV, with each HomePod's `psi` from its
   AirPlay announcement. A stereo pair needs both halves' ids.

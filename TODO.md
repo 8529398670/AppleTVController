@@ -34,11 +34,11 @@ Apple TVs (DMAP) can wait, as the app uses neither.
 ### Then: what pyatv does not do
 
 Found by reading pyatv 0.18.0's files: the protocols have names for these, and pyatv offers no way to use them.
-Nothing here has been tried, and a name does not prove that the TV answers.
+Nothing in the table has been tried, and a name does not prove that the TV answers. Captions were the first one
+done (2027-01-01): see "Captions" in [NOTES.md](NOTES.md), which also says how the missing names were found.
 
 | Wanted | Lead |
 |---|---|
-| Captions on and off | Companion media commands 12 and 13, `GetCaptionSettings` and `SetCaptionSettings` |
 | Choosing the audio or subtitle language | MRP `availableLanguageOptions`, `EnableLanguageOption`, `DisableLanguageOption` |
 | AirPods noise control | MRP `availableBluetoothListeningModes` and `currentBluetoothListeningMode`. The second was not sent when looked for (NOTES.md) |
 | AirPods battery | MRP `batteryLevel`. Not sent when looked for (NOTES.md) |

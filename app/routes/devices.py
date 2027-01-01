@@ -158,7 +158,7 @@ class Device( Reply ):
 	group: Annotated[ str , Meta( description="Devices with the same one play the same sound together. Empty when it does not say." ) ]
 	app: AppName | None
 	typing: Annotated[ bool , Meta( description="A text field is open on the screen." ) ]
-	can: Annotated[ list[ str ] , Meta( description="What works right now: button names, and set_volume, speakers, shuffle, seek, turn_on, turn_off, apps, launch, type, artwork." ) ]
+	can: Annotated[ list[ str ] , Meta( description="What works right now: button names, and set_volume, speakers, shuffle, captions, seek, turn_on, turn_off, apps, launch, type, artwork." ) ]
 	favorites: list[ AppName ]
 	sleep_at: Annotated[ DateTime | None , Meta( description="When its sleep timer runs out." ) ]
 
@@ -442,6 +442,46 @@ class SetShuffle( DevicePath ):
 )
 def set_shuffle( request: Request , body: SetShuffle ) -> OkReply:
 	_do( request , body.device_id , lambda connection: connection.set_shuffle( body.on ) )
+	return OkReply( ok=True )
+
+
+CaptionSetting = Annotated[ Literal[ "on" , "off" , "auto" ] , Meta( description="off still shows the captions a film forces, such as for another language. auto leaves it to the TV." ) ]
+
+
+class Captions( Reply ):
+	"""Whether an Apple TV shows captions."""
+
+	api_name: ClassVar[ str ] = "Captions"
+	setting: CaptionSetting
+
+
+@route(
+	"GET /api/devices/{device_id}/captions" , summary="Whether captions show" ,
+	tag="Devices" , feature="devices" , errors=( 409 , ) ,
+	description="The Apple TV's own setting, for every app that follows it. Where can has captions. " + NEEDS ,
+	mcp="device_captions" , read_only=True , enabled=devices_on ,
+)
+def get_captions( request: Request , body: DevicePath ) -> Captions:
+	device_or_404( request , body.device_id )
+	hub = hub_of( request )
+	try:
+		return Captions( setting=hub.call( lambda: hub.connection( body.device_id ).captions() ) )
+	except DeviceError as error:
+		raise refusal( error ) from None
+
+
+class SetCaptions( DevicePath ):
+	setting: CaptionSetting
+
+
+@route(
+	"POST /api/devices/{device_id}/captions" , summary="Captions on, off or automatic" ,
+	tag="Devices" , feature="devices" , errors=( 409 , ) ,
+	description="Changes the Apple TV's own setting, for every app that follows it. Where can has captions. " + NEEDS ,
+	mcp="device_set_captions" , enabled=devices_on ,
+)
+def set_captions( request: Request , body: SetCaptions ) -> OkReply:
+	_do( request , body.device_id , lambda connection: connection.set_captions( body.setting ) )
 	return OkReply( ok=True )
 
 

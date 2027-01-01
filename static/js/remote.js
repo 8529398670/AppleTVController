@@ -38,6 +38,7 @@ const Remote = {
 		});
 		this.sleepMenu();
 		Dom.get( "remote-speakers" ).addEventListener( "show.bs.dropdown" , () => this.openSpeakers() );
+		Dom.get( "remote-captions" ).addEventListener( "show.bs.dropdown" , () => this.openCaptions() );
 		Changes.watch( "devices" , { screen: "remote" , refresh: () => this.refresh() } );
 		Changes.watch( "scenes" , { screen: "remote" , refresh: () => Scenes.refresh() } );
 		// The bar moves by itself between two pieces of news.
@@ -194,6 +195,27 @@ const Remote = {
 			await this.refresh();
 			Dom.toast( device.sleep_at ? House.fill( "remote.sleep_set" , { device: device.name , time: House.clock( device.sleep_at ) } ) : I18n.get( "remote.sleep_cancelled" ) , "ok" );
 		} catch ( error ) { Dom.toast( Dom.worded( error ) , "error" ); }
+	},
+
+	// ---- captions ----
+
+	// Asked each time: the TV does not say when it is changed there.
+	async openCaptions() {
+		const menu = Dom.get( "remote-captions-menu" );
+		const id = this.chosen;
+		const note = ( text ) => Dom.swap( menu , Dom.el( "li" , { class: "dropdown-item-text small" , text: text } ) );
+		note( I18n.get( "remote.captions_loading" ) );
+		try {
+			const now = ( await Api.deviceCaptions( id ) ).setting;
+			if ( id !== this.chosen ) return;
+			Dom.swap( menu , ...[ "on" , "off" , "auto" ].map( ( setting ) => Dom.el( "li" , { children: [
+				Dom.el( "button" , {
+					class: "dropdown-item" + ( setting === now ? " active" : "" ) ,
+					text: I18n.get( "remote.captions_" + setting ) ,
+					attrs: { type: "button" , "aria-pressed": String( setting === now ) } ,
+					on: { click: () => this.send( "captions" , { setting: setting } ) } ,
+				} ) ] } ) ) );
+		} catch ( error ) { note( Dom.worded( error ) ); }
 	},
 
 	// ---- what a TV plays through ----
@@ -587,6 +609,7 @@ const Remote = {
 		if ( !device || this.sliding ) return;
 		const volume = Dom.get( "remote-volume" );
 		const exact = device.can.includes( "set_volume" );
+		Dom.show( Dom.get( "remote-captions" ) , device.kind === "apple_tv" && device.can.includes( "captions" ) && App.currentUser.role !== "viewer" );
 		Dom.show( Dom.get( "remote-speakers" ) , device.kind === "apple_tv" && device.can.includes( "speakers" ) && App.currentUser.role !== "viewer" );
 		volume.disabled = !exact || App.currentUser.role === "viewer";
 		volume.value = device.volume === null ? 0 : device.volume;

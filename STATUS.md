@@ -52,6 +52,8 @@ scripts/run.sh                # or run it without Docker (its own, separate data
 - A TCM link (`https://www.tcm.com/watchtcm/titles/ID`) works by pressing buttons too, as no link opens a
   film in TCM's app: the film's place is looked up in the current list, and the remote goes there and plays
   it. It takes up to a minute and a half, and closes TCM first. The steps are at the top of `app/devices/tcm.py`.
+- Captions can be set to on, off or automatic, on the Remote screen of an Apple TV, in the API and in MCP.
+  pyatv cannot do this: see "Captions" in [NOTES.md](NOTES.md).
 - What is particular to each TV app is in [docs/tv](docs/tv/README.md), one page for each.
 - Back up `data/` and `config/secret.key` together. The pairing keys are in there, encrypted.
 - docker-autodeploy deploys every push. After a change to the `docker:` settings or

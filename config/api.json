@@ -458,6 +458,23 @@
         ],
         "type": "object"
       },
+      "Captions": {
+        "properties": {
+          "setting": {
+            "description": "off still shows the captions a film forces, such as for another language. auto leaves it to the TV.",
+            "enum": [
+              "on",
+              "off",
+              "auto"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "setting"
+        ],
+        "type": "object"
+      },
       "Device": {
         "properties": {
           "address": {
@@ -474,7 +491,7 @@
             ]
           },
           "can": {
-            "description": "What works right now: button names, and set_volume, speakers, shuffle, seek, turn_on, turn_off, apps, launch, type, artwork.",
+            "description": "What works right now: button names, and set_volume, speakers, shuffle, captions, seek, turn_on, turn_off, apps, launch, type, artwork.",
             "items": {
               "type": "string"
             },
@@ -12500,6 +12517,163 @@
           "Devices"
         ],
         "x-mcp-http": "A picture: its bytes do not belong in an MCP message. GET it with the same key."
+      },
+      "x-feature": "devices"
+    },
+    "/api/devices/{device_id}/captions": {
+      "get": {
+        "description": "The Apple TV's own setting, for every app that follows it. Where can has captions. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.",
+        "operationId": "get_api_devices_device_id_captions",
+        "parameters": [
+          {
+            "description": "The device's id, from GET /api/devices (devices_list over MCP).",
+            "in": "path",
+            "name": "device_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Captions"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Whether captions show",
+        "tags": [
+          "Devices"
+        ]
+      },
+      "post": {
+        "description": "Changes the Apple TV's own setting, for every app that follows it. Where can has captions. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.",
+        "operationId": "post_api_devices_device_id_captions",
+        "parameters": [
+          {
+            "description": "The device's id, from GET /api/devices (devices_list over MCP).",
+            "in": "path",
+            "name": "device_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "csrf_token": {
+                    "description": "From GET /api/me. Browser sessions only.",
+                    "type": "string"
+                  },
+                  "setting": {
+                    "description": "off still shows the captions a film forces, such as for another language. auto leaves it to the TV.",
+                    "enum": [
+                      "on",
+                      "off",
+                      "auto"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "setting"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Captions on, off or automatic",
+        "tags": [
+          "Devices"
+        ]
       },
       "x-feature": "devices"
     },

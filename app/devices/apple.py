@@ -21,6 +21,7 @@ import pyatv
 from pyatv import exceptions
 from pyatv.const import DeviceState , FeatureName , FeatureState , InputAction , KeyboardFocusState , MediaType , PowerState , Protocol , RepeatState , ShuffleState
 from pyatv.interface import AudioListener , BaseConfig , DeviceListener , KeyboardListener , PowerListener , PushListener
+from pyatv.protocols.companion.api import MediaControlCommand
 from pyatv.protocols.mrp import messages , protobuf
 
 from app.devices import collection , discovery , prime
@@ -96,7 +97,15 @@ ABILITIES: dict[ str , FeatureName ] = {
 	"artwork": FeatureName.Artwork ,
 	"speakers": FeatureName.SetOutputDevices ,
 	"shuffle": FeatureName.SetShuffle ,
+	# Needs the same connection as the list of apps, and no more than that.
+	"captions": FeatureName.AppList ,
 }
+
+# The TV's caption setting in the numbers of its Companion protocol, which pyatv
+# names a command for and never sends. Off still shows the captions a film
+# forces, such as for another language. 4 switches between on and off.
+CAPTIONS = { "auto": 1 , "on": 2 , "off": 3 }
+CAPTIONS_FIELD = "_mcs"
 
 # A HomePod answers to a remote's whole set, most of which means nothing on a
 # speaker: these are what it is asked to do.
@@ -372,6 +381,22 @@ class AppleConnection( Connection ):
 
 	async def set_shuffle( self , on: bool ) -> None:
 		await _ask( self.atv.remote_control.set_shuffle( ShuffleState.Songs if on else ShuffleState.Off ) )
+
+	async def _captions( self , command: MediaControlCommand , fields: dict[ str , int ] | None = None ) -> Any:
+		api = self._read( lambda: self.atv.apps.main_instance.api )
+		if api is None:
+			raise NotSupportedError()
+		return ( await _ask( api.mediacontrol_command( command , fields ) ) ).get( "_c" ) or {}
+
+	async def captions( self ) -> str:
+		number = ( await self._captions( MediaControlCommand.GetCaptionSettings ) ).get( CAPTIONS_FIELD )
+		for setting , each in CAPTIONS.items():
+			if each == number:
+				return setting
+		raise DeviceError( "the device did not say how its captions are set" )
+
+	async def set_captions( self , setting: str ) -> None:
+		await self._captions( MediaControlCommand.SetCaptionSettings , { CAPTIONS_FIELD: CAPTIONS[ setting ] } )
 
 	async def apps( self ) -> list[ dict[ str , str ] ]:
 		listed = await _ask( self.atv.apps.app_list() )

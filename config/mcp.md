@@ -67,6 +67,7 @@ Every tool POST /mcp offers. Written by scripts/api_docs.sh from the registered 
 | [`create_my_login_link`](#create_my_login_link) | [`POST /api/account/login-link`](api.md#post-apiaccountlogin-link) | any key | A login link for yourself |
 | [`device_add`](#device_add) | [`POST /api/devices`](api.md#post-apidevices) | any key | Add a device |
 | [`device_apps`](#device_apps) | [`GET /api/devices/{device_id}/apps`](api.md#get-apidevicesdevice_idapps) | any key | The apps on an Apple TV |
+| [`device_captions`](#device_captions) | [`GET /api/devices/{device_id}/captions`](api.md#get-apidevicesdevice_idcaptions) | any key | Whether captions show |
 | [`device_forget`](#device_forget) | [`POST /api/devices/{device_id}/delete`](api.md#post-apidevicesdevice_iddelete) | any key | Forget a device |
 | [`device_get`](#device_get) | [`GET /api/devices/{device_id}`](api.md#get-apidevicesdevice_id) | any key | One device |
 | [`device_get_text`](#device_get_text) | [`GET /api/devices/{device_id}/text`](api.md#get-apidevicesdevice_idtext) | any key | What is typed in the open text field |
@@ -79,6 +80,7 @@ Every tool POST /mcp offers. Written by scripts/api_docs.sh from the registered 
 | [`device_rename`](#device_rename) | [`POST /api/devices/{device_id}/rename`](api.md#post-apidevicesdevice_idrename) | any key | Rename a device |
 | [`device_restore`](#device_restore) | [`POST /api/devices/{device_id}/restore`](api.md#post-apidevicesdevice_idrestore) | any key | Put back a forgotten device |
 | [`device_seek`](#device_seek) | [`POST /api/devices/{device_id}/seek`](api.md#post-apidevicesdevice_idseek) | any key | Go to a moment in what is playing |
+| [`device_set_captions`](#device_set_captions) | [`POST /api/devices/{device_id}/captions`](api.md#post-apidevicesdevice_idcaptions) | any key | Captions on, off or automatic |
 | [`device_set_favorites`](#device_set_favorites) | [`POST /api/devices/{device_id}/favorites`](api.md#post-apidevicesdevice_idfavorites) | any key | Choose the apps shown on the remote |
 | [`device_set_power`](#device_set_power) | [`POST /api/devices/{device_id}/power`](api.md#post-apidevicesdevice_idpower) | any key | Switch it on or off |
 | [`device_set_shuffle`](#device_set_shuffle) | [`POST /api/devices/{device_id}/shuffle`](api.md#post-apidevicesdevice_idshuffle) | any key | Shuffle on or off |
@@ -1187,6 +1189,22 @@ Needs the companion pairing. The list is kept, so it is there while the device s
 | `device_id` | string | yes |  | The device's id, from GET /api/devices (devices_list over MCP). |
 | `refresh` | boolean | no |  | Ask the device again rather than answer with the list it gave last. |
 
+## device_captions
+
+The Apple TV's own setting, for every app that follows it. Where can has captions. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.
+
+|  |  |
+|---|---|
+| Route | [`GET /api/devices/{device_id}/captions`](api.md#get-apidevicesdevice_idcaptions) |
+| Read only | yes |
+| Destructive | no |
+
+**Arguments**
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `device_id` | string | yes |  | The device's id, from GET /api/devices (devices_list over MCP). |
+
 ## device_forget
 
 Its pairing goes with it. It can be put back for a few minutes.
@@ -1388,6 +1406,23 @@ Answers 409, with the reason, when the device is asleep, out of reach or cannot 
 |---|---|---|---|---|
 | `device_id` | string | yes |  | The device's id, from GET /api/devices (devices_list over MCP). |
 | `position` | integer | yes | 0 to 86400 | Seconds from the start. |
+
+## device_set_captions
+
+Changes the Apple TV's own setting, for every app that follows it. Where can has captions. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.
+
+|  |  |
+|---|---|
+| Route | [`POST /api/devices/{device_id}/captions`](api.md#post-apidevicesdevice_idcaptions) |
+| Read only | no |
+| Destructive | no |
+
+**Arguments**
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `device_id` | string | yes |  | The device's id, from GET /api/devices (devices_list over MCP). |
+| `setting` | string | yes | one of `on`, `off`, `auto` | off still shows the captions a film forces, such as for another language. auto leaves it to the TV. |
 
 ## device_set_favorites
 

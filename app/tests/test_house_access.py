@@ -9,7 +9,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 from app.devices import collection
-from app.devices.apple import tv_link
+from app.devices.apple import AppleConnection , tv_link
 from app.devices import page , prime , spotify , tcm , twitch
 from app.devices.driver import DeviceError , NotSupportedError
 from app.devices.hub import Link , opens_music
@@ -320,6 +320,35 @@ class CollectionTest( unittest.TestCase ):
 		self.assertEqual( read , { "collection": "Summer" , "collection_kind": "playlist" , "queue_index": 0 , "queue_total": 134 } )
 		for nothing in ( None , SimpleNamespace( collectionInfoData=b"" , nowPlayingInfoData=b"" ) , SimpleNamespace( collectionInfoData=b"junk" , nowPlayingInfoData=b"junk" ) ):
 			self.assertEqual( collection.read( nothing ) , collection.NOTHING )
+
+
+class CaptionsTest( unittest.IsolatedAsyncioTestCase ):
+	def connection( self , answer: dict ) -> tuple[ AppleConnection , mock.AsyncMock ]:
+		sent = mock.AsyncMock( return_value=answer )
+		found = AppleConnection.__new__( AppleConnection )
+		found.atv = SimpleNamespace( apps=SimpleNamespace( main_instance=SimpleNamespace( api=SimpleNamespace( mediacontrol_command=sent ) ) ) )
+		return found , sent
+
+	async def test_what_the_tv_says_and_is_sent( self ) -> None:
+		for setting , number in ( ( "auto" , 1 ) , ( "on" , 2 ) , ( "off" , 3 ) ):
+			with self.subTest( setting ):
+				connection , sent = self.connection( { "_c": { "_mcs": number } } )
+				self.assertEqual( await connection.captions() , setting )
+				self.assertEqual( sent.await_args.args[ 0 ].value , 12 )
+				await connection.set_captions( setting )
+				self.assertEqual( sent.await_args.args[ 0 ].value , 13 )
+				self.assertEqual( sent.await_args.args[ 1 ] , { "_mcs": number } )
+
+	async def test_an_answer_without_the_setting( self ) -> None:
+		for answer in ( {} , { "_c": {} } , { "_c": { "_mcs": 0 } } ):
+			with self.subTest( answer ) , self.assertRaises( DeviceError ):
+				await self.connection( answer )[ 0 ].captions()
+
+	async def test_without_the_companion_pairing( self ) -> None:
+		connection = AppleConnection.__new__( AppleConnection )
+		connection.atv = SimpleNamespace()
+		with self.assertRaises( NotSupportedError ):
+			await connection.captions()
 
 
 class LinkTest( unittest.TestCase ):

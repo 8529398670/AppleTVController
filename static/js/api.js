@@ -339,6 +339,7 @@ const Api = {
 	setDefaultDevice( id )          { return this.post( "/api/account/default-device" , { device_id: id } ); },
 	deviceQueue( id )               { return this.request( "/api/devices/" + encodeURIComponent( id ) + "/queue" ); },
 	deviceSpeakers( id )            { return this.request( "/api/devices/" + encodeURIComponent( id ) + "/speakers" ); },
+	deviceCaptions( id )            { return this.request( "/api/devices/" + encodeURIComponent( id ) + "/captions" ); },
 	deviceText( id )                { return this.request( "/api/devices/" + encodeURIComponent( id ) + "/text" ); },
 	artworkPath( id , artworkId )   { return "/api/devices/" + encodeURIComponent( id ) + "/artwork" + this.query( { v: artworkId } ); },
 	foundDevices()                  { return this.request( "/api/devices/found" ); },
