@@ -1,7 +1,7 @@
 """The films Watch TCM has now, and playing one from its link.
 
 The list is from the service behind TCM's website. It is not documented by TCM,
-and asks for no key: README.md says what was found out about it. tcm.com's own
+and asks for no key: docs/tv/TCM.md says what was found out. tcm.com's own
 pages answer scripts with 403.
 
 TCM's Apple TV app opens on no film from any link (January 2027, tvOS 27.3), so

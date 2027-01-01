@@ -48,10 +48,11 @@ scripts/run.sh                # or run it without Docker (its own, separate data
 - A Peacock link to a movie or an episode is turned into the one its app takes, which plays it after
   the profile is chosen. Links to a whole series are sent as they are, which has not been tried.
 - The films on Watch TCM now are at `GET /api/tcm/films` and the MCP tool `tcm_films`, for anything with
-  an API key. See README.md.
+  an API key. See [docs/tv/TCM.md](docs/tv/TCM.md).
 - A TCM link (`https://www.tcm.com/watchtcm/titles/ID`) works by pressing buttons too, as no link opens a
   film in TCM's app: the film's place is looked up in the current list, and the remote goes there and plays
   it. It takes up to a minute and a half, and closes TCM first. The steps are at the top of `app/devices/tcm.py`.
+- What is particular to each TV app is in [docs/tv](docs/tv/README.md), one page for each.
 - Back up `data/` and `config/secret.key` together. The pairing keys are in there, encrypted.
 - docker-autodeploy deploys every push. After a change to the `docker:` settings or
   `server.public_url`, it stops until `docker/run.sh --accept-docker-changes` is run once in
@@ -82,8 +83,7 @@ scripts/run.sh                # or run it without Docker (its own, separate data
 - Netflix on Family Room: opening a title link, with the profile chosen after it (2027-01-01)
 - Disney+ on Family Room: a movie link, then OK for the first profile, and it played (2027-01-01)
 - Prime Video on Family Room: a link opened the show, after OK for the first profile (2027-01-01)
-- TCM on Family Room: three films walked to and played, two of them far down the list and found by
-  sorting Z to A (2027-01-01)
+- TCM on Family Room: four films walked to and played, three of them found by sorting A to Z or Z to A (2027-01-01)
 - Tubi on Family Room: a movie's web link opened its page with no profile to choose, and OK on Play
   started it (2027-01-01)
 - Peacock on Family Room: a free movie and a free episode played after the first profile (2027-01-01)
@@ -159,4 +159,4 @@ Also open:
 - Noise cancellation would need either reverse engineering tvOS or a USB Bluetooth adapter
   with LibrePods. Neither has been tried.
 
-Device IDs, protocol details and gotchas are in [NOTES.md](NOTES.md).
+Device IDs, protocol details and gotchas are in [NOTES.md](NOTES.md), and the TV apps in [docs/tv](docs/tv/README.md).

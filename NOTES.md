@@ -47,40 +47,8 @@ Tested 2026-12-31 on the Family Room Apple TV 4K (gen 3), tvOS 27.3, with pyatv 
   them. They report their volume before a listener can be attached, and claim to support a
   remote's TV buttons, which the app leaves out. A stereo pair is shown as one device.
 - Without AirPods, Family Room offers volume up and down but no exact volume, as above.
-- YouTube sends a title, channel and position, but no artwork. Its app refuses https links and
-  takes `youtube://` ones, so the app rewrites them (`tv_link` in `app/devices/apple.py`).
-- Spotify's app refuses every link tried ("Open URL failed"), signed in or not, from Home or not:
-  `spotify:`, `spotify://`, `spotify:album:ID`, `spotify:?uri=spotify:album:ID&play=true` and the web
-  address. Its search page puts the kind that fits best right after All, and reorders the rest.
-  Typing a playlist's id or `spotify:playlist:ID` there does not find it.
-- Netflix takes its web links. Its profile list is vertical, so pressing down many times reaches the
-  last one. It reports nothing about what it shows.
-- Disney+ takes its web links and reports the title and state, some seconds after it starts. Its
-  profiles are in a row: here 4, then "Link Profile" and "Add Profile".
-- Prime Video refuses `www.primevideo.com/detail/ID` and takes `app.primevideo.com/detail?gti=ID`.
-  Its profiles are a vertical list. It reports that it plays (a preview too), but no title.
-- **Every new link pattern:** the TV asks "Open or Cancel" once for each scheme such as `hulu://`.
-  Press OK on it before anything else. Once confirmed, it is not asked again for that scheme on that
-  Apple TV and account; a new Apple TV or account probably asks again. Until it is confirmed, every
-  link sent adds another question.
-- The screensaver takes the first press. Wake the TV before counting presses.
-- TCM (`com.tcm.tcm`) refuses every `tcm.com` web address. It takes anything starting with `tcm://`, but
-  no form tried opened a film, with the app closed first for `titles/ID`, `watchtcm/titles/ID` and `title/ID`.
-  `https://www.tcm.com/watchtcm/films` lists the current films (156 on 2027-01-01), and its first ones
-  are in the same order as on the TV, in rows that look five wide. tcm.com answers scripts with 403.
-  The service behind it does answer scripts: README.md has how to ask it, and the way to a film on the TV.
-- Tubi takes its web address as it is: `https://tubitv.com/movies/ID/name` opens the title's page.
-- Peacock takes `https://www.peacocktv.com/deeplink?deeplinkData=` and url-encoded JSON:
-  `{"pvid":"ID","type":"PROGRAMME","action":"PLAY"}`. The ID ends the web address of a movie or an
-  episode. A title that is not in the plan is refused by the app, after the profile.
-- Peacock sometimes asks to subscribe when it opens: right once, then OK on "Not right now", before
-  the profile. Nothing on the remote side says that it is showing.
-- The TV does not say which apps are running, only which are installed and what is playing.
-- Closing apps: press Home twice, wait 2.5 s, left once, wait 2 s, then swipe up
-  ( 500 , 900 ) to ( 500 , 100 ) in 250 ms, 1.5 s apart. The up button closes nothing.
-- Hulu refuses `https://www.hulu.com/series/ID` and takes `hulu://series/ID`, which opens the
-  title's page after its profiles (a vertical list).
-- The TV asks "Open or Cancel" for a link; OK opens it, Back cancels. Two links in a row stack two prompts.
+- **Streaming apps:** what each one does with a link, Open or Cancel, the screensaver and how to close an
+  app are in [docs/tv](docs/tv/README.md).
 - A wrong PIN ends the pairing, so the app asks the TV for a new one.
 - **language.yaml:** a key named `on` or `off` has to be quoted, or YAML reads it as true or false.
 - A HomePod accepts volume up and down and does nothing, so the app sets an exact level 5 higher
