@@ -77,6 +77,8 @@ scripts/run.sh                # or run it without Docker (its own, separate data
 - Netflix on Family Room: opening a title link, with the profile chosen after it (2027-01-01)
 - Disney+ on Family Room: a movie link, then OK for the first profile, and it played (2027-01-01)
 - Prime Video on Family Room: a link opened the show, after OK for the first profile (2027-01-01)
+- Tubi on Family Room: a movie's web link opened its page with no profile to choose, and OK on Play
+  started it (2027-01-01)
 - Peacock on Family Room: a free movie and a free episode played after the first profile (2027-01-01)
 - Hulu on Family Room: a series link opened the series' page, after Open and the first profile (2027-01-01)
 - Twitch on Family Room: searching for a channel and opening its stream (2027-01-01)
@@ -85,10 +87,11 @@ scripts/run.sh                # or run it without Docker (its own, separate data
 
 - Panned sound of our own on a HomePod pair
 - Volume buttons on a TV without AirPods: accepted, but the TV does not say its level
-- Links for apps other than YouTube, Netflix, Disney+, Prime Video, Hulu, Peacock, Apple Music, Twitch and Spotify (YouTube sends no artwork)
+- Links for apps other than YouTube, Netflix, Disney+, Prime Video, Hulu, Peacock, Tubi, Apple Music, Twitch and Spotify (YouTube sends no artwork)
 - Twitch and Spotify on Master Bedroom
 - Hulu links to a movie or an episode
 - Peacock links to a whole series
+- Tubi links to a series or an episode
 - Spotify links to an artist, a show or an episode
 - Double press and hold, screensaver, guide and channel buttons
 - Webhooks, and schedules on a real device

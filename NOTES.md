@@ -63,6 +63,7 @@ Tested 2026-12-31 on the Family Room Apple TV 4K (gen 3), tvOS 27.3, with pyatv 
   used on a TV, and press OK on it before anything else. Count that OK before the one for the
   profile. Probably remembered after the first time, which is not confirmed.
 - The screensaver takes the first press. Wake the TV before counting presses.
+- Tubi takes its web address as it is: `https://tubitv.com/movies/ID/name` opens the title's page.
 - Peacock takes `https://www.peacocktv.com/deeplink?deeplinkData=` and url-encoded JSON:
   `{"pvid":"ID","type":"PROGRAMME","action":"PLAY"}`. The ID ends the web address of a movie or an
   episode. A title that is not in the plan is refused by the app, after the profile.
