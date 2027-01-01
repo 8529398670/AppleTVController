@@ -66,6 +66,9 @@ Tested 2026-12-31 on the Family Room Apple TV 4K (gen 3), tvOS 27.3, with pyatv 
 - Peacock takes `https://www.peacocktv.com/deeplink?deeplinkData=` and url-encoded JSON:
   `{"pvid":"ID","type":"PROGRAMME","action":"PLAY"}`. The ID ends the web address of a movie or an
   episode. A title that is not in the plan is refused by the app, after the profile.
+- Peacock sometimes asks to subscribe when it opens: right once, then OK on "Not right now", before
+  the profile. Nothing on the remote side says that it is showing.
+- The TV does not say which apps are running, only which are installed and what is playing.
 - Closing apps: press Home twice, wait 2.5 s, left once, wait 2 s, then swipe up
   ( 500 , 900 ) to ( 500 , 100 ) in 250 ms, 1.5 s apart. The up button closes nothing.
 - Hulu refuses `https://www.hulu.com/series/ID` and takes `hulu://series/ID`, which opens the
