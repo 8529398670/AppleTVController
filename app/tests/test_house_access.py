@@ -185,6 +185,47 @@ class WholeHouseTest( unittest.IsolatedAsyncioTestCase ):
 		with mock.patch.object( page , "read" , side_effect=OSError ) , self.assertRaises( DeviceError ):
 			prime.app_link( "https://www.primevideo.com/detail/0KRGHGZCHKS920ZQGY5LBRF7MA" )
 
+	def test_what_is_a_tcm_film( self ) -> None:
+		for link in ( "https://www.tcm.com/watchtcm/titles/72685" , "https://tcm.com/watchtcm/titles/72685/?x=1" ):
+			self.assertEqual( tcm.film_id( link ) , "72685" , link )
+		for link in ( "https://www.tcm.com/watchtcm/films" , "https://nottcm.com/watchtcm/titles/1" , "tcm://titles/1" , "com.tcm.tcm" ):
+			self.assertEqual( tcm.film_id( link ) , "" , link )
+
+	def test_the_shortest_way_to_a_film( self ) -> None:
+		rows = [ { "id": str( each ) , "title": f"{( each * 37 ) % 100:02}" } for each in range( 100 ) ]
+		self.assertEqual( tcm.way_to( rows , rows[ 8 ] ) , ( 0 , 8 ) )
+		by_title = { row[ "title" ]: row for row in rows }
+		self.assertEqual( tcm.way_to( rows , by_title[ "01" ] ) , ( tcm.A_TO_Z , 1 ) )
+		self.assertEqual( tcm.way_to( rows , by_title[ "98" ] ) , ( tcm.Z_TO_A , 1 ) )
+		# One of two with the same title is only looked for where its place is known.
+		rows[ 99 ][ "title" ] = rows[ 98 ][ "title" ]
+		self.assertEqual( tcm.way_to( rows , rows[ 99 ] ) , ( 0 , 99 ) )
+
+	async def test_a_tcm_film_is_walked_to( self ) -> None:
+		rows = [ { "id": str( each ) , "title": f"Film {each}" , "expires_at": "2099" } for each in range( 9 ) ]
+		for plays , error in ( ( "film 8!" , "" ) , ( "Film 3" , "instead of" ) , ( "" , "did not start" ) ):
+			done: list[ str ] = []
+			link = Link.__new__( Link )
+			link.record , link.state = { "id": "tv" } , { "power": True , "can": [] , "playing": None , "app": None }
+
+			async def press( button: str , _action: str , done: list[ str ] = done , link: Link = link , plays: str = plays ) -> None:
+				done.append( button )
+				if done.count( "select" ) == 2 and plays:
+					link.state.update( app={ "id": tcm.APP } , playing={ "state": "playing" , "title": plays } )
+
+			connection = SimpleNamespace( press=press , launch=mock.AsyncMock( side_effect=done.append ) , close_front=mock.AsyncMock( side_effect=lambda done=done: done.append( "close" ) ) )
+			link.hub = SimpleNamespace( connection=lambda _id , connection=connection: connection )  # type: ignore[assignment]
+			with mock.patch.object( tcm , "fetch" , return_value=rows ) , mock.patch.object( tcm , "PLAY_SECONDS" , 0 ) , mock.patch( "app.devices.tcm.asyncio.sleep" , mock.AsyncMock() ):
+				if error:
+					with self.assertRaisesRegex( NotSupportedError , error ):
+						await link.launch( "https://www.tcm.com/watchtcm/titles/8" , [] )
+				else:
+					await link.launch( "https://www.tcm.com/watchtcm/titles/8" , [] )
+			self.assertEqual( done , [ tcm.APP , "close" , tcm.APP , "down" , "down" , "right" , "down" , "right" , "right" , "right" , "select" , "select" ] )
+			self.assertFalse( link._walking )
+		with mock.patch.object( tcm , "fetch" , return_value=rows ) , self.assertRaisesRegex( NotSupportedError , "right now" ):
+			await link.launch( "https://www.tcm.com/watchtcm/titles/77" , [] )
+
 	def test_what_is_a_spotify_link( self ) -> None:
 		spotify_id = "2lIZef4lzdvZkiiCzvPKj7"
 		for link , kind in (

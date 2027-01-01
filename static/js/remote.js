@@ -357,6 +357,8 @@ const Remote = {
 				const id = Dom.get( "remote-link-device" ).value;
 				const channel = this.twitchChannel( link );
 				const spotify = this.isSpotify( link );
+				const tcm = this.isTcm( link );
+				if ( tcm ) Dom.toast( House.fill( "remote.link_tcm" , { device: House.deviceName( id ) } ) , "ok" );
 				if ( spotify ) Dom.toast( House.fill( "remote.link_spotify" , { device: House.deviceName( id ) } ) , "ok" );
 				if ( channel ) Dom.toast( House.fill( "remote.link_twitch" , { channel: channel , device: House.deviceName( id ) } ) , "ok" );
 				try {
@@ -365,6 +367,7 @@ const Remote = {
 					this.chooseLinkSound();
 					if ( channel ) { Dom.toast( House.fill( "remote.link_twitch_done" , { channel: channel , device: House.deviceName( id ) } ) , "ok" ); return; }
 					if ( spotify ) { Dom.toast( House.fill( "remote.link_spotify_done" , { device: House.deviceName( id ) } ) , "ok" ); return; }
+					if ( tcm ) { Dom.toast( House.fill( "remote.link_tcm_done" , { device: House.deviceName( id ) } ) , "ok" ); return; }
 					const words = { device: House.deviceName( id ) , speakers: sound.selectedOptions[ 0 ].textContent };
 					Dom.toast( House.fill( sound.value ? "remote.link_sent_to" : "remote.link_sent" , words ) , "ok" );
 				} catch ( error ) { Dom.toast( Dom.worded( error ) , "error" ); }
@@ -441,6 +444,11 @@ const Remote = {
 	// For the words only, like twitchChannel: app/devices/spotify.py decides.
 	isSpotify( link ) {
 		return /(?:^spotify:|(?:open|play)\.spotify\.com\/).*(?:album|artist|episode|playlist|show|track)[:/]\w{22}/i.test( link );
+	},
+
+	// For the words only too: app/devices/tcm.py decides.
+	isTcm( link ) {
+		return /^https?:\/\/(?:www\.)?tcm\.com\/watchtcm\/titles\/\d+\/?(?:[?#]|$)/i.test( link );
 	},
 
 	// ---- what it shows ----

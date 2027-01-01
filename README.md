@@ -63,16 +63,21 @@ The sort menu in the app, and the website's sort for each:
 | A to Z | `title.full` | `asc` |
 | Z to A | `title.full` | `desc` |
 
-The first 10 films of Recently Added were compared with the TV and are the same. Many films share an
-end date, so the order among those in Expiring Soon may differ.
+On the TV, the first 10 films of Recently Added and of Z to A were compared with this and are the same.
+Many films share an end date or a year, so the other orders may differ among those.
 
 ### Reaching a film on the TV
 
 No link opens a film in the TCM app, so it is reached with the remote's buttons. The grid is five films
 wide: the film in place `n`, counted from 0, is `n // 5` down and `n % 5` to the right of the first one.
 
-1. Open `com.tcm.tcm` and wait 20 seconds, as its opening animation takes no presses.
+1. Open `com.tcm.tcm`, close it and open it again, so that it is at its beginning. Wait 20 seconds, as its
+   opening animation takes no presses.
 2. Down twice to Films, then right once: this is the first film.
-3. Down and right to the film, OK for its page, OK for Play.
+3. For a film far down the list, sort first: up, right, OK, down 4 to A to Z or 5 to Z to A, OK. Then left
+   and down is the first film again.
+4. Down and right to the film, OK for its page, OK for Play.
 
-This played *Deathtrap*, the ninth film, on 2027-01-01. TCM needs a TV provider sign-in first.
+The app does this when it is given a `https://www.tcm.com/watchtcm/titles/ID` link, by the route with the
+fewest presses, and compares the title that plays with the one asked for (`app/devices/tcm.py`). TCM needs
+a TV provider sign-in first.

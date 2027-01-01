@@ -12677,7 +12677,7 @@
     },
     "/api/devices/{device_id}/launch": {
       "post": {
-        "description": "Needs the companion pairing. A Twitch channel (https://www.twitch.tv/name) is looked up in Twitch's own search with the remote's buttons and its first result opened, as its app takes no links: the answer comes after about 40 seconds, and nothing else should press buttons on that TV meanwhile. A Spotify link (album, artist, track, playlist, show or episode) is looked up by name in Spotify's search the same way, and its first result played. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.",
+        "description": "Needs the companion pairing. A Twitch channel (https://www.twitch.tv/name) is looked up in Twitch's own search with the remote's buttons and its first result opened, as its app takes no links: the answer comes after about 40 seconds, and nothing else should press buttons on that TV meanwhile. A Spotify link (album, artist, track, playlist, show or episode) is looked up by name in Spotify's search the same way, and its first result played. A TCM film (https://www.tcm.com/watchtcm/titles/ID, from GET /api/tcm/films) is walked to in TCM's list and played, which takes up to a minute and a half. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.",
         "operationId": "post_api_devices_device_id_launch",
         "parameters": [
           {

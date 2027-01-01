@@ -128,6 +128,10 @@ class Connection( ABC ):
 	@abstractmethod
 	async def launch( self , app: str ) -> None: ...
 
+	async def close_front( self ) -> None:
+		"""Close the app in front, for one that has to start from its beginning."""
+		raise NotSupportedError()
+
 	@abstractmethod
 	async def text( self ) -> str: ...
 

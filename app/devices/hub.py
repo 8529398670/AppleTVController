@@ -28,7 +28,7 @@ from urllib.parse import urlsplit
 from app.core import changes , config_live , instances , logs , webhooks
 from app.core.db import BUCKET_DEVICES , Record , Store
 from app.core.graceful import run_abandonable
-from app.devices import recorder , rules , spotify , twitch
+from app.devices import recorder , rules , spotify , tcm , twitch
 from app.devices.apple import AppleDriver
 from app.devices.discovery import Discovery
 from app.devices.driver import (
@@ -133,6 +133,8 @@ def walk_seconds( app: str ) -> float:
 	for everything a TV opens itself."""
 	if twitch.channel( app ):
 		return twitch.WATCH_SECONDS
+	if tcm.film_id( app ):
+		return tcm.WATCH_SECONDS
 	return spotify.WATCH_SECONDS if spotify.item( app ) else 0
 
 
@@ -257,8 +259,8 @@ class Link:
 		if self._walking:
 			raise NotSupportedError( "it is still opening another link" )
 		before = self._playing_from()
-		channel , item = twitch.channel( app ) , spotify.item( app )
-		if channel or item:
+		channel , item , film = twitch.channel( app ) , spotify.item( app ) , tcm.film_id( app )
+		if channel or item or film:
 			self._walking = True
 			try:
 				await self._wake_up()
@@ -266,6 +268,8 @@ class Link:
 					await self.set_speakers( speakers )
 				if item:
 					await spotify.watch( self , *item )
+				elif film:
+					await tcm.watch( self , film )
 				else:
 					await twitch.watch( self , channel )
 			finally:

@@ -1253,6 +1253,8 @@ remote:
   link_twitch_done: "Opened the first Twitch result for {channel} on {device}."
   link_spotify: "Looking that up on Spotify. It takes up to a minute: leave the remote of {device} alone."
   link_spotify_done: "Playing the first Spotify result on {device}."
+  link_tcm: "Finding that film in TCM. It takes up to a minute and a half: leave the remote of {device} alone."
+  link_tcm_done: "TCM is playing that film on {device}."
   link_sound: "Play the sound on"
   link_default: "Always start my links on this TV"
   link_default_set: "Your links start on {device}."
@@ -1260,7 +1262,7 @@ remote:
   link_sound_same: "Sound as it is now"
   link_sound_all: "Every HomePod"
   link_sound_everywhere: "Every HomePod and TV"
-  link_help: "YouTube, Netflix, Disney+, Prime Video, Hulu, Peacock, Tubi, Apple Music, Spotify, a Twitch channel, or any web address or app link that an app on the TV opens. The TV may ask first: press OK to open it. Send it once, or it asks twice. HomePods cannot open links themselves, so the TV plays it through them."
+  link_help: "YouTube, Netflix, Disney+, Prime Video, Hulu, Peacock, Tubi, TCM, Apple Music, Spotify, a Twitch channel, or any web address or app link that an app on the TV opens. The TV may ask first: press OK to open it. Send it once, or it asks twice. HomePods cannot open links themselves, so the TV plays it through them."
   link_submit: "Open"
 
 # The Now playing card on the Remote screen (static/js/now_playing.js).

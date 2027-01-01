@@ -49,6 +49,9 @@ scripts/run.sh                # or run it without Docker (its own, separate data
   the profile is chosen. Links to a whole series are sent as they are, which has not been tried.
 - The films on Watch TCM now are at `GET /api/tcm/films` and the MCP tool `tcm_films`, for anything with
   an API key. See README.md.
+- A TCM link (`https://www.tcm.com/watchtcm/titles/ID`) works by pressing buttons too, as no link opens a
+  film in TCM's app: the film's place is looked up in the current list, and the remote goes there and plays
+  it. It takes up to a minute and a half, and closes TCM first. The steps are at the top of `app/devices/tcm.py`.
 - Back up `data/` and `config/secret.key` together. The pairing keys are in there, encrypted.
 - docker-autodeploy deploys every push. After a change to the `docker:` settings or
   `server.public_url`, it stops until `docker/run.sh --accept-docker-changes` is run once in
@@ -79,6 +82,8 @@ scripts/run.sh                # or run it without Docker (its own, separate data
 - Netflix on Family Room: opening a title link, with the profile chosen after it (2027-01-01)
 - Disney+ on Family Room: a movie link, then OK for the first profile, and it played (2027-01-01)
 - Prime Video on Family Room: a link opened the show, after OK for the first profile (2027-01-01)
+- TCM on Family Room: three films walked to and played, two of them far down the list and found by
+  sorting Z to A (2027-01-01)
 - Tubi on Family Room: a movie's web link opened its page with no profile to choose, and OK on Play
   started it (2027-01-01)
 - Peacock on Family Room: a free movie and a free episode played after the first profile (2027-01-01)
@@ -89,8 +94,8 @@ scripts/run.sh                # or run it without Docker (its own, separate data
 
 - Panned sound of our own on a HomePod pair
 - Volume buttons on a TV without AirPods: accepted, but the TV does not say its level
-- Links for apps other than YouTube, Netflix, Disney+, Prime Video, Hulu, Peacock, Tubi, Apple Music, Twitch and Spotify (YouTube sends no artwork)
-- Twitch and Spotify on Master Bedroom
+- Links for apps other than YouTube, Netflix, Disney+, Prime Video, Hulu, Peacock, Tubi, TCM, Apple Music, Twitch and Spotify (YouTube sends no artwork)
+- Twitch, Spotify and TCM on Master Bedroom
 - Hulu links to a movie or an episode
 - Peacock links to a whole series
 - Tubi links to a series or an episode
@@ -142,12 +147,6 @@ pyatv call worked in an earlier one-off test.
 
 1. Try what is left in the "not tried" list above.
 2. Give it a public address, and decide about git.
-
-To do: open a TCM film from its `https://www.tcm.com/watchtcm/titles/ID` link, by walking to it with the
-remote's arrow buttons, since no link opens one. The list (`app/devices/tcm.py`) and the steps (README.md)
-are known, and *Deathtrap* was reached that way. For a film far down the list, choose another sort order
-first: whether the TV's orders are the same as the service's is being checked. Afterwards, compare the
-title the TV reports with the one asked for, because the films change all the time.
 
 Ideas for later: send history to Media Tracker, scenes from Apple Shortcuts, pick up on another
 TV, a volume ceiling at night, announcements on HomePods, a guest

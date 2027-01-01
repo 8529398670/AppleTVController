@@ -494,7 +494,7 @@ class Launch( DevicePath ):
 
 @route(
 	"POST /api/devices/{device_id}/launch" , summary="Open an app or a link" ,
-	tag="Devices" , feature="devices" , errors=( 409 , ) , description="Needs the companion pairing. A Twitch channel (https://www.twitch.tv/name) is looked up in Twitch's own search with the remote's buttons and its first result opened, as its app takes no links: the answer comes after about 40 seconds, and nothing else should press buttons on that TV meanwhile. A Spotify link (album, artist, track, playlist, show or episode) is looked up by name in Spotify's search the same way, and its first result played. " + NEEDS ,
+	tag="Devices" , feature="devices" , errors=( 409 , ) , description="Needs the companion pairing. A Twitch channel (https://www.twitch.tv/name) is looked up in Twitch's own search with the remote's buttons and its first result opened, as its app takes no links: the answer comes after about 40 seconds, and nothing else should press buttons on that TV meanwhile. A Spotify link (album, artist, track, playlist, show or episode) is looked up by name in Spotify's search the same way, and its first result played. A TCM film (https://www.tcm.com/watchtcm/titles/ID, from GET /api/tcm/films) is walked to in TCM's list and played, which takes up to a minute and a half. " + NEEDS ,
 	mcp="device_launch" , enabled=devices_on ,
 )
 def launch( request: Request , body: Launch ) -> OkReply:

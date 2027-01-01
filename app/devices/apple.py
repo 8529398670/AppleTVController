@@ -381,6 +381,20 @@ class AppleConnection( Connection ):
 		link = await asyncio.to_thread( prime.app_link , tv_link( app ) )
 		await _ask( self.atv.apps.launch_app( link ) )
 
+	async def close_front( self ) -> None:
+		"""As a person does it: the app switcher, 1 left, and a swipe up. The
+		waits are for its animations, and a shorter one loses the next step."""
+		await self.press( "home" , "tap" )
+		await asyncio.sleep( 1.5 )
+		await self.press( "home" , "double" )
+		await asyncio.sleep( 2.5 )
+		await self.press( "left" , "tap" )
+		await asyncio.sleep( 2 )
+		await _ask( self.atv.touch.swipe( 500 , 900 , 500 , 100 , 250 ) )
+		await asyncio.sleep( 1.5 )
+		await self.press( "home" , "tap" )
+		await asyncio.sleep( 1.5 )
+
 	async def text( self ) -> str:
 		return await _ask( self.atv.keyboard.text_get() ) or ""
 
