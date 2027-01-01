@@ -81,6 +81,33 @@ Tested 2026-12-31 on the Family Room Apple TV 4K (gen 3), tvOS 27.3, with pyatv 
   and `TVRemoteCore.framework` the names of the numbers. Both are in `/System/Library/PrivateFrameworks`. Look
   there first for anything else the Companion protocol does.
 
+## MRP messages pyatv never sends
+- **Apple's own list** is in `MediaRemote.framework` on macOS 15, as classes that can be asked for their number and
+  fields: [probes/mediaremote](probes/mediaremote/README.md). Family Room says it takes types up to 139. macOS names up to 136, pyatv up to 120.
+- **pyatv drops what it has no name for**, without a word. `probes/mediaremote/decode.m` shows a capture with Apple's names.
+- Not in pyatv at all. The field is its number in `ProtocolMessage`; inside, `outputDeviceUID` is 2 and the value 1,
+  except in 126, where `outputDeviceUID` is 1:
+
+| Type | Message | Field | Value |
+|---|---|---|---|
+| 110 | SetListeningMode (AirPods noise control) | 92 | text, below |
+| 125 | AdjustVolume | 97 | number, meaning not worked out |
+| 126 / 127 | GetVolumeMuted and its answer | 98 | none |
+| 128 | MuteVolume | 116 | true or false |
+| 130 | SetConversationDetectionEnabled | 118 | true or false |
+
+- Listening modes are `AVOutputDeviceBluetoothListeningMode` followed by `Normal`, `ActiveNoiseCancellation`,
+  `AudioTransparency` or `Automatic`.
+- **Asked on Family Room, 2027-01-01, without AirPods** (`probes/mrp_ask.py`): GetVolume (49) and
+  GetVolumeControlCapabilities (62) are answered. GetVolumeMuted without a device is understood and refused: "Endpoint
+  volume control is only possible if the endpoint is picked or remote controllable". With the TV's own ID it gets no
+  answer. Nothing that changes something has been sent yet, so 110, 125, 128 and 130 are untried.
+- With AirPods on, the TV's own entry said `supportsConversationDetection` and `supportsHeadTrackedSpatialAudio`.
+  The AirPods' mode and battery were still not in it.
+- **Commands an app offers** are in its `supportedCommands`. Tubi offers `ChangePlaybackRate`, `NextInContext` and
+  `PreviousInContext`. Apple Music offers `PrepareVocalsControl`. None tried. `SetSleepTimer` (124) exists, and no app
+  seen offered it.
+
 ## HomePods as a TV's speakers
 - **Joining:** `atv.audio.set_output_devices( ids )` on the Apple TV, with each HomePod's `psi` from its
   AirPlay announcement. A stereo pair needs both halves' ids.

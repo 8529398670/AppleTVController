@@ -1,0 +1,491 @@
+CLASS MRProtobufSerialization: dictionaryKeyToProtobufKeyMapping<@"NSDictionary"> protobufClass<#> dictionaryValueToProtobufValueTransformer<@?> protobufValueToDictionaryValueTransformer<@?> dictionaryValueToProtobufPostTransformer<@?> protobufValueToDictionaryPostTransformer<@?>
+CLASS _MRAVAirPlaySecuritySettingsProtobuf: password<@"NSString"> securityType<i>
+CLASS _MRAVEndpointDescriptorProtobuf: name<@"NSString"> uniqueIdentifier<@"NSString"> outputDevices<@"NSMutableArray"> designatedGroupLeader<@"_MRAVOutputDeviceDescriptorProtobuf"> isLocalEndpoint<c> instanceIdentifier<@"NSString"> isProxyGroupPlayer<c> connectionType<i> canModifyGroupMembership<c> personalOutputDevices<@"NSMutableArray">
+CLASS _MRAVModifyOutputContextRequestProtobuf: outputContextType<i> addingOutputDeviceUIDs<@"NSMutableArray"> removingOutputDeviceUIDs<@"NSMutableArray"> settingOutputDeviceUIDs<@"NSMutableArray"> clusterAwareAddingOutputDeviceUIDs<@"NSMutableArray"> clusterAwareRemovingOutputDeviceUIDs<@"NSMutableArray"> clusterAwareSettingOutputDeviceUIDs<@"NSMutableArray"> request<@"_MRGroupTopologyModificationRequestProtobuf">
+CLASS _MRAVOutputDeviceDescriptorProtobuf: name<@"NSString"> uniqueIdentifier<@"NSString"> groupID<@"NSString"> modelID<@"NSString"> macAddress<@"NSData"> canAccessRemoteAssets<c> isRemoteControllable<c> isGroupLeader<c> isGroupable<c> deviceType<i> deviceSubType<i> modelSpecificInfoData<@"NSData"> batteryLevel<f> isLocalDevice<c> supportsExternalScreen<c> requiresAuthorization<c> shouldForceRemoteControlabillity<c> sourceInfo<@"_MRAVOutputDeviceSourceInfoProtobuf"> isDeviceGroupable<c> canRelayCommunicationChannel<c> logicalDeviceID<@"NSString"> isProxyGroupPlayer<c> firmwareVersion<@"NSString"> volume<f> isVolumeControlAvailable<c> canAccessAppleMusic<c> canAccessiCloudMusicLibrary<c> groupContainsGroupLeader<c> supportsBufferedAirPlay<c> canPlayEncryptedProgressiveDownloadAssets<c> canFetchMediaDataFromSender<c> presentsOptimizedUserInterfaceWhenPlayingFetchedAudioOnlyAssets<c> isAirPlayReceiverSessionActive<c> parentGroupIdentifier<@"NSString"> parentGroupContainsDiscoverableLeader<c> isAddedToHomeKit<c> volumeCapabilities<i> bluetoothID<@"NSString"> supportsHAP<c> usingJSONProtocol<c> clusterCompositions<@"NSMutableArray"> clusterType<I> primaryUID<@"NSString"> configuredClusterSize<I> supportsRapportRemoteControlTransport<c> currentBluetoothListeningMode<@"NSString"> availableBluetoothListeningModes<@"NSMutableArray"> supportsMultiplayer<c> producesLowFidelityAudio<c> hostDeviceClass<i> airPlayGroupID<@"NSString"> supportsSharePlayHandoff<c> distance<f> discoveredOnSameInfra<c> activatedClusterMembers<@"NSMutableArray"> pickable<c> transportType<i> clusterID<@"NSString"> isClusterLeader<c> isAppleAccessory<c> parentUniqueIdentifier<@"NSString"> roomID<@"NSString"> roomName<@"NSString"> allClusterMembers<@"NSMutableArray"> supportsConversationDetection<c> conversationDetectionEnabled<c> engageOnClusterActivate<c> volumeMuted<c> groupSessionInfo<@"_MRGroupSessionInfoProtobuf"> supportsBluetoothSharing<c> deviceEnclosureColor<@"NSString"> playingPairedDeviceName<@"NSString"> supportsRapport<c> isPickedOnPairedDevice<c> supportsHeadTrackedSpatialAudio<c> allowsHeadTrackedSpatialAudio<c> isHeadTrackedSpatialAudioActive<c> headTrackedSpatialAudioMode<@"NSString"> dnsNames<@"NSMutableArray"> alternateTransportType<@"NSString">
+CLASS _MRAVOutputDeviceSourceInfoProtobuf: routingContextUID<@"NSString"> multipleBuiltInDevices<c>
+CLASS _MRAVRouteQueryProtobuf: routeUID<@"NSString">
+CLASS _MRAdjustVolumeMessageProtobuf: adjustment<i> outputDeviceUID<@"NSString"> details<@"_MRRequestDetailsProtobuf">
+CLASS _MRAirPlayLeaderInfoProtobuf: deviceInfo<@"_MRDeviceInfoMessageProtobuf">
+CLASS _MRApplicationConnectionContextProtobuf: identifier<@"NSString"> serviceName<@"NSString"> destinationPlayerPath<@"_MRNowPlayingPlayerPathProtobuf">
+CLASS _MRApplicationConnectionMessageHeaderProtobuf:
+CLASS _MRApplicationConnectionMessageProtobuf: header<@"_MRApplicationConnectionMessageHeaderProtobuf"> underlyingMessage<@"NSData">
+CLASS _MRApplicationConnectionProtocolMessageProtobuf: applicationMessage<@"_MRApplicationConnectionMessageProtobuf"> context<@"_MRApplicationConnectionContextProtobuf">
+CLASS _MRApplicationConnectionRequestInfoProtobuf: deviceInfo<@"_MRDeviceInfoMessageProtobuf"> client<@"_MRNowPlayingClientProtobuf">
+CLASS _MRAudioBufferProtobuf: formatSettings<@"_MRAudioFormatSettingsProtobuf"> packetCapacity<q> maximumPacketSize<q> packetCount<q> contents<@"NSData"> packetDescriptions<@"NSMutableArray">
+CLASS _MRAudioDataBlockProtobuf: buffer<@"_MRAudioBufferProtobuf"> time<@"_MRAudioTimeProtobuf"> gain<d>
+CLASS _MRAudioFadeMessageProtobuf: playerPath<@"_MRNowPlayingPlayerPathProtobuf"> fadeType<i>
+CLASS _MRAudioFadeResponseMessageProtobuf: fadeDuration<q>
+CLASS _MRAudioFormatProtobuf: tier<i> bitrate<q> sampleRate<q> bitDepth<q> codec<I> spatialized<c> multiChannel<c> channelLayout<I> audioChannelLayoutDescription<@"NSString"> groupID<@"NSString"> stableVariantID<@"NSString"> renderingMode<i>
+CLASS _MRAudioFormatSettingsProtobuf: formatSettingsPlistData<@"NSData">
+CLASS _MRAudioRouteProtobuf: type<i> name<@"NSString"> supportsSpatialization<c> spatializationEnabled<c>
+CLASS _MRAudioStreamPacketDescriptionProtobuf: startOffset<q> variableFramesInPacket<I> dataByteSize<I>
+CLASS _MRAudioTimeProtobuf: timestamp<d> sampleRate<d>
+CLASS _MRClientUpdatesConfigurationProtobuf: nowPlayingUpdates<c> artworkUpdates<c> volumeUpdates<c> keyboardUpdates<c> outputDeviceUpdates<c> systemEndpointUpdates<c> subscribedPlayerPaths<@"NSMutableArray">
+CLASS _MRColorProtobuf: red<f> green<f> blue<f> alpha<f>
+CLASS _MRCommandInfoProtobuf: command<i> enabled<c> active<c> preferredIntervalsCount<Q> preferredIntervals<^d> localizedTitle<@"NSString"> localizedShortTitle<@"NSString"> minimumRating<f> maximumRating<f> supportedRatesCount<Q> supportedRates<^f> repeatMode<i> shuffleMode<i> presentationStyle<i> skipInterval<i> numAvailableSkips<i> skipFrequency<i> canScrub<i> supportedPlaybackQueueTypesCount<Q> supportedPlaybackQueueTypes<^i> supportedCustomQueueIdentifiers<@"NSMutableArray"> supportedInsertionPositionsCount<Q> supportedInsertionPositions<^i> upNextItemCount<i> preferredPlaybackRate<f> supportedPlaybackSessionTypes<@"NSMutableArray"> currentPlaybackSessionTypes<@"NSMutableArray"> playbackSessionIdentifier<@"NSString"> currentQueueEndAction<i> supportedQueueEndActionsCount<Q> supportedQueueEndActions<^i> disabledReason<i> supportedPlaybackSessionIdentifiers<@"NSMutableArray"> proactiveCommandOptions<@"_MRCommandOptionsProtobuf"> vocalsControlActive<c> vocalsControlLevel<f> vocalsControlMaxLevel<f> vocalsControlMinLevel<f> vocalsControlContinuous<c> sleepTimerTime<d> sleepTimerStopMode<i> sleepTimerFireDate<d> dialogOptions<@"_MRDictionaryProtobuf"> lastSectionContentItemID<@"NSString"> supportsReferencePosition<c> playbackSessionRequirements<@"_MRDictionaryProtobuf">
+CLASS _MRCommandOptionsProtobuf: sourceID<@"NSString"> mediaType<@"NSString"> externalPlayerCommand<c> skipInterval<f> playbackRate<f> rating<f> negative<c> playbackPosition<d> repeatMode<i> shuffleMode<i> contextID<@"NSString"> trackID<Q> radioStationID<q> radioStationHash<@"NSString"> systemAppPlaybackQueueData<@"NSData"> destinationAppDisplayID<@"NSString"> sendOptions<i> requestDefermentToPlaybackQueuePosition<c> shouldOverrideManuallyCuratedQueue<c> stationURL<@"NSString"> shouldBeginRadioPlayback<c> playbackQueueInsertionPosition<i> contentItemID<@"NSString"> playbackQueueOffset<i> playbackQueueDestinationOffset<i> languageOption<@"NSData"> playbackQueueContext<@"NSData"> insertAfterContentItemID<@"NSString"> nowPlayingContentItemID<@"NSString"> replaceIntent<i> commandID<@"NSString"> senderID<@"NSString"> remoteControlInterface<@"NSString"> beginSeek<c> endSeek<c> playbackSession<@"NSData"> userIdentityData<@"NSData"> insertBeforeContentItemID<@"NSString"> queueEndAction<i> preservesRepeatMode<c> preservesShuffleMode<c> preservesQueueEndAction<c> homeKitUserIdentifier<@"NSString"> verifySupportedCommands<c> playbackSessionIdentifier<@"NSString"> playbackSessionPriority<i> playbackSessionFilePath<@"NSString"> playbackSessionRevision<@"NSString"> playbackSessionMetadata<@"NSData"> playbackSessionType<@"NSString"> trueCompletion<c> playbackAuthorizationToken<@"NSString"> eventNoticeType<@"NSString"> eventNoticeIdentifier<@"NSString"> sharedPlaybackSessionIdentifier<@"NSString"> commandTimeout<d> assistantTTSEndTimestamp<d> assistantCommandSendTimestamp<d> originatingDeviceUID<@"NSString"> destinationDeviceUIDs<@"NSData"> desiredSessionID<@"NSString"> alwaysIgnoreDuringCall<c> alwaysIgnoreDuringSharePlay<c> commandSequenceUUID<@"NSString"> originatedFromRemoteDevice<c> siriTurnIdentifier<@"NSString"> siriSearchDataSetIdentifier<@"NSString"> prepareForSetQueueIsProactive<c> prepareForSetQueueProactiveReason<@"NSString"> prepareForSetQueueProactiveReasonType<i> applicationUserIdentity<@"NSData"> systemAppPlaybackQueue<@"_MRSystemPlaybackQueueProtobuf"> vocalsControlActive<c> vocalsControlLevel<f> vocalsControlMinLevel<f> vocalsControlMaxLevel<f> vocalsControlContinuous<c> associatedParticipantIdentifier<@"NSString"> sleepTimerTime<d> sleepTimerStopMode<i> dialogOptions<@"_MRDictionaryProtobuf"> clientPreferredLanguages<@"NSString"> referencePosition<d> delegateAccountData<@"NSData"> delegateAccountDataType<@"NSString">
+CLASS _MRConfigureConnectionMessageProtobuf: groupID<@"NSString"> serviceName<@"NSString"> sourceOutputDeviceUID<@"NSString"> sourceOutputDeviceName<@"NSString"> destinationOutputDeviceUID<@"NSString">
+CLASS _MRContentItemMetadataProtobuf: title<@"NSString"> subtitle<@"NSString"> isContainer<c> isPlayable<c> playbackProgress<f> albumName<@"NSString"> trackArtistName<@"NSString"> albumArtistName<@"NSString"> directorName<@"NSString"> seasonNumber<i> episodeNumber<i> releaseDate<d> playCount<i> duration<d> localizedContentRating<@"NSString"> isExplicitItem<c> playlistType<i> radioStationType<i> artworkAvailable<c> infoAvailable<c> languageOptionsAvailable<c> numberOfSections<i> lyricsAvailable<c> editingStyleFlags<i> isStreamingContent<c> isCurrentlyPlaying<c> collectionIdentifier<@"NSString"> profileIdentifier<@"NSString"> startTime<d> artworkMIMEType<@"NSString"> assetURLString<@"NSString"> composer<@"NSString"> discNumber<i> elapsedTime<d> genre<@"NSString"> isAlwaysLive<c> playbackRate<f> chapterCount<i> totalDiscCount<i> totalTrackCount<i> trackNumber<i> contentIdentifier<@"NSString"> isSharable<c> isLiked<c> isInWishList<c> radioStationIdentifier<q> radioStationName<@"NSString"> radioStationString<@"NSString"> iTunesStoreIdentifier<q> iTunesStoreSubscriptionIdentifier<q> iTunesStoreArtistIdentifier<q> iTunesStoreAlbumIdentifier<q> purchaseInfoData<@"NSData"> defaultPlaybackRate<f> downloadState<i> downloadProgress<f> appMetricsData<@"NSData"> seriesName<@"NSString"> mediaType<i> mediaSubType<i> nowPlayingInfoData<@"NSData"> userInfoData<@"NSData"> isSteerable<c> artworkURL<@"NSString"> lyricsURL<@"NSString"> deviceSpecificUserInfoData<@"NSData"> collectionInfoData<@"NSData"> elapsedTimeTimestamp<d> inferredTimestamp<d> serviceIdentifier<@"NSString"> artworkDataWidthDeprecated<i> artworkDataHeightDeprecated<i> currentPlaybackDateData<@"NSData"> artworkIdentifier<@"NSString"> isLoading<c> artworkURLTemplatesData<@"NSData"> legacyUniqueIdentifier<q> episodeType<i> artworkFileURL<@"NSString"> brandIdentifier<@"NSString"> localizedDurationString<@"NSString"> albumYear<@"NSString"> songTraits<i> albumTraits<i> playlistTraits<i> preferredFormat<@"_MRAudioFormatProtobuf"> activeFormat<@"_MRAudioFormatProtobuf"> activeFormatJustification<i> formatTierPreference<i> audioRoute<@"_MRAudioRouteProtobuf"> alternativeFormats<@"NSMutableArray"> isAdvertisement<c> participantName<@"NSString"> participantIdentifier<@"NSString"> classicalWork<@"NSString"> reportingAdamID<q> lyricsAdamID<q> iTunesStoreAlbumArtistIdentifier<q> durationStringLocalizationKey<@"NSString"> isResolvableParticipant<c> internationalStandardRecordingCode<@"NSString"> isInTransition<c> excludeFromSuggestions<c> transcriptAlignmentsAvailable<c> subtitleShort<@"NSString">
+CLASS _MRContentItemProtobuf: identifier<@"NSString"> metadata<@"_MRContentItemMetadataProtobuf"> artworkData<@"NSData"> info<@"NSString"> availableLanguageOptions<@"NSMutableArray"> currentLanguageOptions<@"NSMutableArray"> lyrics<@"_MRLyricsItemProtobuf"> sections<@"NSMutableArray"> parentIdentifier<@"NSString"> ancestorIdentifier<@"NSString"> queueIdentifier<@"NSString"> requestIdentifier<@"NSString"> artworkDataWidth<i> artworkDataHeight<i> associatedParticipantIdentifier<@"NSString"> availableArtworkFormats<@"NSMutableArray"> availableRemoteArtworkFormats<@"NSMutableArray"> dataArtworks<@"NSMutableArray"> remoteArtworks<@"NSMutableArray"> transcriptAlignments<@"NSMutableArray">
+CLASS _MRCreateApplicationConnectionMessageProtobuf: context<@"_MRApplicationConnectionContextProtobuf"> requestInfo<@"_MRApplicationConnectionRequestInfoProtobuf">
+CLASS _MRCreateHostedEndpointRequestProtobuf: outputDeviceUIDs<@"NSMutableArray">
+CLASS _MRCreateHostedEndpointResponseProtobuf: groupUID<@"NSString">
+CLASS _MRCryptoPairingMessageProtobuf: pairingData<@"NSData"> status<i> isRetrying<c> isUsingSystemPairing<c> state<i>
+CLASS _MRDataArtworkProtobuf: type<@"NSString"> imageData<@"NSData">
+CLASS _MRDestinationProtobuf: outputDeviceUID<@"NSString"> endpoint<@"_MRAVEndpointDescriptorProtobuf"> playerPath<@"_MRNowPlayingPlayerPathProtobuf"> outputContextUID<@"NSString">
+CLASS _MRDeviceInfoMessageProtobuf: uniqueIdentifier<@"NSString"> name<@"NSString"> localizedModelName<@"NSString"> systemBuildVersion<@"NSString"> applicationBundleIdentifier<@"NSString"> applicationBundleVersion<@"NSString"> protocolVersion<Q> lastSupportedMessageType<I> supportsSystemPairing<c> allowsPairing<c> connected<c> systemMediaApplication<@"NSString"> supportsACL<c> supportsSharedQueue<c> supportsExtendedMotion<c> bluetoothAddress<@"NSData"> sharedQueueVersion<I> deviceUID<@"NSString"> managedConfigDeviceID<@"NSString"> deviceClass<i> logicalDeviceCount<I> tightlySyncedGroup<c> isProxyGroupPlayer<c> tightSyncUID<@"NSString"> groupUID<@"NSString"> groupName<@"NSString"> groupedDevices<@"NSMutableArray"> isGroupLeader<c> isAirplayActive<c> systemPodcastApplication<@"NSString"> senderDefaultGroupUID<@"NSString"> airplayReceivers<@"NSMutableArray"> linkAgent<@"NSString"> clusterID<@"NSString"> clusterLeaderID<@"NSString"> clusterType<I> isClusterAware<c> modelID<@"NSString"> supportsMultiplayer<c> routingContextID<@"NSString"> airPlayGroupID<@"NSString"> systemBooksApplication<@"NSString"> clusteredDevices<@"NSMutableArray"> parentGroupContainsDiscoverableGroupLeader<c> groupContainsDiscoverableGroupLeader<c> lastKnownClusterType<I> allClusteredDevices<@"NSMutableArray"> supportsOutputContextSync<c> computerName<@"NSString"> configuredClusterSize<I> preferredEncoding<i> groupSessionToken<@"_MRGroupSessionTokenProtobuf"> leaderDeviceInfo<@"_MRDeviceInfoMessageProtobuf"> isClusterLeader<c> activeSystemEndpointUID<@"NSString"> isEligibleForHostingGroupSessionExcludingAcknowledgements<c>
+CLASS _MRDiagnosticProtobuf: dateGenerated<d> diagnosticInfo<@"NSString">
+CLASS _MRDictionaryProtobuf: pairs<@"NSMutableArray">
+CLASS _MRDiscoverySessionConfigurationProtobuf: features<i> routingContextUID<@"NSString"> enableThrottling<c> alwaysAllowUpdates<c> populatesExternalDevice<c> outputDeviceUID<@"NSString"> targetSessionID<I>
+CLASS _MRDiscoveryUpdateEndpointsProtobufMessage: endpoints<@"NSMutableArray"> configuration<@"_MRDiscoverySessionConfigurationProtobuf">
+CLASS _MRDiscoveryUpdateOutputDevicesProtobufMessage: outputDevices<@"NSMutableArray"> configuration<@"_MRDiscoverySessionConfigurationProtobuf">
+CLASS _MRErrorProtobuf: domain<@"NSString"> code<i> localizedDescription<@"NSString"> localizedFailureReason<@"NSString"> underlyingErrors<@"NSMutableArray">
+CLASS _MRGameControllerAccelerationProtobuf: data<@"NSData"> x<f> y<f> z<f> w<f>
+CLASS _MRGameControllerButtonsProtobuf: dPadX<f> dPadY<f> a<f> b<f> x<f> y<f> leftShoulder<f> rightShoulder<f> leftThumbstickX<f> leftThumbstickY<f> rightThumbstickX<f> rightThumbstickY<f> leftTrigger<f> rightTrigger<f> pause<f>
+CLASS _MRGameControllerDigitizerProtobuf: x<d> y<d> touchDown<c> timestamp<Q>
+CLASS _MRGameControllerMessageProtobuf: controllerID<Q> motion<@"_MRGameControllerMotionProtobuf"> buttons<@"_MRGameControllerButtonsProtobuf"> digitizer<@"_MRGameControllerDigitizerProtobuf">
+CLASS _MRGameControllerMotionProtobuf: gravity<@"_MRGameControllerAccelerationProtobuf"> userAcceleration<@"_MRGameControllerAccelerationProtobuf"> attitude<@"_MRGameControllerAccelerationProtobuf"> rotation<@"_MRGameControllerAccelerationProtobuf">
+CLASS _MRGameControllerPropertiesMessageProtobuf: controllerID<Q> properties<@"_MRGameControllerPropertiesProtobuf">
+CLASS _MRGameControllerPropertiesProtobuf: playerIndex<I> vendorName<@"NSString"> buttonAUpDelay<i> profile<i> supportsExtendedMotion<c>
+CLASS _MRGenericMessageProtobuf: key<@"NSString"> data<@"NSData">
+CLASS _MRGetKeyboardSessionProtobuf:
+CLASS _MRGetRemoteTextInputSessionProtobuf:
+CLASS _MRGetStateMessageProtobuf:
+CLASS _MRGetVoiceInputDevicesMessageProtobuf:
+CLASS _MRGetVoiceInputDevicesResponseMessageProtobuf: deviceIDsCount<Q> deviceIDs<^I> errorCode<I>
+CLASS _MRGetVolumeControlCapabilitiesMessageProtobuf: outputDeviceUID<@"NSString">
+CLASS _MRGetVolumeControlCapabilitiesResultMessageProtobuf: capabilities<@"_MRVolumeControlAvailabilityProtobuf">
+CLASS _MRGetVolumeMessageProtobuf: outputDeviceUID<@"NSString">
+CLASS _MRGetVolumeMutedMessageProtobuf: outputDeviceUID<@"NSString">
+CLASS _MRGetVolumeMutedResultMessageProtobuf: isMuted<c>
+CLASS _MRGetVolumeResultMessageProtobuf: volume<f>
+CLASS _MRGroupSessionErrorReplyMessageProtobuf: errorMessage<@"NSString">
+CLASS _MRGroupSessionFastSyncMessageProtobuf: messageType<i> payload<@"NSData">
+CLASS _MRGroupSessionIdentityShareMessageProtobuf: identity<@"_MRUserIdentityProtobuf">
+CLASS _MRGroupSessionIdentityShareReplyMessageProtobuf: localParticipant<@"_MRGroupSessionParticipantProtobuf"> leaderParticipant<@"_MRGroupSessionParticipantProtobuf">
+CLASS _MRGroupSessionInfoProtobuf: identifier<@"NSString"> hostDisplayName<@"NSString"> routeType<i> hosted<c> equivalentMediaIdentifier<@"NSString"> placeholder<c>
+CLASS _MRGroupSessionJoinRequestProtobuf: identity<@"_MRUserIdentityProtobuf"> oobKeys<@"NSMutableArray"> identifier<@"NSString">
+CLASS _MRGroupSessionJoinResponseMessageProtobuf: participantIdentifier<@"NSString"> approved<c>
+CLASS _MRGroupSessionJoinResponseProtobuf: publicSigningKeyData<@"NSData"> joinURL<@"NSString">
+CLASS _MRGroupSessionLeaderDiscoveryMessageProtobuf: signature<@"NSData">
+CLASS _MRGroupSessionMemberSyncMessageProtobuf: participants<@"NSMutableArray"> members<@"NSMutableArray"> pendingParticipants<@"NSMutableArray">
+CLASS _MRGroupSessionParticipantProtobuf: identifier<@"NSString"> identity<@"_MRUserIdentityProtobuf"> connected<c> guest<c> hidden<c>
+CLASS _MRGroupSessionRemoveRequestProtobuf: participantIdentifier<@"NSString">
+CLASS _MRGroupSessionTokenProtobuf: invitationData<@"NSData"> routeType<i> displayName<@"NSString"> sessionIdentifier<@"NSString"> sharedSecret<@"NSString"> equivalentMediaIdentifier<@"NSString"> version<I>
+CLASS _MRGroupTopologyModificationRequestProtobuf: details<@"_MRRequestDetailsProtobuf"> type<i> outputDeviceUIDs<@"NSMutableArray"> fadeAudio<c> password<@"NSString"> suppressErrorDialog<c> shouldNotPauseIfLastDeviceRemoved<c> muteUntilFinished<c> shouldModifyPredictedRoutes<c> shouldClearPredictedRoutes<c>
+CLASS _MRKeyValuePairProtobuf: key<@"NSString"> value<@"_MRValueProtobuf">
+CLASS _MRKeyboardMessageProtobuf: state<i> attributes<@"_MRTextEditingAttributesProtobuf"> encryptedTextCyphertext<@"NSData">
+CLASS _MRLanguageOptionGroupProtobuf: allowEmptySelection<c> defaultLanguageOption<@"_MRLanguageOptionProtobuf"> languageOptions<@"NSMutableArray">
+CLASS _MRLanguageOptionProtobuf: type<i> languageTag<@"NSString"> characteristics<@"NSMutableArray"> displayName<@"NSString"> identifier<@"NSString">
+CLASS _MRLyricsEventProtobuf: startTime<d> endTime<d> token<@"_MRLyricsTokenProtobuf">
+CLASS _MRLyricsItemProtobuf: lyrics<@"NSString"> userProvided<c> token<@"_MRLyricsTokenProtobuf">
+CLASS _MRLyricsTokenProtobuf: identifier<@"NSString"> userData<@"NSData">
+CLASS _MRMRNowPlayingAudioFormatContentInfoProtobuf: bundleID<@"NSString"> audioSessionID<Q> audioFormat<Q> channelCount<Q> bestAvailableContent<@"NSString"> eligibleForSpatialization<c> spatialized<c> intendedSpatialExperience<q> resolvedSpatialExperience<q> pid<Q> renderingMode<q>
+CLASS _MRMediaRemoteMessageProtobuf: type<i> replyIdentifier<@"NSString"> authenticationToken<@"NSString"> errorCode<I> timestamp<Q> uniqueIdentifier<@"NSString"> sendCommandMessage<@"_MRSendCommandMessageProtobuf"> sendCommandResultMessage<@"_MRSendCommandResultMessageProtobuf"> setStateMessage<@"_MRSetStateMessageProtobuf"> notificationMessage<@"_MRNotificationMessageProtobuf"> contentItemsChangedNotificationMessage<@"_MRPlaybackQueueProtobuf"> deviceInfoMessage<@"_MRDeviceInfoMessageProtobuf"> clientUpdatesConfigMessage<@"_MRClientUpdatesConfigurationProtobuf"> playbackQueueRequest<@"_MRPlaybackQueueRequestProtobuf"> connectionState<@"_MRSetConnectionStateMessageProtobuf"> getVolumeMessage<@"_MRGetVolumeMessageProtobuf"> getVolumeResultMessage<@"_MRGetVolumeResultMessageProtobuf"> setVolumeMessage<@"_MRSetVolumeMessageProtobuf"> volumeDidChangeMessage<@"_MRVolumeDidChangeMessageProtobuf"> updateContentItemMessage<@"_MRUpdateContentItemMessageProtobuf"> setDefaultSupportedCommandsMessage<@"_MRSetStateMessageProtobuf"> getStateMessage<@"_MRGetStateMessageProtobuf"> error<@"_MRErrorProtobuf"> setArtworkMessage<@"_MRSetArtworkMessageProtobuf"> registerHIDDeviceMessage<@"_MRRegisterHIDDeviceMessageProtobuf"> registerHIDDeviceResultMessage<@"_MRRegisterHIDDeviceResultMessageProtobuf"> sendHIDEventMessage<@"_MRSendHIDEventMessageProtobuf"> sendHIDReportMessage<@"_MRSendHIDReportMessageProtobuf"> sendVirtualTouchEventMessage<@"_MRSendVirtualTouchEventMessageProtobuf"> masterVolumeControlCapabilitiesDidChangeMessage<@"_MRVolumeControlAvailabilityProtobuf"> gameController<@"_MRGameControllerMessageProtobuf"> registerGameController<@"_MRRegisterGameControllerMessageProtobuf"> registerGameControllerResponse<@"_MRRegisterGameControllerResponseMessageProtobuf"> unregisterGameController<@"_MRUnregisterGameControllerMessageProtobuf"> registerForGameControllerEvents<@"_MRRegisterForGameControllerEventsMessageProtobuf"> keyboardMessage<@"_MRKeyboardMessageProtobuf"> getKeyboardMessage<@"_MRGetKeyboardSessionProtobuf"> textInputMessage<@"_MRTextInputMessageProtobuf"> getVoiceInputDevicesMessage<@"_MRGetVoiceInputDevicesMessageProtobuf"> getVoiceInputDevicesResponseMessage<@"_MRGetVoiceInputDevicesResponseMessageProtobuf"> registerVoiceInputDeviceMessage<@"_MRRegisterVoiceInputDeviceMessageProtobuf"> registerVoiceInputDeviceResponseMessage<@"_MRRegisterVoiceInputDeviceResponseMessageProtobuf"> setRecordingStateMessage<@"_MRSetRecordingStateMessageProtobuf"> sendVoiceInputMessage<@"_MRSendVoiceInputMessageProtobuf"> transactionPackets<@"_MRTransactionMessageProtobuf"> cryptoPairingMessage<@"_MRCryptoPairingMessageProtobuf"> gameControllerProperties<@"_MRGameControllerPropertiesMessageProtobuf"> readyStateMessage<@"_MRSetReadyStateMessageProtobuf"> sendButtonEventMessage<@"_MRSendButtonEventMessageProtobuf"> setHiliteModeMessage<@"_MRSetHiliteModeMessageProtobuf"> wakeDeviceMessage<@"_MRWakeDeviceMessageProtobuf"> genericMessage<@"_MRGenericMessageProtobuf"> sendPackedVirtualTouchEventMessage<@"_MRSendPackedVirtualTouchEventMessageProtobuf"> sendLyricsEventMessage<@"_MRSendLyricsEventMessageProtobuf"> setNowPlayingClientMessage<@"_MRSetNowPlayingClientMessageProtobuf"> setNowPlayingPlayerMessage<@"_MRSetNowPlayingPlayerMessageProtobuf"> modifyOutputContextRequestMessage<@"_MRAVModifyOutputContextRequestProtobuf"> removeClientMessage<@"_MRRemoveClientMessageProtobuf"> removePlayerMessage<@"_MRRemovePlayerMessageProtobuf"> updateClientMessage<@"_MRUpdateClientMessageProtobuf"> updateContentItemArtworkMessage<@"_MRUpdateContentItemArtworkMessageProtobuf"> updatePlayerMessage<@"_MRUpdatePlayerMessageProtobuf"> promptForRouteAuthorizationMessage<@"_MRPromptForRouteAuthorizationMessageProtobuf"> promptForRouteAuthorizationResponseMessage<@"_MRPromptForRouteAuthorizationResponseMessageProtobuf"> presentRouteAuthorizationStatusMessage<@"_MRPresentRouteAuthorizationStatusMessageProtobuf"> getVolumeControlCapabilitiesMessage<@"_MRGetVolumeControlCapabilitiesMessageProtobuf"> getVolumeControlCapabilitiesResultMessage<@"_MRGetVolumeControlCapabilitiesResultMessageProtobuf"> volumeControlCapabilitiesDidChangeMessage<@"_MRVolumeControlCapabilitiesDidChangeMessageProtobuf"> updateOutputDevicesMessage<@"_MRUpdateOutputDevicesMessageProtobuf"> removeOutputDevicesMessage<@"_MRRemoveOutputDevicesMessageProtobuf"> remoteTextInputMessage<@"_MRRemoteTextInputMessageProtobuf"> getRemoteTextInputSessionMessage<@"_MRGetRemoteTextInputSessionProtobuf"> playbackSessionRequestMessage<@"_MRPlaybackSessionRequestMessageProtobuf"> playbackSessionResponseMessage<@"_MRPlaybackSessionResponseMessageProtobuf"> playbackSessionMigrateRequestMessage<@"_MRPlaybackSessionMigrateRequestMessageProtobuf"> playbackSessionMigrateResponseMessage<@"_MRPlaybackSessionMigrateResponseMessageProtobuf"> errorDescription<@"NSString"> playbackSessionMigrateBeginMessage<@"_MRPlaybackSessionMigrateBeginMessageProtobuf"> playbackSessionMigrateEndMessage<@"_MRPlaybackSessionMigrateEndMessageProtobuf"> updateActiveSystemEndpointMessage<@"_MRUpdateActiveSystemEndpointMessageProtobuf"> discoveryModeMessage<@"_MRSetDiscoveryModeProtobufMessage"> updateEndpointsMessage<@"_MRUpdateEndpointsMessageProtobuf"> removeEndpointsMessage<@"_MRRemoveEndpointsMessageProtobuf"> playerClientPropertiesMessage<@"_MRPlayerClientPropertiesMessageProtobuf"> originClientPropertiesMessage<@"_MROriginClientPropertiesMessageProtobuf"> audioFadeMessage<@"_MRAudioFadeMessageProtobuf"> audioFadeResponseMessage<@"_MRAudioFadeResponseMessageProtobuf"> discoveryUpdateEndpointsMessage<@"_MRDiscoveryUpdateEndpointsProtobufMessage"> discoveryUpdateOutputDevicesMessage<@"_MRDiscoveryUpdateOutputDevicesProtobufMessage"> setListeningModeMessage<@"_MRSetListeningModeMessageProtobuf"> configureConnectionMessage<@"_MRConfigureConnectionMessageProtobuf"> createHostedEndpointRequest<@"_MRCreateHostedEndpointRequestProtobuf"> createHostedEndpointResponse<@"_MRCreateHostedEndpointResponseProtobuf"> adjustVolumeMessage<@"_MRAdjustVolumeMessageProtobuf"> getVolumeMutedMessage<@"_MRGetVolumeMutedMessageProtobuf"> getVolumeMutedResultMessage<@"_MRGetVolumeMutedResultMessageProtobuf"> setVolumeMutedMessage<@"_MRSetVolumeMutedMessageProtobuf"> volumeMutedDidChangeMessage<@"_MRVolumeMutedDidChangeMessageProtobuf"> setConversationDetectionEnabledMessage<@"_MRSetConversationDetectionEnabledMessageProtobuf"> playerClientParticipantsUpdateMessage<@"_MRPlayerClientParticipantsUpdateMessageProtobuf"> requestGroupSessionMessage<@"_MRRequestGroupSessionMessageProtobuf"> createApplicationConnectionMessage<@"_MRCreateApplicationConnectionMessageProtobuf"> applicationConnectionProtocolMessage<@"_MRApplicationConnectionProtocolMessageProtobuf"> invalidateApplicationConnectionMessage<@"_MRApplicationConnectionContextProtobuf">
+CLASS _MRMusicHandoffEventProtobuf: sessionIdentifier<@"NSString"> type<i>
+CLASS _MRMusicHandoffSessionProtobuf: identifier<@"NSString"> sourcePlayerPath<@"_MRNowPlayingPlayerPathProtobuf"> destinationPlayerPath<@"_MRNowPlayingPlayerPathProtobuf">
+CLASS _MRNotificationMessageProtobuf: notifications<@"NSMutableArray"> userInfos<@"NSMutableArray"> playerPaths<@"NSMutableArray">
+CLASS _MRNowPlayingClientProtobuf: processIdentifier<i> bundleIdentifier<@"NSString"> parentApplicationBundleIdentifier<@"NSString"> processUserIdentifier<i> nowPlayingVisibility<i> tintColor<@"_MRColorProtobuf"> displayName<@"NSString"> extendedBundleIdentifierHierarchys<@"NSMutableArray"> isEmptyDeprecated<c> iconURL<@"NSString">
+CLASS _MRNowPlayingInfoProtobuf: album<@"NSString"> artist<@"NSString"> duration<d> elapsedTime<d> playbackRate<f> repeatMode<i> shuffleMode<i> timestamp<d> title<@"NSString"> uniqueIdentifier<Q> isExplicitTrack<c> isMusicApp<c> radioStationIdentifier<q> radioStationHash<@"NSString"> radioStationName<@"NSString"> artworkDataDigest<@"NSData"> isAlwaysLive<c> isAdvertisement<c> isInTransition<c>
+CLASS _MRNowPlayingPlayerPathProtobuf: origin<@"_MROriginProtobuf"> client<@"_MRNowPlayingClientProtobuf"> player<@"_MRNowPlayingPlayerProtobuf">
+CLASS _MRNowPlayingPlayerProtobuf: identifier<@"NSString"> displayName<@"NSString"> audioSessionType<i> mxSessionIDsCount<Q> mxSessionIDs<^q> audioSessionID<I> iconURL<@"NSString">
+CLASS _MROriginClientPropertiesMessageProtobuf: lastPlayingTimestamp<d> devicePlaybackSessionID<@"NSString">
+CLASS _MROriginProtobuf: type<i> displayName<@"NSString"> identifier<i> deviceInfoDeprecated<@"_MRDeviceInfoMessageProtobuf"> isLocallyHosted<c>
+CLASS _MRPlaybackQueueCapabilitiesProtobuf: requestByRange<c> requestByIdentifiers<c> requestByRequest<c>
+CLASS _MRPlaybackQueueContextProtobuf: revision<@"NSString">
+CLASS _MRPlaybackQueueParticipantProtobuf: identifier<@"NSString"> identity<@"_MRUserIdentityProtobuf">
+CLASS _MRPlaybackQueueProtobuf: location<i> contentItems<@"NSMutableArray"> context<@"_MRPlaybackQueueContextProtobuf"> requestID<@"NSString"> resolvedPlayerPath<@"_MRNowPlayingPlayerPathProtobuf"> sendingPlaybackQueueTransaction<c> queueIdentifier<@"NSString"> participants<@"NSMutableArray"> homeUserIdentifiers<@"NSMutableArray"> properties<@"_MRDictionaryProtobuf"> auxiliaryNowPlayingInfo<@"_MRDictionaryProtobuf">
+CLASS _MRPlaybackQueueRequestProtobuf: location<i> length<i> includeMetadata<c> artworkWidth<d> artworkHeight<d> includeLyrics<c> includeSections<c> includeInfo<c> includeLanguageOptions<c> context<@"_MRPlaybackQueueContextProtobuf"> requestID<@"NSString"> contentItemIdentifiers<@"NSMutableArray"> returnContentItemAssetsInUserCompletion<c> playerPath<@"_MRNowPlayingPlayerPathProtobuf"> cachingPolicy<i> label<@"NSString"> isLegacyNowPlayingInfoRequest<c> includeParticipants<c> includeAvailableArtworkFormats<c> requestedArtworkFormats<@"NSMutableArray"> requestedRemoteArtworkFormats<@"NSMutableArray"> includeAlignments<c>
+CLASS _MRPlaybackSessionMigrateBeginMessageProtobuf: request<@"_MRPlaybackSessionRequestProtobuf"> playerPath<@"_MRNowPlayingPlayerPathProtobuf">
+CLASS _MRPlaybackSessionMigrateEndMessageProtobuf: request<@"_MRPlaybackSessionRequestProtobuf"> playerPath<@"_MRNowPlayingPlayerPathProtobuf"> errorCode<q> errorDescription<@"NSString">
+CLASS _MRPlaybackSessionMigrateRequestEventProtobuf: error<@"NSError"> name<@"NSString"> startTimestamp<d> endTimestamp<d> duration<d> errorCode<q> errorDescription<@"NSString">
+CLASS _MRPlaybackSessionMigrateRequestMessageProtobuf: playbackSession<@"_MRPlaybackSessionProtobuf"> request<@"_MRPlaybackSessionMigrateRequestProtobuf"> playerPath<@"_MRNowPlayingPlayerPathProtobuf">
+CLASS _MRPlaybackSessionMigrateRequestProtobuf: requestID<@"NSString"> playerOptions<i> endpointOptions<i> events<@"NSMutableArray"> playbackPosition<d> contentItem<@"_MRContentItemProtobuf"> playerPath<@"_MRNowPlayingPlayerPathProtobuf"> playbackState<i> playbackRate<d> playbackSessionRequest<@"_MRPlaybackSessionRequestProtobuf"> allowFadeTransition<c> originatorType<I> destinationTypes<I> initiator<@"NSString"> resolvedPlayerPath<@"_MRNowPlayingPlayerPathProtobuf">
+CLASS _MRPlaybackSessionMigrateResponseMessageProtobuf: request<@"_MRPlaybackSessionMigrateRequestProtobuf">
+CLASS _MRPlaybackSessionProtobuf: playbackSessionData<@"NSData"> identifier<@"NSString"> type<@"NSString"> revision<@"NSString"> metadata<@"NSData">
+CLASS _MRPlaybackSessionRequestMessageProtobuf: request<@"_MRPlaybackSessionRequestProtobuf"> playerPath<@"_MRNowPlayingPlayerPathProtobuf">
+CLASS _MRPlaybackSessionRequestProtobuf: requestID<@"NSString"> identifier<@"NSString"> type<@"NSString"> destinationPlayerPath<@"_MRNowPlayingPlayerPathProtobuf"> destinationCommandInfo<@"_MRDictionaryProtobuf">
+CLASS _MRPlaybackSessionResponseMessageProtobuf: playbackSession<@"_MRPlaybackSessionProtobuf">
+CLASS _MRPlayerClientParticipantsUpdateMessageProtobuf: playerPath<@"_MRNowPlayingPlayerPathProtobuf"> participants<@"NSMutableArray">
+CLASS _MRPlayerClientPropertiesMessageProtobuf: playerPath<@"_MRNowPlayingPlayerPathProtobuf"> lastPlayingTimestamp<d>
+CLASS _MRPresentRouteAuthorizationStatusMessageProtobuf: route<@"_MRAVOutputDeviceDescriptorProtobuf"> status<i>
+CLASS _MRPromptForRouteAuthorizationMessageProtobuf: route<@"_MRAVOutputDeviceDescriptorProtobuf"> inputType<i>
+CLASS _MRPromptForRouteAuthorizationResponseMessageProtobuf: response<@"NSString">
+CLASS _MRReceivedCommandAppOptionsProtobuf: launchApplication<c>
+CLASS _MRReceivedCommandProtobuf: command<i> options<@"_MRCommandOptionsProtobuf"> originUID<i> senderAppDisplayID<@"NSString"> destinationAppDisplayID<@"NSString"> destinationAppProcessID<q> remoteControlInterfaceID<@"NSString"> appOptions<@"_MRReceivedCommandAppOptionsProtobuf"> playerPath<@"_MRNowPlayingPlayerPathProtobuf">
+CLASS _MRRegisterForGameControllerEventsMessageProtobuf: inputModeFlags<i>
+CLASS _MRRegisterGameControllerMessageProtobuf: properties<@"_MRGameControllerPropertiesProtobuf">
+CLASS _MRRegisterGameControllerResponseMessageProtobuf: controllerID<Q>
+CLASS _MRRegisterHIDDeviceMessageProtobuf: deviceDescriptor<@"_MRVirtualTouchDeviceDescriptorProtobuf">
+CLASS _MRRegisterHIDDeviceResultMessageProtobuf: errorCode<I> deviceIdentifier<I>
+CLASS _MRRegisterVoiceInputDeviceMessageProtobuf: descriptor<@"_MRVoiceInputDeviceDescriptorProtobuf">
+CLASS _MRRegisterVoiceInputDeviceResponseMessageProtobuf: deviceID<I> errorCode<I>
+CLASS _MRRemoteArtworkProtobuf: type<@"NSString"> artworkURLString<@"NSString"> artworkURLTemplateData<@"NSData">
+CLASS _MRRemoteTextInputMessageProtobuf: timestamp<d> version<Q> data<@"NSData">
+CLASS _MRRemoveClientMessageProtobuf: client<@"_MRNowPlayingClientProtobuf">
+CLASS _MRRemoveEndpointsMessageProtobuf: endpointUIDs<@"NSMutableArray">
+CLASS _MRRemoveOutputDevicesMessageProtobuf: outputDeviceUIDs<@"NSMutableArray"> endpointUID<@"NSString">
+CLASS _MRRemovePlayerMessageProtobuf: playerPath<@"_MRNowPlayingPlayerPathProtobuf">
+CLASS _MRRequestDetailsProtobuf: initiator<@"NSString"> requestID<@"NSString"> reason<@"NSString"> qos<I> startDate<Q> userInitiated<c> initiatorWasInferred<c> originatingBundleID<@"NSString">
+CLASS _MRRequestGroupSessionMessageProtobuf: details<@"_MRRequestDetailsProtobuf">
+CLASS _MRSendButtonEventMessageProtobuf: usagePage<I> usage<I> buttonDown<c>
+CLASS _MRSendCommandMessageProtobuf: command<i> options<@"_MRCommandOptionsProtobuf"> playerPath<@"_MRNowPlayingPlayerPathProtobuf">
+CLASS _MRSendCommandResultHandlerDialogActionProtobuf: type<i> title<@"NSString"> event<@"_MRSendCommandMessageProtobuf">
+CLASS _MRSendCommandResultHandlerDialogProtobuf: actions<@"NSMutableArray"> localizedTitle<@"NSString"> localizedMessage<@"NSString">
+CLASS _MRSendCommandResultMessageProtobuf: sendError<i> handlerReturnStatusCount<Q> handlerReturnStatus<^i> handlerReturnStatusDatas<@"NSMutableArray"> commandID<@"NSString"> playerPath<@"_MRNowPlayingPlayerPathProtobuf"> commandResult<@"_MRSendCommandResultProtobuf">
+CLASS _MRSendCommandResultProtobuf: playerPath<@"_MRNowPlayingPlayerPathProtobuf"> sendError<i> statuses<@"NSMutableArray"> sendErrorDescription<@"NSString"> error<@"_MRErrorProtobuf">
+CLASS _MRSendCommandResultStatusProtobuf: statusCode<i> type<i> dialog<@"_MRSendCommandResultHandlerDialogProtobuf"> error<@"_MRErrorProtobuf"> customData<@"NSData"> customDataType<@"NSString">
+CLASS _MRSendHIDEventMessageProtobuf: hidEventData<@"NSData">
+CLASS _MRSendHIDReportMessageProtobuf: virtualDeviceID<@"NSString"> report<@"NSData">
+CLASS _MRSendLyricsEventMessageProtobuf: event<@"_MRLyricsEventProtobuf">
+CLASS _MRSendPackedVirtualTouchEventMessageProtobuf: data<@"NSData">
+CLASS _MRSendVirtualTouchEventMessageProtobuf: virtualDeviceID<Q> event<@"_MRVirtualTouchEventProtobuf">
+CLASS _MRSendVoiceInputMessageProtobuf: dataBlock<@"_MRAudioDataBlockProtobuf">
+CLASS _MRSetArtworkMessageProtobuf: jpegData<@"NSData">
+CLASS _MRSetConnectionStateMessageProtobuf: state<i>
+CLASS _MRSetConversationDetectionEnabledMessageProtobuf: enabled<c> outputDeviceUID<@"NSString">
+CLASS _MRSetDiscoveryModeProtobufMessage: mode<i> features<i> configuration<@"_MRDiscoverySessionConfigurationProtobuf">
+CLASS _MRSetHiliteModeMessageProtobuf: hiliteMode<c>
+CLASS _MRSetListeningModeMessageProtobuf: listeningMode<@"NSString"> outputDeviceUID<@"NSString">
+CLASS _MRSetNowPlayingClientMessageProtobuf: client<@"_MRNowPlayingClientProtobuf">
+CLASS _MRSetNowPlayingPlayerMessageProtobuf: playerPath<@"_MRNowPlayingPlayerPathProtobuf">
+CLASS _MRSetReadyStateMessageProtobuf:
+CLASS _MRSetRecordingStateMessageProtobuf: state<i>
+CLASS _MRSetStateMessageProtobuf: nowPlayingInfo<@"_MRNowPlayingInfoProtobuf"> supportedCommands<@"_MRSupportedCommandsProtobuf"> playbackQueue<@"_MRPlaybackQueueProtobuf"> displayID<@"NSString"> displayName<@"NSString"> playbackState<i> playbackQueueCapabilities<@"_MRPlaybackQueueCapabilitiesProtobuf"> playerPath<@"_MRNowPlayingPlayerPathProtobuf"> request<@"_MRPlaybackQueueRequestProtobuf"> playbackStateTimestamp<d>
+CLASS _MRSetVolumeMessageProtobuf: volume<f> outputDeviceUID<@"NSString"> details<@"_MRRequestDetailsProtobuf">
+CLASS _MRSetVolumeMutedMessageProtobuf: isMuted<c> outputDeviceUID<@"NSString"> details<@"_MRRequestDetailsProtobuf">
+CLASS _MRSupportedCommandsProtobuf: supportedCommands<@"NSMutableArray">
+CLASS _MRSystemPlaybackCustomDataQueueProtobuf: identifier<@"NSString"> data<@"NSData">
+CLASS _MRSystemPlaybackGenericTracklistQueueProtobuf: firstTrackIdentifier<@"NSString"> trackIdentifiers<@"NSString"> collectionIdentifierSet<@"NSData"> shuffleMode<i> repeatMode<i>
+CLASS _MRSystemPlaybackQueueProtobuf: type<i> replaceIntent<i> isRequestingImmediatePlayback<c> featureName<@"NSString"> customData<@"_MRSystemPlaybackCustomDataQueueProtobuf"> tracklist<@"_MRSystemPlaybackGenericTracklistQueueProtobuf"> userInfo<@"NSData"> metrics<@"NSData">
+CLASS _MRTextEditingAttributesProtobuf: title<@"NSString"> prompt<@"NSString"> inputTraits<@"_MRTextInputTraitsProtobuf">
+CLASS _MRTextInputMessageProtobuf: timestamp<d> text<@"NSString"> actionType<i>
+CLASS _MRTextInputTraitsProtobuf: autocapitalizationType<i> keyboardType<i> returnKeyType<i> autocorrection<c> spellchecking<c> enablesReturnKeyAutomatically<c> secureTextEntry<c> validTextRangeLocation<Q> validTextRangeLength<Q> pINEntrySeparatorIndexesCount<Q> pINEntrySeparatorIndexes<^Q>
+CLASS _MRTransactionKeyProtobuf: identifier<@"NSString"> userData<@"NSData">
+CLASS _MRTransactionMessageProtobuf: name<Q> packets<@"_MRTransactionPacketsProtobuf"> playerPath<@"_MRNowPlayingPlayerPathProtobuf">
+CLASS _MRTransactionPacketProtobuf: key<@"_MRTransactionKeyProtobuf"> packetData<@"NSData"> identifier<@"NSString"> totalLength<Q> totalWritePosition<Q>
+CLASS _MRTransactionPacketsProtobuf: packets<@"NSMutableArray">
+CLASS _MRTranscriptAlignmentProtobuf: playerStartTime<d> playerEndTime<d> referenceStartTime<d> referenceEndTime<d> matchedBeginning<c> matchedEnd<c>
+CLASS _MRUnregisterGameControllerMessageProtobuf: controllerID<Q>
+CLASS _MRUpdateActiveSystemEndpointMessageProtobuf: request<@"_MRUpdateActiveSystemEndpointRequestProtobuf">
+CLASS _MRUpdateActiveSystemEndpointRequestProtobuf: outputDeviceUID<@"NSString"> changeType<i> reason<@"NSString"> pairedDeviceSync<c> type<Q> disableDuration<d> demoteWhenSyncingToCompanion<c>
+CLASS _MRUpdateClientMessageProtobuf: client<@"_MRNowPlayingClientProtobuf">
+CLASS _MRUpdateContentItemArtworkMessageProtobuf: contentItems<@"NSMutableArray"> playerPath<@"_MRNowPlayingPlayerPathProtobuf">
+CLASS _MRUpdateContentItemMessageProtobuf: contentItems<@"NSMutableArray"> playerPath<@"_MRNowPlayingPlayerPathProtobuf">
+CLASS _MRUpdateEndpointsMessageProtobuf: endpoints<@"NSMutableArray"> endpointFeatures<i>
+CLASS _MRUpdateOutputDevicesMessageProtobuf: outputDevices<@"NSMutableArray"> endpointUID<@"NSString"> clusterAwareOutputDevices<@"NSMutableArray">
+CLASS _MRUpdatePlayerMessageProtobuf: playerPath<@"_MRNowPlayingPlayerPathProtobuf">
+CLASS _MRUserIdentityProtobuf: identifier<@"NSString"> displayName<@"NSString"> type<i>
+CLASS _MRValueProtobuf: stringValue<@"NSString"> int64Value<q> floatValue<f> doubleValue<d> dataValue<@"NSData"> boolValue<c> dateValue<@"NSString"> arrayValues<@"NSMutableArray"> dictionaryValue<@"_MRDictionaryProtobuf">
+CLASS _MRVideoThumbnailProtobuf: imageData<@"NSData"> time<d>
+CLASS _MRVideoThumbnailRequestProtobuf: timeIntervalsCount<Q> timeIntervals<^d> thumbnailsWidth<f> thumbnailsHeight<f>
+CLASS _MRVirtualTouchDeviceDescriptorProtobuf: absolute<c> integratedDisplay<c> screenSizeWidth<f> screenSizeHeight<f>
+CLASS _MRVirtualTouchEventProtobuf: x<d> y<d> phase<i> finger<i>
+CLASS _MRVoiceInputDeviceDescriptorProtobuf: supportedFormats<@"NSMutableArray"> defaultFormat<@"_MRAudioFormatSettingsProtobuf">
+CLASS _MRVolumeControlAvailabilityProtobuf: volumeControlAvailable<c> volumeCapabilities<i>
+CLASS _MRVolumeControlCapabilitiesDidChangeMessageProtobuf: capabilities<@"_MRVolumeControlAvailabilityProtobuf"> endpointUID<@"NSString"> outputDeviceUID<@"NSString">
+CLASS _MRVolumeDidChangeMessageProtobuf: volume<f> endpointUID<@"NSString"> outputDeviceUID<@"NSString">
+CLASS _MRVolumeMutedDidChangeMessageProtobuf: isMuted<c> outputDeviceUID<@"NSString">
+CLASS _MRWakeDeviceMessageProtobuf:
+ENUM _MRCommandInfoProtobuf 0 Unknown
+ENUM _MRCommandInfoProtobuf 1 Play
+ENUM _MRCommandInfoProtobuf 10 EndFastForward
+ENUM _MRCommandInfoProtobuf 11 BeginRewind
+ENUM _MRCommandInfoProtobuf 12 EndRewind
+ENUM _MRCommandInfoProtobuf 124 SetSleepTimer
+ENUM _MRCommandInfoProtobuf 13 Rewind15Seconds
+ENUM _MRCommandInfoProtobuf 135 ChangeQueueEndAction
+ENUM _MRCommandInfoProtobuf 14 FastForward15Seconds
+ENUM _MRCommandInfoProtobuf 142 VocalsControl
+ENUM _MRCommandInfoProtobuf 143 PrepareVocalsControl
+ENUM _MRCommandInfoProtobuf 144 ClearUpNextQueue
+ENUM _MRCommandInfoProtobuf 145 PerformDialogAction
+ENUM _MRCommandInfoProtobuf 146 DelegateAccount
+ENUM _MRCommandInfoProtobuf 15 Rewind30Seconds
+ENUM _MRCommandInfoProtobuf 16 FastForward30Seconds
+ENUM _MRCommandInfoProtobuf 18 SkipForward
+ENUM _MRCommandInfoProtobuf 19 SkipBackward
+ENUM _MRCommandInfoProtobuf 2 Pause
+ENUM _MRCommandInfoProtobuf 20 ChangePlaybackRate
+ENUM _MRCommandInfoProtobuf 21 RateTrack
+ENUM _MRCommandInfoProtobuf 22 LikeTrack
+ENUM _MRCommandInfoProtobuf 23 DislikeTrack
+ENUM _MRCommandInfoProtobuf 24 BookmarkTrack
+ENUM _MRCommandInfoProtobuf 25 NextChapter
+ENUM _MRCommandInfoProtobuf 26 PreviousChapter
+ENUM _MRCommandInfoProtobuf 27 NextAlbum
+ENUM _MRCommandInfoProtobuf 28 PreviousAlbum
+ENUM _MRCommandInfoProtobuf 29 NextPlaylist
+ENUM _MRCommandInfoProtobuf 3 TogglePlayPause
+ENUM _MRCommandInfoProtobuf 30 PreviousPlaylist
+ENUM _MRCommandInfoProtobuf 31 BanTrack
+ENUM _MRCommandInfoProtobuf 32 AddTrackToWishList
+ENUM _MRCommandInfoProtobuf 33 RemoveTrackFromWishList
+ENUM _MRCommandInfoProtobuf 34 NextInContext
+ENUM _MRCommandInfoProtobuf 35 PreviousInContext
+ENUM _MRCommandInfoProtobuf 4 Stop
+ENUM _MRCommandInfoProtobuf 41 ResetPlaybackTimeout
+ENUM _MRCommandInfoProtobuf 45 SeekToPlaybackPosition
+ENUM _MRCommandInfoProtobuf 46 ChangeRepeatMode
+ENUM _MRCommandInfoProtobuf 47 ChangeShuffleMode
+ENUM _MRCommandInfoProtobuf 48 SetPlaybackQueue
+ENUM _MRCommandInfoProtobuf 49 AddNowPlayingItemToLibrary
+ENUM _MRCommandInfoProtobuf 5 NextTrack
+ENUM _MRCommandInfoProtobuf 50 CreateRadioStation
+ENUM _MRCommandInfoProtobuf 51 AddItemToLibrary
+ENUM _MRCommandInfoProtobuf 52 InsertIntoPlaybackQueue
+ENUM _MRCommandInfoProtobuf 53 EnableLanguageOption
+ENUM _MRCommandInfoProtobuf 54 DisableLanguageOption
+ENUM _MRCommandInfoProtobuf 55 ReorderPlaybackQueue
+ENUM _MRCommandInfoProtobuf 56 RemoveFromPlaybackQueue
+ENUM _MRCommandInfoProtobuf 57 PlayItemInPlaybackQueue
+ENUM _MRCommandInfoProtobuf 58 PrepareForSetQueue
+ENUM _MRCommandInfoProtobuf 59 SetPlaybackSession
+ENUM _MRCommandInfoProtobuf 6 PreviousTrack
+ENUM _MRCommandInfoProtobuf 60 PreloadPlaybackSession
+ENUM _MRCommandInfoProtobuf 61 SetPriorityForPlaybackSession
+ENUM _MRCommandInfoProtobuf 62 DiscardPlaybackSession
+ENUM _MRCommandInfoProtobuf 63 Reshuffle
+ENUM _MRCommandInfoProtobuf 64 LeaveSharedPlaybackSession
+ENUM _MRCommandInfoProtobuf 65 PostEventNotice
+ENUM _MRCommandInfoProtobuf 7 AdvanceShuffleMode
+ENUM _MRCommandInfoProtobuf 8 AdvanceRepeatMode
+ENUM _MRCommandInfoProtobuf 9 BeginFastForward
+ENUM _MRReceivedCommandProtobuf 0 Unknown
+ENUM _MRReceivedCommandProtobuf 1 Play
+ENUM _MRReceivedCommandProtobuf 10 EndFastForward
+ENUM _MRReceivedCommandProtobuf 11 BeginRewind
+ENUM _MRReceivedCommandProtobuf 12 EndRewind
+ENUM _MRReceivedCommandProtobuf 124 SetSleepTimer
+ENUM _MRReceivedCommandProtobuf 13 Rewind15Seconds
+ENUM _MRReceivedCommandProtobuf 135 ChangeQueueEndAction
+ENUM _MRReceivedCommandProtobuf 14 FastForward15Seconds
+ENUM _MRReceivedCommandProtobuf 142 VocalsControl
+ENUM _MRReceivedCommandProtobuf 143 PrepareVocalsControl
+ENUM _MRReceivedCommandProtobuf 144 ClearUpNextQueue
+ENUM _MRReceivedCommandProtobuf 145 PerformDialogAction
+ENUM _MRReceivedCommandProtobuf 146 DelegateAccount
+ENUM _MRReceivedCommandProtobuf 15 Rewind30Seconds
+ENUM _MRReceivedCommandProtobuf 16 FastForward30Seconds
+ENUM _MRReceivedCommandProtobuf 18 SkipForward
+ENUM _MRReceivedCommandProtobuf 19 SkipBackward
+ENUM _MRReceivedCommandProtobuf 2 Pause
+ENUM _MRReceivedCommandProtobuf 20 ChangePlaybackRate
+ENUM _MRReceivedCommandProtobuf 21 RateTrack
+ENUM _MRReceivedCommandProtobuf 22 LikeTrack
+ENUM _MRReceivedCommandProtobuf 23 DislikeTrack
+ENUM _MRReceivedCommandProtobuf 24 BookmarkTrack
+ENUM _MRReceivedCommandProtobuf 25 NextChapter
+ENUM _MRReceivedCommandProtobuf 26 PreviousChapter
+ENUM _MRReceivedCommandProtobuf 27 NextAlbum
+ENUM _MRReceivedCommandProtobuf 28 PreviousAlbum
+ENUM _MRReceivedCommandProtobuf 29 NextPlaylist
+ENUM _MRReceivedCommandProtobuf 3 TogglePlayPause
+ENUM _MRReceivedCommandProtobuf 30 PreviousPlaylist
+ENUM _MRReceivedCommandProtobuf 31 BanTrack
+ENUM _MRReceivedCommandProtobuf 32 AddTrackToWishList
+ENUM _MRReceivedCommandProtobuf 33 RemoveTrackFromWishList
+ENUM _MRReceivedCommandProtobuf 34 NextInContext
+ENUM _MRReceivedCommandProtobuf 35 PreviousInContext
+ENUM _MRReceivedCommandProtobuf 4 Stop
+ENUM _MRReceivedCommandProtobuf 41 ResetPlaybackTimeout
+ENUM _MRReceivedCommandProtobuf 45 SeekToPlaybackPosition
+ENUM _MRReceivedCommandProtobuf 46 ChangeRepeatMode
+ENUM _MRReceivedCommandProtobuf 47 ChangeShuffleMode
+ENUM _MRReceivedCommandProtobuf 48 SetPlaybackQueue
+ENUM _MRReceivedCommandProtobuf 49 AddNowPlayingItemToLibrary
+ENUM _MRReceivedCommandProtobuf 5 NextTrack
+ENUM _MRReceivedCommandProtobuf 50 CreateRadioStation
+ENUM _MRReceivedCommandProtobuf 51 AddItemToLibrary
+ENUM _MRReceivedCommandProtobuf 52 InsertIntoPlaybackQueue
+ENUM _MRReceivedCommandProtobuf 53 EnableLanguageOption
+ENUM _MRReceivedCommandProtobuf 54 DisableLanguageOption
+ENUM _MRReceivedCommandProtobuf 55 ReorderPlaybackQueue
+ENUM _MRReceivedCommandProtobuf 56 RemoveFromPlaybackQueue
+ENUM _MRReceivedCommandProtobuf 57 PlayItemInPlaybackQueue
+ENUM _MRReceivedCommandProtobuf 58 PrepareForSetQueue
+ENUM _MRReceivedCommandProtobuf 59 SetPlaybackSession
+ENUM _MRReceivedCommandProtobuf 6 PreviousTrack
+ENUM _MRReceivedCommandProtobuf 60 PreloadPlaybackSession
+ENUM _MRReceivedCommandProtobuf 61 SetPriorityForPlaybackSession
+ENUM _MRReceivedCommandProtobuf 62 DiscardPlaybackSession
+ENUM _MRReceivedCommandProtobuf 63 Reshuffle
+ENUM _MRReceivedCommandProtobuf 64 LeaveSharedPlaybackSession
+ENUM _MRReceivedCommandProtobuf 65 PostEventNotice
+ENUM _MRReceivedCommandProtobuf 7 AdvanceShuffleMode
+ENUM _MRReceivedCommandProtobuf 8 AdvanceRepeatMode
+ENUM _MRReceivedCommandProtobuf 9 BeginFastForward
+ENUM _MRSendCommandMessageProtobuf 0 Unknown
+ENUM _MRSendCommandMessageProtobuf 1 Play
+ENUM _MRSendCommandMessageProtobuf 10 EndFastForward
+ENUM _MRSendCommandMessageProtobuf 11 BeginRewind
+ENUM _MRSendCommandMessageProtobuf 12 EndRewind
+ENUM _MRSendCommandMessageProtobuf 124 SetSleepTimer
+ENUM _MRSendCommandMessageProtobuf 13 Rewind15Seconds
+ENUM _MRSendCommandMessageProtobuf 135 ChangeQueueEndAction
+ENUM _MRSendCommandMessageProtobuf 14 FastForward15Seconds
+ENUM _MRSendCommandMessageProtobuf 142 VocalsControl
+ENUM _MRSendCommandMessageProtobuf 143 PrepareVocalsControl
+ENUM _MRSendCommandMessageProtobuf 144 ClearUpNextQueue
+ENUM _MRSendCommandMessageProtobuf 145 PerformDialogAction
+ENUM _MRSendCommandMessageProtobuf 146 DelegateAccount
+ENUM _MRSendCommandMessageProtobuf 15 Rewind30Seconds
+ENUM _MRSendCommandMessageProtobuf 16 FastForward30Seconds
+ENUM _MRSendCommandMessageProtobuf 18 SkipForward
+ENUM _MRSendCommandMessageProtobuf 19 SkipBackward
+ENUM _MRSendCommandMessageProtobuf 2 Pause
+ENUM _MRSendCommandMessageProtobuf 20 ChangePlaybackRate
+ENUM _MRSendCommandMessageProtobuf 21 RateTrack
+ENUM _MRSendCommandMessageProtobuf 22 LikeTrack
+ENUM _MRSendCommandMessageProtobuf 23 DislikeTrack
+ENUM _MRSendCommandMessageProtobuf 24 BookmarkTrack
+ENUM _MRSendCommandMessageProtobuf 25 NextChapter
+ENUM _MRSendCommandMessageProtobuf 26 PreviousChapter
+ENUM _MRSendCommandMessageProtobuf 27 NextAlbum
+ENUM _MRSendCommandMessageProtobuf 28 PreviousAlbum
+ENUM _MRSendCommandMessageProtobuf 29 NextPlaylist
+ENUM _MRSendCommandMessageProtobuf 3 TogglePlayPause
+ENUM _MRSendCommandMessageProtobuf 30 PreviousPlaylist
+ENUM _MRSendCommandMessageProtobuf 31 BanTrack
+ENUM _MRSendCommandMessageProtobuf 32 AddTrackToWishList
+ENUM _MRSendCommandMessageProtobuf 33 RemoveTrackFromWishList
+ENUM _MRSendCommandMessageProtobuf 34 NextInContext
+ENUM _MRSendCommandMessageProtobuf 35 PreviousInContext
+ENUM _MRSendCommandMessageProtobuf 4 Stop
+ENUM _MRSendCommandMessageProtobuf 41 ResetPlaybackTimeout
+ENUM _MRSendCommandMessageProtobuf 45 SeekToPlaybackPosition
+ENUM _MRSendCommandMessageProtobuf 46 ChangeRepeatMode
+ENUM _MRSendCommandMessageProtobuf 47 ChangeShuffleMode
+ENUM _MRSendCommandMessageProtobuf 48 SetPlaybackQueue
+ENUM _MRSendCommandMessageProtobuf 49 AddNowPlayingItemToLibrary
+ENUM _MRSendCommandMessageProtobuf 5 NextTrack
+ENUM _MRSendCommandMessageProtobuf 50 CreateRadioStation
+ENUM _MRSendCommandMessageProtobuf 51 AddItemToLibrary
+ENUM _MRSendCommandMessageProtobuf 52 InsertIntoPlaybackQueue
+ENUM _MRSendCommandMessageProtobuf 53 EnableLanguageOption
+ENUM _MRSendCommandMessageProtobuf 54 DisableLanguageOption
+ENUM _MRSendCommandMessageProtobuf 55 ReorderPlaybackQueue
+ENUM _MRSendCommandMessageProtobuf 56 RemoveFromPlaybackQueue
+ENUM _MRSendCommandMessageProtobuf 57 PlayItemInPlaybackQueue
+ENUM _MRSendCommandMessageProtobuf 58 PrepareForSetQueue
+ENUM _MRSendCommandMessageProtobuf 59 SetPlaybackSession
+ENUM _MRSendCommandMessageProtobuf 6 PreviousTrack
+ENUM _MRSendCommandMessageProtobuf 60 PreloadPlaybackSession
+ENUM _MRSendCommandMessageProtobuf 61 SetPriorityForPlaybackSession
+ENUM _MRSendCommandMessageProtobuf 62 DiscardPlaybackSession
+ENUM _MRSendCommandMessageProtobuf 63 Reshuffle
+ENUM _MRSendCommandMessageProtobuf 64 LeaveSharedPlaybackSession
+ENUM _MRSendCommandMessageProtobuf 65 PostEventNotice
+ENUM _MRSendCommandMessageProtobuf 7 AdvanceShuffleMode
+ENUM _MRSendCommandMessageProtobuf 8 AdvanceRepeatMode
+ENUM _MRSendCommandMessageProtobuf 9 BeginFastForward
+HAS _MRAudioRouteProtobuf type=1 command=0
+HAS _MRCommandInfoProtobuf type=0 command=1
+HAS _MRGroupTopologyModificationRequestProtobuf type=1 command=0
+HAS _MRMediaRemoteMessageProtobuf type=1 command=0
+HAS _MRMusicHandoffEventProtobuf type=1 command=0
+HAS _MROriginProtobuf type=1 command=0
+HAS _MRReceivedCommandProtobuf type=0 command=1
+HAS _MRSendCommandMessageProtobuf type=0 command=1
+HAS _MRSendCommandResultHandlerDialogActionProtobuf type=1 command=0
+HAS _MRSendCommandResultStatusProtobuf type=1 command=0
+HAS _MRSystemPlaybackQueueProtobuf type=1 command=0
+HAS _MRUserIdentityProtobuf type=1 command=0
+MSG 0 MRCompositeMessage
+MSG 1 MRSendCommandMessage
+MSG 10 MRSendVirtualTouchEventMessage
+MSG 101 MRSetDiscoveryModeMessage
+MSG 102 MRUpdateSyncedEndpointsMessage
+MSG 103 MRRemoveSyncedEndpointsMessage
+MSG 104 MRPlayerClientPropertiesMessage
+MSG 105 MROriginClientPropertiesMessage
+MSG 106 MRAudioFadeMessage
+MSG 107 MRAudioFadeResponseMessage
+MSG 108 MRDiscoveryUpdateEndpointsMessage
+MSG 109 MRDiscoveryUpdateOutputDevicesMessage
+MSG 11 MRNotificationMessage
+MSG 110 MRSetListeningModeMessage
+MSG 120 MRConfigureConnectionMessage
+MSG 121 MRCreateHostedEndpointRequestMessage
+MSG 122 MRCreateHostedEndpointResponseMessage
+MSG 125 MRAdjustVolumeMessage
+MSG 126 MRGetVolumeMutedMessage
+MSG 127 MRGetVolumeMutedResultMessage
+MSG 128 MRMuteVolumeMessage
+MSG 129 MRVolumeMutedDidChangeMessage
+MSG 130 MRSetConversationDetectionEnabledMessage
+MSG 131 MRPlayerClientParticipantsUpdateMessage
+MSG 132 MRRequestGroupSessionMessage
+MSG 133 MRConfigureConnectionServiceMessage
+MSG 134 MRCreateApplicationConnectionMessage
+MSG 135 MRApplicationConnectionProtocolMessage
+MSG 136 MRInvalidateApplicationConnectionMessage
+MSG 15 MRDeviceInfoMessage
+MSG 16 MRClientUpdatesConfigMessage
+MSG 17 MRLegacyVolumeControlCapabilitiesDidChangeMessage
+MSG 18 MRGameControllerMessage
+MSG 19 MRRegisterGameControllerMessage
+MSG 2 MRSendCommandResultMessage
+MSG 20 MRRegisterGameControllerResponseMessage
+MSG 21 MRUnregisterGameControllerMessage
+MSG 22 MRRegisterForGameControllerEventsMessage
+MSG 23 MRKeyboardMessage
+MSG 24 MRGetKeyboardSessionMessage
+MSG 25 MRTextInputMessage
+MSG 26 MRGetVoiceInputDevicesMessage
+MSG 27 MRGetVoiceInputDevicesResponseMessage
+MSG 28 MRRegisterVoiceInputDeviceMessage
+MSG 29 MRRegisterVoiceInputDeviceResponseMessage
+MSG 30 MRSetRecordingStateMessage
+MSG 31 MRSendVoiceInputMessage
+MSG 32 MRPlaybackQueueRequestMessage
+MSG 33 MRTransactionMessage
+MSG 34 MRCryptoPairingMessage
+MSG 35 MRGameControllerPropertiesMessage
+MSG 36 MRSetReadyStateMessage
+MSG 37 MRDeviceInfoUpdateMessage
+MSG 38 MRSetConnectionStateMessage
+MSG 39 MRSendButtonEventMessage
+MSG 4 MRSetStateMessage
+MSG 40 MRSetHiliteModeMessage
+MSG 41 MRWakeDeviceMessage
+MSG 42 MRGenericMessage
+MSG 43 MRSendPackedVirtualTouchEventMessage
+MSG 44 MRSendLyricsEventMessage
+MSG 46 MRSetNowPlayingClientMessage
+MSG 47 MRSetNowPlayingPlayerMessage
+MSG 48 MRModifyOutputContextRequestMessage
+MSG 49 MRGetVolumeMessage
+MSG 5 MRSetArtworkMessage
+MSG 50 MRGetVolumeResultMessage
+MSG 51 MRSetVolumeMessage
+MSG 52 MRVolumeDidChangeMessage
+MSG 53 MRRemoveClientMessage
+MSG 54 MRRemovePlayerMessage
+MSG 55 MRUpdateClientMessage
+MSG 56 MRUpdateContentItemMessage
+MSG 57 MRUpdateContentItemArtworkMessage
+MSG 58 MRUpdatePlayerMessage
+MSG 59 MRPromptForRouteAuthorizationMessage
+MSG 6 MRRegisterHIDDeviceMessage
+MSG 60 MRPromptForRouteAuthorizationResponseMessage
+MSG 61 MRPresentRouteAuthorizationStatusMessage
+MSG 62 MRGetVolumeControlCapabilitiesMessage
+MSG 63 MRGetVolumeControlCapabilitiesResultMessage
+MSG 64 MRVolumeControlCapabilitiesDidChangeMessage
+MSG 65 MRSyncOutputDevicesMessage
+MSG 66 MRRemoveSyncedOutputDevicesMessage
+MSG 67 MRRemoteTextInputMessage
+MSG 68 MRGetRemoteTextInputSessionMessage
+MSG 69 MRRemoveFromParentGroupMessage
+MSG 7 MRRegisterHIDDeviceResultMessage
+MSG 70 MRPlaybackSessionRequestMessage
+MSG 71 MRPlaybackSessionResponseMessage
+MSG 72 MRSetDefaultSupportedCommandsMessage
+MSG 73 MRPlaybackSessionMigrateRequestMessage
+MSG 74 MRPlaybackSessionMigrateResponseMessage
+MSG 75 MRPlaybackSessionMigrateBeginMessage
+MSG 76 MRPlaybackSessionMigrateEndMessage
+MSG 77 MRUpdateActiveSystemEndpointMessage
+MSG 8 MRLegacySendHIDEventMessage

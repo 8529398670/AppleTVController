@@ -40,11 +40,14 @@ done (2027-01-01): see "Captions" in [NOTES.md](NOTES.md), which also says how t
 | Wanted | Lead |
 |---|---|
 | Choosing the audio or subtitle language | MRP `availableLanguageOptions`, `EnableLanguageOption`, `DisableLanguageOption` |
-| AirPods noise control | MRP `availableBluetoothListeningModes` and `currentBluetoothListeningMode`. The second was not sent when looked for (NOTES.md) |
+| AirPods noise control | MRP `SetListeningMode` (110), which pyatv has no name for. Untried: needs AirPods on the TV |
+| Mute | MRP `MuteVolume` (128). Untried: the TV wants AirPods or another output it can control |
+| Conversation awareness | MRP `SetConversationDetectionEnabled` (130). Untried |
+| Playback speed, next episode | MRP commands `ChangePlaybackRate` and `NextInContext`, which Tubi offers. Untried |
 | AirPods battery | MRP `batteryLevel`. Not sent when looked for (NOTES.md) |
 | Siri | Companion button 10, `Siri`. Sending the voice itself is not known |
 | Page up | Companion button 18, `PageUp`. Page down, 19, is used by pyatv |
-| Anything else | MRP has over 80 kinds of message. Go through the ones pyatv never sends |
+| Anything else | Listed from Apple's own code: see "MRP messages pyatv never sends" in [NOTES.md](NOTES.md) |
 
 To find what no one has written down: record what an iPhone's own Apple TV remote and the Home app send to our
 own TV, and compare. Their connections are encrypted, so how to read them has to be worked out first.
