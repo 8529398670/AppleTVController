@@ -21,7 +21,7 @@ from pyatv.const import DeviceState , FeatureName , FeatureState , InputAction ,
 from pyatv.interface import AudioListener , BaseConfig , DeviceListener , KeyboardListener , PowerListener , PushListener
 from pyatv.protocols.mrp import messages , protobuf
 
-from app.devices import collection , discovery
+from app.devices import collection , discovery , prime
 from app.devices.driver import (
 	IDLE ,
 	KIND_APPLE_TV ,
@@ -359,7 +359,8 @@ class AppleConnection( Connection ):
 		return sorted( ( { "id": each.identifier , "name": each.name or each.identifier } for each in listed ) , key=lambda each: each[ "name" ].lower() )
 
 	async def launch( self , app: str ) -> None:
-		await _ask( self.atv.apps.launch_app( tv_link( app ) ) )
+		link = await asyncio.to_thread( prime.app_link , tv_link( app ) )
+		await _ask( self.atv.apps.launch_app( link ) )
 
 	async def text( self ) -> str:
 		return await _ask( self.atv.keyboard.text_get() ) or ""

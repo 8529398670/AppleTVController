@@ -9,7 +9,7 @@ from unittest import mock
 
 from app.devices import collection
 from app.devices.apple import tv_link
-from app.devices import spotify , twitch
+from app.devices import page , prime , spotify , twitch
 from app.devices.driver import DeviceError , NotSupportedError
 from app.devices.hub import Link , opens_music
 from app.core.db import BUCKET_DEVICES
@@ -130,6 +130,25 @@ class WholeHouseTest( unittest.IsolatedAsyncioTestCase ):
 			self.assertEqual( done[ :3 ] , [ "menu" , "home" , "tv.twitch" ] )
 			self.assertFalse( link._walking )
 
+	def test_a_prime_video_link_as_its_app_takes_it( self ) -> None:
+		gti = "amzn1.dv.gti.7f2c3f38-4c78-4e29-85bb-a6429c765787"
+		wanted = f"https://app.primevideo.com/detail?gti={gti}"
+		for link , read in (
+			( "https://www.primevideo.com/detail/0KRGHGZCHKS920ZQGY5LBRF7MA/ref=x?y=1" , "https://www.primevideo.com/detail/0KRGHGZCHKS920ZQGY5LBRF7MA" ) ,
+			( "https://www.primevideo.com/-/de/detail/The-Boys/0KRGHGZCHKS920ZQGY5LBRF7MA" , "https://www.primevideo.com/detail/0KRGHGZCHKS920ZQGY5LBRF7MA" ) ,
+			( "https://www.amazon.com/gp/video/detail/B0CN4GGGQ2?ref=x" , "https://www.primevideo.com/detail/B0CN4GGGQ2" ) ,
+		):
+			with mock.patch.object( page , "read" , return_value=f'{{"pageTitleId":"{gti}"}}' ) as asked:
+				self.assertEqual( prime.app_link( link ) , wanted )
+				asked.assert_called_once_with( read )
+		with mock.patch.object( page , "read" ) as asked:
+			self.assertEqual( prime.app_link( f"https://watch.amazon.com/detail?gti={gti}&x=1" ) , wanted )
+			for other in ( "https://www.amazon.com/dp/B0CN4GGGQ2" , "https://notprimevideo.com/detail/0KRGHGZCHKS920ZQGY5LBRF7MA" , "com.amazon.aiv.AIVApp" , "https://www.netflix.com/title/1" ):
+				self.assertEqual( prime.app_link( other ) , other )
+			asked.assert_not_called()
+		with mock.patch.object( page , "read" , side_effect=OSError ) , self.assertRaises( DeviceError ):
+			prime.app_link( "https://www.primevideo.com/detail/0KRGHGZCHKS920ZQGY5LBRF7MA" )
+
 	def test_what_is_a_spotify_link( self ) -> None:
 		spotify_id = "2lIZef4lzdvZkiiCzvPKj7"
 		for link , kind in (
@@ -142,11 +161,11 @@ class WholeHouseTest( unittest.IsolatedAsyncioTestCase ):
 
 	def test_what_spotify_is_searched_for( self ) -> None:
 		pages = [ '{"title": "BRAT"}' , '<meta property="og:description" content="Charli xcx · Album · 2024"/>' ]
-		with mock.patch.object( spotify , "_get" , side_effect=pages ):
+		with mock.patch.object( page , "read" , side_effect=pages ):
 			self.assertEqual( spotify.look_up( "album" , "x" ) , "BRAT Charli xcx" )
-		with mock.patch.object( spotify , "_get" , side_effect=[ '{"title": "Today"}' ] ):
+		with mock.patch.object( page , "read" , side_effect=[ '{"title": "Today"}' ] ):
 			self.assertEqual( spotify.look_up( "playlist" , "x" ) , "Today" )
-		with mock.patch.object( spotify , "_get" , side_effect=OSError ) , self.assertRaises( DeviceError ):
+		with mock.patch.object( page , "read" , side_effect=OSError ) , self.assertRaises( DeviceError ):
 			spotify.look_up( "album" , "x" )
 
 	async def test_a_spotify_link_is_searched_for( self ) -> None:

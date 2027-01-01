@@ -27,11 +27,11 @@ import asyncio
 import json
 import re
 import time
-import urllib.request
 from html import unescape
 from typing import TYPE_CHECKING
 from urllib.parse import urlsplit
 
+from app.devices import page
 from app.devices.driver import PLAYING , DeviceError , NotSupportedError
 
 if TYPE_CHECKING:
@@ -40,8 +40,6 @@ if TYPE_CHECKING:
 APP = "com.spotify.client"
 # The whole walk, with room for a slow TV and for asking Spotify first.
 WATCH_SECONDS = 90
-LOOKUP_SECONDS = 8
-LOOKUP_BYTES = 2_000_000
 KEYBOARD_SECONDS = 2.5
 # How many to the left of the top row's last item Search is.
 SEARCH_FROM_RIGHT = 2
@@ -76,17 +74,11 @@ def item( link: str ) -> tuple[ str , str ] | None:
 	return ( found[ 1 ] , found[ 2 ] ) if found else None
 
 
-def _get( url: str ) -> str:
-	request = urllib.request.Request( url , headers={ "User-Agent": "Mozilla/5.0" } )
-	with urllib.request.urlopen( request , timeout=LOOKUP_SECONDS ) as answer:  # noqa: S310 -- always https://open.spotify.com
-		return str( answer.read( LOOKUP_BYTES ).decode( "utf-8" , "replace" ) )
-
-
 def look_up( kind: str , spotify_id: str ) -> str:
 	"""What to search for: the title, and who it is by where that is known."""
-	page = f"https://open.spotify.com/{kind}/{spotify_id}"
+	address = f"https://open.spotify.com/{kind}/{spotify_id}"
 	try:
-		title = str( json.loads( _get( f"https://open.spotify.com/oembed?url={page}" ) ).get( "title" ) or "" )
+		title = str( json.loads( page.read( f"https://open.spotify.com/oembed?url={address}" ) ).get( "title" ) or "" )
 	except ( OSError , ValueError , AttributeError ):
 		title = ""
 	title = " ".join( title.split() )
@@ -95,7 +87,7 @@ def look_up( kind: str , spotify_id: str ) -> str:
 	by = ""
 	if kind in CREDITED:
 		try:
-			about = _ABOUT.search( _get( page ) )
+			about = _ABOUT.search( page.read( address ) )
 		except OSError:
 			about = None
 		# "Charli xcx · Album · 2024 · 15 songs"
