@@ -63,6 +63,11 @@ Tested 2026-12-31 on the Family Room Apple TV 4K (gen 3), tvOS 27.3, with pyatv 
   used on a TV, and press OK on it before anything else. Count that OK before the one for the
   profile. Probably remembered after the first time, which is not confirmed.
 - The screensaver takes the first press. Wake the TV before counting presses.
+- Peacock takes `https://www.peacocktv.com/deeplink?deeplinkData=` and url-encoded JSON:
+  `{"pvid":"ID","type":"PROGRAMME","action":"PLAY"}`. The ID ends the web address of a movie or an
+  episode. A title that is not in the plan is refused by the app, after the profile.
+- Closing apps: press Home twice, wait 2.5 s, left once, wait 2 s, then swipe up
+  ( 500 , 900 ) to ( 500 , 100 ) in 250 ms, 1.5 s apart. The up button closes nothing.
 - Hulu refuses `https://www.hulu.com/series/ID` and takes `hulu://series/ID`, which opens the
   title's page after its profiles (a vertical list).
 - The TV asks "Open or Cancel" for a link; OK opens it, Back cancels. Two links in a row stack two prompts.

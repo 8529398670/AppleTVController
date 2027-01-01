@@ -10,11 +10,12 @@ What the probes taught us (NOTES.md) and this file holds to:
 from __future__ import annotations
 
 import asyncio
+import json
 import re
 from collections.abc import Awaitable
 from datetime import datetime , timezone
 from typing import Any
-from urllib.parse import urlsplit
+from urllib.parse import quote , urlsplit
 
 import pyatv
 from pyatv import exceptions
@@ -104,14 +105,19 @@ SPEAKER_CAN = frozenset( {
 })
 
 YOUTUBE_HOSTS = frozenset( { "youtube.com" , "www.youtube.com" , "m.youtube.com" , "music.youtube.com" } )
+PEACOCK_HOSTS = frozenset( { "peacocktv.com" , "www.peacocktv.com" } )
+PEACOCK_LINK = "https://www.peacocktv.com/deeplink?deeplinkData="
+_UUID = r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}"
+# A movie or an episode. A whole series has a number for an id, and is not one.
+_PEACOCK_TITLE = re.compile( rf"/(?:watch-online|watch/asset)/(?:movies|tv)/(?:[^/]+/)+({_UUID})/?" )
 HULU_HOSTS = frozenset( { "hulu.com" , "www.hulu.com" } )
 # /series/the-bear-05eb6a8e-...: the name is for people, the id is what counts.
-_HULU_TITLE = re.compile( r"/(series|movie|watch)/(?:[^/]*-)?([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})/?" )
+_HULU_TITLE = re.compile( rf"/(series|movie|watch)/(?:[^/]*-)?({_UUID})/?" )
 
 
 def tv_link( app: str ) -> str:
-	"""A YouTube or Hulu link the way its Apple TV app takes it: those answer
-	only to their own schemes, and refuse the web address people copy."""
+	"""A YouTube, Hulu or Peacock link the way its Apple TV app takes it: not
+	the web address people copy."""
 	try:
 		parts = urlsplit( app )
 		host = ( parts.hostname or "" ).lower()
@@ -122,6 +128,12 @@ def tv_link( app: str ) -> str:
 	if host in HULU_HOSTS:
 		title = _HULU_TITLE.fullmatch( parts.path )
 		return f"hulu://{title[ 1 ]}/{title[ 2 ]}" if title else app
+	if host in PEACOCK_HOSTS:
+		title = _PEACOCK_TITLE.fullmatch( parts.path )
+		if not title:
+			return app
+		data = { "pvid": title[ 1 ] , "type": "PROGRAMME" , "action": "PLAY" }
+		return PEACOCK_LINK + quote( json.dumps( data , separators = ( "," , ":" ) ) )
 	query = f"&{parts.query}" if parts.query else ""
 	if host == "youtu.be" and parts.path.strip( "/" ):
 		return f"youtube://www.youtube.com/watch?v={parts.path.strip( '/' )}{query}"

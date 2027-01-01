@@ -257,6 +257,10 @@ class LinkTest( unittest.TestCase ):
 			( "https://www.hulu.com/series/the-bear-05eb6a8e-90ed-4947-8c0b-e6536cbddd5f?x=1" , "hulu://series/05eb6a8e-90ed-4947-8c0b-e6536cbddd5f" ) ,
 			( "hulu.com/watch/05eb6a8e-90ed-4947-8c0b-e6536cbddd5f" , "hulu://watch/05eb6a8e-90ed-4947-8c0b-e6536cbddd5f" ) ,
 			( "https://www.hulu.com/hub/home" , "https://www.hulu.com/hub/home" ) ,
+			( "https://www.peacocktv.com/watch-online/movies/the-bishops-wife/079d9e78-4a0a-393e-889c-e13a0ec5bfcd" , "https://www.peacocktv.com/deeplink?deeplinkData=%7B%22pvid%22%3A%22079d9e78-4a0a-393e-889c-e13a0ec5bfcd%22%2C%22type%22%3A%22PROGRAMME%22%2C%22action%22%3A%22PLAY%22%7D" ) ,
+			( "https://www.peacocktv.com/watch/asset/tv/deadliest-lovers/6482595059418442112/seasons/1/episodes/the-18-year-secret-episode-1/ee793618-1bbd-34e0-857a-9e1b14a09858?x=1" , "https://www.peacocktv.com/deeplink?deeplinkData=%7B%22pvid%22%3A%22ee793618-1bbd-34e0-857a-9e1b14a09858%22%2C%22type%22%3A%22PROGRAMME%22%2C%22action%22%3A%22PLAY%22%7D" ) ,
+			( "https://www.peacocktv.com/watch-online/tv/the-office/4902514835143843112" , "https://www.peacocktv.com/watch-online/tv/the-office/4902514835143843112" ) ,
+			( "https://www.peacocktv.com/deeplink?deeplinkData=%7B%22pvid%22%3A%22079d9e78-4a0a-393e-889c-e13a0ec5bfcd%22%2C%22type%22%3A%22PROGRAMME%22%2C%22action%22%3A%22PLAY%22%7D" , "https://www.peacocktv.com/deeplink?deeplinkData=%7B%22pvid%22%3A%22079d9e78-4a0a-393e-889c-e13a0ec5bfcd%22%2C%22type%22%3A%22PROGRAMME%22%2C%22action%22%3A%22PLAY%22%7D" ) ,
 			( "com.netflix.Netflix" , "com.netflix.Netflix" ) ,
 		):
 			with self.subTest( pasted ):
