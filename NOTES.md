@@ -53,6 +53,8 @@ Tested 2026-12-31 on the Family Room Apple TV 4K (gen 3), tvOS 27.3, with pyatv 
   `spotify:`, `spotify://`, `spotify:album:ID`, `spotify:?uri=spotify:album:ID&play=true` and the web
   address. Its search page puts the kind that fits best right after All, and reorders the rest.
   Typing a playlist's id or `spotify:playlist:ID` there does not find it.
+- Netflix takes its web links. Its profile list is vertical, so pressing down many times reaches the
+  last one. It reports nothing about what it shows.
 - The TV asks "Open or Cancel" for a link; OK opens it, Back cancels. Two links in a row stack two prompts.
 - A wrong PIN ends the pairing, so the app asks the TV for a new one.
 - **language.yaml:** a key named `on` or `off` has to be quoted, or YAML reads it as true or false.
