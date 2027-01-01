@@ -141,6 +141,12 @@ pyatv call worked in an earlier one-off test.
 1. Try what is left in the "not tried" list above.
 2. Give it a public address, and decide about git.
 
+To do: open a TCM film from its `https://www.tcm.com/watchtcm/titles/ID` link, as a backup since no link
+opens one. Walk to it with the remote's arrow buttons: find its place in the current film list, open TCM,
+go to Films, move to that place and press OK. Afterwards, compare the title the TV reports with the one
+asked for, because the films rotate. Still to settle: where the app reads the list, and how many films
+are in a row (see NOTES.md).
+
 Ideas for later: send history to Media Tracker, scenes from Apple Shortcuts, pick up on another
 TV, a volume ceiling at night, announcements on HomePods, a guest
 remote, other kinds of devices (TVs, lights, Wake-on-LAN) through `app/devices/driver.py`.
