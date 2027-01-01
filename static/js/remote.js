@@ -400,8 +400,8 @@ const Remote = {
 		Dom.get( "remote-link-default-icon" ).className = "bi " + ( on ? "bi-star-fill" : "bi-star" );
 	},
 
-	// Where a link's sound goes: as it is, every HomePod, the other TVs too,
-	// or one of them.
+	// Where a link's sound goes: every HomePod and TV unless this browser
+	// keeps another choice (as it is, the HomePods alone, or one of them).
 	paintLinkSound() {
 		const picker = Dom.get( "remote-link-sound" );
 		const others = Object.entries( House.speakerNames ).filter( ( [ id ] ) => id !== "self" );
@@ -413,7 +413,8 @@ const Remote = {
 		picker.dataset.options = options;
 		Dom.swap( picker , ...rows.map( ( [ id , name ] ) => Dom.el( "option" , { text: name , attrs: { value: id } } ) ) );
 		const kept = localStorage.getItem( this.soundKey );
-		picker.value = rows.some( ( [ id ] ) => id === kept ) ? kept : "";
+		const fallback = others.length ? "everywhere" : "";
+		picker.value = rows.some( ( [ id ] ) => id === kept ) ? kept : fallback;
 	},
 
 	// ---- what it shows ----
