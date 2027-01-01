@@ -31,7 +31,8 @@ device (RAOP), and old Apple TVs (DMAP).
 
 ### What it can be built from
 
-- SRP and HKDF: Python's own `hashlib`, `hmac` and `pow`. This is what replaces srptools.
+- SRP and HKDF: written in this repo with Python's own `hashlib`, `hmac` and `pow`. It does everything srptools
+  does for us, so srptools is removed and never needed again.
 - X25519, Ed25519 and ChaCha20-Poly1305: PyNaCl, which the app already has. Do not write these ourselves.
 - MRP's messages are protobuf. Either keep `protobuf`, or read and write the few that are used.
 - `zeroconf` is used by `app/devices/discovery.py` itself, so it stays for now.
@@ -41,7 +42,8 @@ device (RAOP), and old Apple TVs (DMAP).
 Each one is tried on a real Apple TV and a HomePod, with pyatv still there to compare with and go back to.
 
 - [ ] Record what pyatv sends and receives for each row above, as test data without any keys in it
-- [ ] SRP of our own, checked against srptools 1.0.1 and published test values
+- [ ] SRP of our own, in this repo. Its tests use fixed values (published ones, and some recorded once from
+      srptools 1.0.1), so they do not need srptools either
 - [ ] Encrypted connection with the saved pairings, so that nothing has to be paired again
 - [ ] Companion: apps, links, keyboard, swipes, power
 - [ ] AirPlay and MRP: what plays, buttons, volume, speakers, artwork, queue
@@ -50,4 +52,5 @@ Each one is tried on a real Apple TV and a HomePod, with pyatv still there to co
 - [ ] Run on the new driver for a while, then take pyatv, srptools and what else they brought out of
       `app/requirements.txt`
 
-Until then, srptools stays at 1.0.1.
+pyatv itself imports srptools, so the package can only go when pyatv does, or when pyatv is given our SRP in its
+place. Until then it stays at 1.0.1.
