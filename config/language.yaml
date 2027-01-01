@@ -652,7 +652,7 @@ api_keys:
   # site when app.repo is set, else on this server's /docs/api page.
   doc_link: "readable version (api.md)"
   days_label: "Expires in (days)"
-  days_placeholder: "leave blank for the default, 0 for never"
+  days_placeholder: "leave blank for never"
   create_button: "Create key"
   secret_notice: "Copy this now. It is shown once and cannot be recovered -- if you lose it, revoke the key and create another."
   copy_button: "Copy"

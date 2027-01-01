@@ -111,9 +111,9 @@ const Mcp = {
 		event.preventDefault();
 		const name = Dom.get( "mcp-key-name" ).value.trim();
 		const role = App.isAdmin( this.me ) ? Dom.get( "mcp-key-role" ).value : "user";
-		// Blank is the configured default and 0 is never, as on the API keys card.
+		// Blank is never, as on the API keys card.
 		const rawDays = Dom.get( "mcp-key-days" ).value.trim();
-		const expiresInDays = rawDays === "" ? null : Number( rawDays );
+		const expiresInDays = Number( rawDays );
 		try {
 			const created = await Api.createKey( name , role , expiresInDays );
 			this.credential = created.credential;

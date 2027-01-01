@@ -224,9 +224,9 @@ auth:
   # [live]
   api_keys: true
 
-  # Lifetime of a new key when the request does not say. A key that never
-  # expires has to be asked for (expires_in_days: 0, or `--days 0`). [live]
-  api_key_ttl_seconds: 7776000     # 90 days
+  # Lifetime of a new key when the request does not say. 0 is never, until it
+  # is revoked; 7776000 is 90 days. [live]
+  api_key_ttl_seconds: 0
 
   # ProjectPortal: the service account the owner connects with Connect on the
   # Account screen, so the portal manages this app through a key of its own

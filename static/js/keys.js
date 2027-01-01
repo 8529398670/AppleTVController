@@ -79,11 +79,9 @@ const Keys = {
 		const name = Dom.get( "key-name" ).value.trim();
 		const role = Dom.get( "key-role" ).value;
 
-		// An empty field means "no opinion", which the server reads as its
-		// configured default. Sending 0 instead would ask for a key that never
-		// expires, which is a different thing and has to be typed on purpose.
+		// Blank is never, as the field says, whatever the server's default is.
 		const rawDays = Dom.get( "key-days" ).value.trim();
-		const expiresInDays = rawDays === "" ? null : Number( rawDays );
+		const expiresInDays = Number( rawDays );
 
 		try {
 			const created = await Api.createKey( name , role , expiresInDays );
@@ -144,7 +142,7 @@ const Keys = {
 		const target = this.targets.get( Dom.get( "user-key-user" ).value );
 		if ( target === undefined ) return;
 		const rawDays = Dom.get( "user-key-days" ).value.trim();
-		const expiresInDays = rawDays === "" ? null : Number( rawDays );
+		const expiresInDays = Number( rawDays );
 		try {
 			const created = await Api.createKeyFor( target.id , Dom.get( "user-key-name" ).value.trim() , Dom.get( "user-key-role" ).value , expiresInDays );
 			Dom.text( Dom.get( "user-key-secret-value" ) , created.credential );

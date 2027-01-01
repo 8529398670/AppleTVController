@@ -961,7 +961,7 @@ def validate( file: File ) -> list[ str ]:
 	)
 	check( auth.login_token_ttl_seconds > 0 , "auth.login_token_ttl_seconds must be positive" )
 	check( auth.multi_use_login_token_ttl_seconds > 0 , "auth.multi_use_login_token_ttl_seconds must be positive" )
-	check( auth.api_key_ttl_seconds > 0 , "auth.api_key_ttl_seconds must be positive" )
+	check( auth.api_key_ttl_seconds >= 0 , "auth.api_key_ttl_seconds must be 0 (never expires) or more" )
 
 	logs = file.logs
 	check( 1 <= logs.retention_days <= 3650 , f"logs.retention_days must be 1-3650, got {logs.retention_days}" )
