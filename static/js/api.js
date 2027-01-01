@@ -336,6 +336,7 @@ const Api = {
 	devices()                       { return this.request( "/api/devices" ); },
 	deviceDo( id , what , body )    { return this.post( "/api/devices/" + encodeURIComponent( id ) + "/" + what , body ); },
 	deviceApps( id , refresh )      { return this.request( "/api/devices/" + encodeURIComponent( id ) + "/apps" + this.query( { refresh: refresh ? "true" : "" } ) ); },
+	setDefaultDevice( id )          { return this.post( "/api/account/default-device" , { device_id: id } ); },
 	deviceQueue( id )               { return this.request( "/api/devices/" + encodeURIComponent( id ) + "/queue" ); },
 	deviceSpeakers( id )            { return this.request( "/api/devices/" + encodeURIComponent( id ) + "/speakers" ); },
 	deviceText( id )                { return this.request( "/api/devices/" + encodeURIComponent( id ) + "/text" ); },

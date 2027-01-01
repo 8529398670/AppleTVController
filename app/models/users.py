@@ -164,6 +164,8 @@ class User:
 	# The keyboard shortcuts this person changed, by action name. See
 	# app/models/shortcuts.py.
 	shortcuts: dict[ str , str ] = field( default_factory=dict )
+	# The device this person's links start on, or "" for the newest Apple TV.
+	default_device: str = ""
 	# This person's own list on the Appearance screen; None follows the app's
 	# defaults; themes_builtins is which built-in themes it has seen. theme_id
 	# is the one they use. See app/models/themes.py.
@@ -222,6 +224,7 @@ class User:
 			"totp_last_step": self.totp_last_step ,
 			"recovery_hashes": self.recovery_hashes ,
 			"shortcuts": self.shortcuts ,
+			"default_device": self.default_device ,
 			"themes": self.themes ,
 			"themes_builtins": self.themes_builtins ,
 			"theme_id": self.theme_id ,
@@ -248,6 +251,7 @@ class User:
 			totp_last_step=record.get( "totp_last_step" , 0 ) ,
 			recovery_hashes=record.get( "recovery_hashes" , [] ) ,
 			shortcuts=record.get( "shortcuts" ) or {} ,
+			default_device=record.get( "default_device" ) or "" ,
 			themes=record.get( "themes" ) ,
 			themes_builtins=record.get( "themes_builtins" , 0 ) ,
 			theme_id=record.get( "theme_id" , "" ) ,

@@ -1273,6 +1273,11 @@
             "description": "Browser sessions only.",
             "type": "string"
           },
+          "default_device": {
+            "description": "The Apple TV you chose for links to start on. Empty: the newest one.",
+            "type": "string",
+            "x-feature": "devices"
+          },
           "description": {
             "description": "app.description. Empty when there is none.",
             "type": "string"
@@ -1538,6 +1543,7 @@
           "authenticated",
           "capabilities",
           "contract",
+          "default_device",
           "description",
           "devices_enabled",
           "display_name",
@@ -3140,6 +3146,87 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/account/default-device": {
+      "post": {
+        "description": "The Apple TV picked for you when you open a link. Yours alone: others keep their own. GET /api/me shows it.",
+        "operationId": "post_api_account_default_device",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "csrf_token": {
+                    "description": "From GET /api/me. Browser sessions only.",
+                    "type": "string"
+                  },
+                  "device_id": {
+                    "description": "An Apple TV's id. Empty: the newest one, whichever that is.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "device_id"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Choose where your links start",
+        "tags": [
+          "Devices"
+        ]
+      },
+      "x-feature": "devices"
+    },
     "/api/account/login-link": {
       "post": {
         "description": "A link that signs your own account in on a browser or another device. An API key may ask only if your account let it, from a browser session (POST /api/keys/{key_id}/sign-in); its link works once, for at most 15 minutes.",

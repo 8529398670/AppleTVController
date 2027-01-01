@@ -124,6 +124,7 @@ Every tool POST /mcp offers. Written by scripts/api_docs.sh from the registered 
 | [`schedule_restore`](#schedule_restore) | [`POST /api/schedules/{schedule_id}/restore`](api.md#post-apischedulesschedule_idrestore) | any key | Put back a deleted schedule |
 | [`schedule_update`](#schedule_update) | [`POST /api/schedules/{schedule_id}`](api.md#post-apischedulesschedule_id) | any key | Change a schedule |
 | [`schedules_list`](#schedules_list) | [`GET /api/schedules`](api.md#get-apischedules) | any key | The schedules |
+| [`set_default_device`](#set_default_device) | [`POST /api/account/default-device`](api.md#post-apiaccountdefault-device) | any key | Choose where your links start |
 | [`set_shortcuts`](#set_shortcuts) | [`POST /api/account/shortcuts`](api.md#post-apiaccountshortcuts) | any key | Change your keyboard shortcuts |
 | [`set_theme`](#set_theme) | [`POST /api/account/theme`](api.md#post-apiaccounttheme) | any key | Pick your theme |
 | [`set_themes`](#set_themes) | [`POST /api/account/themes`](api.md#post-apiaccountthemes) | any key | Replace your own themes |
@@ -2210,6 +2211,22 @@ Sleep timers are among them, with sleep set.
 
 | Field | Type | Required | Limits | Description |
 |---|---|---|---|---|
+
+## set_default_device
+
+The Apple TV picked for you when you open a link. Yours alone: others keep their own. GET /api/me shows it.
+
+|  |  |
+|---|---|
+| Route | [`POST /api/account/default-device`](api.md#post-apiaccountdefault-device) |
+| Read only | no |
+| Destructive | no |
+
+**Arguments**
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `device_id` | string | yes |  | An Apple TV's id. Empty: the newest one, whichever that is. |
 
 ## set_shortcuts
 

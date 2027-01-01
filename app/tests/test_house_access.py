@@ -10,7 +10,8 @@ from unittest import mock
 from app.devices import collection
 from app.devices.apple import tv_link
 from app.devices.hub import Link
-from app.models import users
+from app.core.db import BUCKET_DEVICES
+from app.models import house , users
 from app.models.devices import clean_app
 from app.models.house import HouseError
 from app.tests.route_support import RoutesTestCase
@@ -54,6 +55,13 @@ class HouseAccessTest( RoutesTestCase ):
 		self.assertEqual( self.call( "GET" , "/api/schedules" , cookie=self.owner_cookie )[ 1 ][ "schedules" ] , [] )
 		# Nothing else crosses over.
 		self.assertNotIn( canary , str( self.call( "GET" , "/api/admin/users" , cookie=self.owner_cookie )[ 1 ] ) )
+
+	def test_a_default_device_is_ones_own( self ) -> None:
+		device = house.create( self.store , BUCKET_DEVICES , { "name": "Den" } , None , 9 )
+		self.assertEqual( self.post( self.user_cookie , "/api/account/default-device" , device_id="none" )[ 0 ] , 404 )
+		self.assertEqual( self.post( self.user_cookie , "/api/account/default-device" , device_id=device[ "id" ] )[ 0 ] , 200 )
+		self.assertEqual( self.call( "GET" , "/api/me" , cookie=self.user_cookie )[ 1 ][ "default_device" ] , device[ "id" ] )
+		self.assertEqual( self.call( "GET" , "/api/me" , cookie=self.admin_cookie )[ 1 ][ "default_device" ] , "" )
 
 	def test_signed_out_there_are_no_devices( self ) -> None:
 		self.assertEqual( self.call( "GET" , "/api/devices" )[ 0 ] , 404 )

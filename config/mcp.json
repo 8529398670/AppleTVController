@@ -5185,6 +5185,32 @@
         "destructiveHint": false,
         "openWorldHint": false,
         "readOnlyHint": false,
+        "title": "Choose where your links start"
+      },
+      "description": "The Apple TV picked for you when you open a link. Yours alone: others keep their own. GET /api/me shows it.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "device_id": {
+            "description": "An Apple TV's id. Empty: the newest one, whichever that is.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "device_id"
+        ],
+        "type": "object"
+      },
+      "name": "set_default_device",
+      "route": "POST /api/account/default-device",
+      "title": "Choose where your links start"
+    },
+    {
+      "adminOnly": false,
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
         "title": "Change your keyboard shortcuts"
       },
       "description": "Replace your changed keyboard shortcuts: action name to binding, such as \"search\": \"Mod+K\" (Mod is Cmd on a Mac, Ctrl elsewhere). Send the whole set; an empty binding switches a key off, and {} puts every key back to its default. whoami shows the current set.",

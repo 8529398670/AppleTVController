@@ -17,13 +17,13 @@ const Remote = {
 	seeking: false,
 	sliding: false,
 	typing: false,
-	// The TV picked for links, until another device is chosen.
+	// The TV picked for links by hand.
 	linkTo: null,
 	appList: null,
 	appsOf: null,
 
 	async init() {
-		this.chosen = localStorage.getItem( this.storageKey );
+		this.chosen = localStorage.getItem( this.storageKey ) || House.me.default_device;
 		Dom.get( "remote-device" ).addEventListener( "change" , ( event ) => this.choose( event.target.value ) );
 		Dom.all( "#remote-panel [data-button]" ).forEach( ( button ) => this.wire( button ) );
 		this.wirePad();
@@ -334,7 +334,18 @@ const Remote = {
 	wireLink() {
 		const input = Dom.get( "remote-link" );
 		const button = Dom.get( "remote-link-open" );
-		Dom.get( "remote-link-device" ).addEventListener( "change" , ( event ) => { this.linkTo = event.target.value; } );
+		Dom.get( "remote-link-device" ).addEventListener( "change" , ( event ) => { this.linkTo = event.target.value; this.paintLinkDefault(); } );
+		Dom.onPress( Dom.get( "remote-link-default" ) , async () => {
+			const id = Dom.get( "remote-link-device" ).value;
+			const wanted = House.me.default_device === id ? "" : id;
+			try {
+				await Api.setDefaultDevice( wanted );
+				House.me.default_device = wanted;
+				this.linkTo = null;
+				this.paintLink();
+				Dom.toast( wanted ? House.fill( "remote.link_default_set" , { device: House.deviceName( id ) } ) : I18n.get( "remote.link_default_off" ) , "ok" );
+			} catch ( error ) { Dom.toast( Dom.worded( error ) , "error" ); }
+		});
 		const sound = Dom.get( "remote-link-sound" );
 		sound.addEventListener( "change" , () => localStorage.setItem( this.soundKey , sound.value ) );
 		Dom.get( "remote-link-form" ).addEventListener( "submit" , ( event ) => {
@@ -359,7 +370,8 @@ const Remote = {
 		return found ? found[ 0 ] : text.trim();
 	},
 
-	// Every TV that opens links, the chosen one first choice.
+	// Every TV that opens links. First choice: one picked just now, then this
+	// person's default, then the newest.
 	paintLink() {
 		const tvs = House.devices.filter( ( device ) => device.status === "connected" && device.can.includes( "launch" ) );
 		Dom.show( Dom.get( "remote-link-card" ) , tvs.length > 0 );
@@ -370,9 +382,22 @@ const Remote = {
 			picker.dataset.options = options;
 			Dom.swap( picker , ...tvs.map( ( device ) => Dom.el( "option" , { text: device.name , attrs: { value: device.id } } ) ) );
 		}
-		const wanted = [ this.linkTo , this.chosen ].find( ( id ) => tvs.some( ( device ) => device.id === id ) );
-		picker.value = wanted || tvs[ 0 ].id;
+		const wanted = [ this.linkTo , House.me.default_device ].find( ( id ) => tvs.some( ( device ) => device.id === id ) );
+		picker.value = wanted || this.newest( tvs ).id;
+		this.paintLinkDefault();
 		this.paintLinkSound();
+	},
+
+	// By its model: AppleTV14,1 came after AppleTV6,2.
+	newest( tvs ) {
+		const made = ( device ) => ( device.model.match( /\d+/g ) || [] ).slice( 0 , 2 ).reduce( ( sum , part ) => sum * 1000 + Number( part ) , 0 );
+		return tvs.reduce( ( best , device ) => ( made( device ) > made( best ) ? device : best ) );
+	},
+
+	paintLinkDefault() {
+		const on = Dom.get( "remote-link-device" ).value === House.me.default_device;
+		Dom.get( "remote-link-default" ).setAttribute( "aria-pressed" , String( on ) );
+		Dom.get( "remote-link-default-icon" ).className = "bi " + ( on ? "bi-star-fill" : "bi-star" );
 	},
 
 	// Where a link's sound goes: as it is, every HomePod, the other TVs too,

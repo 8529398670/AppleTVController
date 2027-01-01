@@ -17,7 +17,7 @@ from starlette.responses import Response
 
 from app.apidocs import PATH , QUERY , SESSION_ONLY , Reply , route
 from app.apidocs import Request as RequestType
-from app.core.db import BUCKET_DEVICES , BUCKET_SCHEDULES , Record , Store
+from app.core.db import BUCKET_DEVICES , BUCKET_SCHEDULES , BUCKET_USERS , Record , Store
 from app.core.logs import KIND_ADMIN
 from app.core.security import Guard , actor_from , binding_from , manager_from , scope_from
 from app.devices import apple
@@ -508,6 +508,22 @@ def launch( request: Request , body: Launch ) -> OkReply:
 		hub.call( lambda: hub.link( body.device_id ).launch( app , body.speakers , body.shuffle ) , SLOW_SECONDS )
 	except DeviceError as error:
 		raise refusal( error ) from None
+	return OkReply( ok=True )
+
+
+class SetDefaultDevice( RequestType ):
+	device_id: Annotated[ str , Meta( description="An Apple TV's id. Empty: the newest one, whichever that is." ) ]
+
+
+@route(
+	"POST /api/account/default-device" , summary="Choose where your links start" ,
+	tag="Devices" , feature="devices" , description="The Apple TV picked for you when you open a link. Yours alone: others keep their own. GET /api/me shows it." ,
+	mcp="set_default_device" , enabled=devices_on ,
+)
+def set_default_device( request: Request , body: SetDefaultDevice ) -> OkReply:
+	if body.device_id:
+		device_or_404( request , body.device_id )
+	get_store( request ).update_value( BUCKET_USERS , actor_from( request ).user.id , lambda record: record.update( default_device=body.device_id ) )
 	return OkReply( ok=True )
 
 

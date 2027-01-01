@@ -4532,6 +4532,7 @@ Does its steps whether or not it is switched on, and whatever its conditions say
 
 | Method | Path | Summary | Who may call |
 |---|---|---|---|
+| POST | [`/api/account/default-device`](#post-apiaccountdefault-device) | Choose where your links start | browser session or API key, anyone signed in |
 | GET | [`/api/devices`](#get-apidevices) | The devices and what they are doing | browser session or API key, anyone signed in |
 | POST | [`/api/devices`](#post-apidevices) | Add a device | browser session or API key, anyone signed in |
 | GET | [`/api/devices/found`](#get-apidevicesfound) | Devices on the network that are not added | browser session or API key, anyone signed in |
@@ -4558,6 +4559,31 @@ Does its steps whether or not it is switched on, and whatever its conditions say
 | GET | [`/api/devices/{device_id}/text`](#get-apidevicesdevice_idtext) | What is typed in the open text field | browser session or API key, anyone signed in |
 | POST | [`/api/devices/{device_id}/text`](#post-apidevicesdevice_idtext) | Type on the device | browser session or API key, anyone signed in |
 | POST | [`/api/devices/{device_id}/volume`](#post-apidevicesdevice_idvolume) | Set the volume | browser session or API key, anyone signed in |
+
+### POST /api/account/default-device
+
+Choose where your links start
+
+The Apple TV picked for you when you open a link. Yours alone: others keep their own. GET /api/me shows it.
+
+|  |  |
+|---|---|
+| Who may call | browser session or API key, anyone signed in |
+| MCP tool | [`set_default_device`](mcp.md#set_default_device) |
+| Errors | 400, 401, 403, 404, 429, 503 |
+
+**Request body**
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `csrf_token` | string | no |  | From GET /api/me. Browser sessions only. |
+| `device_id` | string | yes |  | An Apple TV's id. Empty: the newest one, whichever that is. |
+
+**Reply 200**: Success
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `ok` | boolean | yes |  |  |
 
 ### GET /api/devices
 
@@ -6504,6 +6530,7 @@ One of these:
 | `capabilities` | array of string | yes |  | The optional parts of that contract this app has on now: viewer_role, account_expiry, key_minting, invite_links, key_sign_in, service_accounts, key_grants, error_codes, key_rotation, admin_sessions, owner_sign_in, user_theme, instances, instance_admin_sign_in, user_data_copy, view_links, user_data_mirror, account_transfer, account_move. |
 | `contract` | integer | yes |  | Which version of the portal contract this app speaks: the Portal contract section of the webserver skills' SKILL.md. |
 | `csrf_token` | string | no |  | Browser sessions only. |
+| `default_device` | string | yes |  | The Apple TV you chose for links to start on. Empty: the newest one. |
 | `description` | string | yes |  | app.description. Empty when there is none. |
 | `devices_enabled` | boolean | yes |  | Whether the house's devices are on. Every instance shares them. |
 | `display_name` | string | yes |  |  |
