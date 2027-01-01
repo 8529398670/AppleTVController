@@ -2,15 +2,17 @@
 
 ## Replace pyatv with our own Python
 
-**Goal:** our own code for the parts of Apple's protocols this app uses, so that it does not rely on pyatv or on
-what pyatv brings with it.
+**Goal:** our own code that speaks Apple's protocols the way Apple's own devices do, and everything they can do
+that we can work out, not only what pyatv does. pyatv is itself an emulation of an Apple remote, made by working
+out the protocols, and it covers only part of them. It is where we start, not the limit. In the end neither pyatv
+nor srptools is used.
 
 **Why:** pyatv 0.18.0 asks for `srptools>=0.2.0`, with no upper limit, and srptools 2.0.0 breaks it: HomePods do
 not connect, and PIN pairing would fail. So srptools has to stay at 1.0.1, and nothing but a comment in
 `app/requirements.txt` says so. `.venv-probes` still has 2.0.0, so do not pair from the probes. Another
 package's update can do the same again.
 
-### What the app uses
+### First: what the app uses now
 
 Only `app/devices/apple.py` imports pyatv, behind the `Driver` and `Connection` classes of
 `app/devices/driver.py`. A driver of our own can take its place without changing the rest.
@@ -26,8 +28,26 @@ Only `app/devices/apple.py` imports pyatv, behind the `Driver` and `Connection` 
 | Keyboard, swipes, power on and off | Companion |
 | Asking one address what it is | mDNS, sent to that address |
 
-Which protocol pyatv uses for each is to be checked while building it. Not needed: streaming sound to a
-device (RAOP), and old Apple TVs (DMAP).
+Which protocol pyatv uses for each is to be checked while building it. Streaming sound to a device (RAOP) and old
+Apple TVs (DMAP) can wait, as the app uses neither.
+
+### Then: what pyatv does not do
+
+Found by reading pyatv 0.18.0's files: the protocols have names for these, and pyatv offers no way to use them.
+Nothing here has been tried, and a name does not prove that the TV answers.
+
+| Wanted | Lead |
+|---|---|
+| Captions on and off | Companion media commands 12 and 13, `GetCaptionSettings` and `SetCaptionSettings` |
+| Choosing the audio or subtitle language | MRP `availableLanguageOptions`, `EnableLanguageOption`, `DisableLanguageOption` |
+| AirPods noise control | MRP `availableBluetoothListeningModes` and `currentBluetoothListeningMode`. The second was not sent when looked for (NOTES.md) |
+| AirPods battery | MRP `batteryLevel`. Not sent when looked for (NOTES.md) |
+| Siri | Companion button 10, `Siri`. Sending the voice itself is not known |
+| Page up | Companion button 18, `PageUp`. Page down, 19, is used by pyatv |
+| Anything else | MRP has over 80 kinds of message. Go through the ones pyatv never sends |
+
+To find what no one has written down: record what an iPhone's own Apple TV remote and the Home app send to our
+own TV, and compare. Their connections are encrypted, so how to read them has to be worked out first.
 
 ### What it can be built from
 
@@ -51,6 +71,7 @@ Each one is tried on a real Apple TV and a HomePod, with pyatv still there to co
 - [ ] Pairing with a PIN
 - [ ] Run on the new driver for a while, then take pyatv, srptools and what else they brought out of
       `app/requirements.txt`
+- [ ] The list of what pyatv does not do, one at a time
 
 pyatv itself imports srptools, so the package can only go when pyatv does, or when pyatv is given our SRP in its
 place. Until then it stays at 1.0.1.
