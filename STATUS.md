@@ -147,6 +147,7 @@ pyatv call worked in an earlier one-off test.
 
 1. Try what is left in the "not tried" list above.
 2. Give it a public address, and decide about git.
+3. Replace pyatv with our own code: [TODO.md](TODO.md).
 
 Ideas for later: send history to Media Tracker, scenes from Apple Shortcuts, pick up on another
 TV, a volume ceiling at night, announcements on HomePods, a guest

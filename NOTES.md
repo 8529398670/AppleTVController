@@ -43,6 +43,7 @@ Tested 2026-12-31 on the Family Room Apple TV 4K (gen 3), tvOS 27.3, with pyatv 
   everything; each address is then scanned directly, with retries.
 - **srptools must stay at 1.0.1.** 2.0.0 breaks pyatv 0.18.0: HomePods do not connect, and PIN
   pairing would fail. `.venv-probes` still has 2.0.0, so do not pair from the probes.
+  Replacing pyatv, so that this cannot happen, is in [TODO.md](TODO.md).
 - **HomePods** need no PIN (transient pairing) if the Home lets people on the same network use
   them. They report their volume before a listener can be attached, and claim to support a
   remote's TV buttons, which the app leaves out. A stereo pair is shown as one device.
