@@ -5,7 +5,8 @@ import urllib.request
 
 SECONDS = 8
 MAX_BYTES = 3_000_000
-AGENT = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"
+# Not a whole browser's: Spotify then sends a page without the artist.
+AGENT = "Mozilla/5.0"
 
 
 def read( url: str ) -> str:
