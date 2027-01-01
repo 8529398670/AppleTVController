@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+	<!-- Source of static/icon.png. After a change:
+	     rsvg-convert -w 512 -h 512 misc/icon.svg -o static/icon.png
+	     The ground fills the whole square: iOS rounds the corners itself and
+	     shows transparent ones as black. -->
+	<defs>
+		<linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="#b3bffa"/>
+			<stop offset="1" stop-color="#8193ee"/>
+		</linearGradient>
+	</defs>
+	<rect width="512" height="512" fill="url(#ground)"/>
+	<rect x="146" y="44" width="220" height="424" rx="74" fill="#201e2d"/>
+	<circle cx="256" cy="156" r="62" fill="none" stroke="#ffffff" stroke-width="32"/>
+	<path d="M222 298 L222 394 L306 346 Z" fill="#97a7f5" stroke="#97a7f5" stroke-width="20" stroke-linejoin="round"/>
+</svg>
