@@ -1,0 +1,513 @@
+// The Remote screen: the chosen device, what it plays, and its buttons. All of
+// it is in index.html and changed in place, so a TV that plays on never moves
+// the buttons under a thumb.
+const Remote = {
+	storageKey: "remote-device",
+	// How long a press has to last to hold the button on the TV.
+	holdMs: 600,
+	// How far a finger has to go across the pad to be a swipe.
+	swipePx: 40,
+	SLEEP_MINUTES: [ 15 , 30 , 45 , 60 , 90 , 120 ],
+	chosen: null,
+	// Presses go one after another, in the order they were made.
+	queue: Promise.resolve(),
+	waiting: 0,
+	// Set while a slider is being moved, so news does not pull it back.
+	seeking: false,
+	sliding: false,
+	typing: false,
+	appList: null,
+	appsOf: null,
+
+	async init() {
+		this.chosen = localStorage.getItem( this.storageKey );
+		Dom.get( "remote-device" ).addEventListener( "change" , ( event ) => this.choose( event.target.value ) );
+		Dom.all( "#remote-panel [data-button]" ).forEach( ( button ) => this.wire( button ) );
+		this.wirePad();
+		this.wireSliders();
+		this.wireText();
+		this.wireApps();
+		Dom.onPress( Dom.get( "remote-power" ) , () => {
+			const device = this.device();
+			return this.send( "power" , { on: !this.isOn( device ) } );
+		});
+		this.sleepMenu();
+		Dom.get( "remote-speakers" ).addEventListener( "show.bs.dropdown" , () => this.openSpeakers() );
+		Changes.watch( "devices" , { screen: "remote" , refresh: () => this.refresh() } );
+		Changes.watch( "scenes" , { screen: "remote" , refresh: () => Scenes.refresh() } );
+		// The bar moves by itself between two pieces of news.
+		window.setInterval( () => this.tick() , 1000 );
+		this.paint();
+	},
+
+	showing() {
+		return Dom.get( "remote-panel" ).classList.contains( "view-active" );
+	},
+
+	device() {
+		return House.devices.find( ( each ) => each.id === this.chosen ) || null;
+	},
+
+	isOn( device ) {
+		return device.power !== false;
+	},
+
+	can( what ) {
+		const device = this.device();
+		return Boolean( device ) && device.can.includes( what );
+	},
+
+	choose( id ) {
+		this.chosen = id;
+		localStorage.setItem( this.storageKey , id );
+		this.typing = false;
+		this.closeApps();
+		this.paint();
+	},
+
+	async refresh() {
+		await House.load();
+		this.paint();
+	},
+
+	// ---- what is sent ----
+
+	// Everything but a button: answers whether it worked, and says why not.
+	async send( what , body ) {
+		try {
+			await Api.deviceDo( this.chosen , what , body );
+			return true;
+		} catch ( error ) {
+			Dom.toast( Dom.worded( error ) , "error" );
+			return false;
+		}
+	},
+
+	// Buttons are not busy while they are sent: three quick presses are three
+	// presses. More than a few waiting means the TV stopped answering.
+	press( button , action ) {
+		if ( !this.can( button ) || this.waiting >= 8 ) return;
+		const id = this.chosen;
+		this.waiting += 1;
+		this.queue = this.queue.then( async () => {
+			try {
+				await Api.deviceDo( id , "press" , { button: button , action: action || "tap" } );
+			} catch ( error ) {
+				Dom.toast( Dom.worded( error ) , "error" );
+			} finally {
+				this.waiting -= 1;
+			}
+		});
+	},
+
+	// A press, or a long one where the TV knows the difference.
+	wire( button ) {
+		const name = button.dataset.button;
+		let timer = null;
+		let held = false;
+		const stop = () => window.clearTimeout( timer );
+		if ( House.HOLDABLE.includes( name ) ) {
+			button.addEventListener( "pointerdown" , ( event ) => {
+				held = false;
+				if ( event.button !== 0 ) return;
+				timer = window.setTimeout( () => { held = true; this.press( name , "hold" ); } , this.holdMs );
+			});
+			[ "pointerup" , "pointerleave" , "pointercancel" ].forEach( ( kind ) => button.addEventListener( kind , stop ) );
+			button.addEventListener( "contextmenu" , ( event ) => event.preventDefault() );
+		}
+		button.addEventListener( "click" , () => {
+			if ( held || this.swiped ) {
+				held = false;
+				return;
+			}
+			this.press( name );
+		});
+	},
+
+	// A swipe across the pad is that arrow.
+	wirePad() {
+		const pad = Dom.get( "remote-pad" );
+		let from = null;
+		pad.addEventListener( "pointerdown" , ( event ) => {
+			this.swiped = false;
+			from = { x: event.clientX , y: event.clientY };
+		});
+		window.addEventListener( "pointerup" , ( event ) => {
+			if ( !from ) return;
+			const [ x , y ] = [ event.clientX - from.x , event.clientY - from.y ];
+			from = null;
+			if ( Math.max( Math.abs( x ) , Math.abs( y ) ) < this.swipePx ) return;
+			// The click that may follow is the end of the swipe, not a press.
+			this.swiped = true;
+			window.setTimeout( () => { this.swiped = false; } , 50 );
+			this.press( Math.abs( x ) > Math.abs( y ) ? ( x > 0 ? "right" : "left" ) : ( y > 0 ? "down" : "up" ) );
+		});
+		window.addEventListener( "pointercancel" , () => { from = null; } );
+	},
+
+	wireSliders() {
+		const volume = Dom.get( "remote-volume" );
+		volume.addEventListener( "input" , () => {
+			this.sliding = true;
+			this.volumeText( Number( volume.value ) );
+		});
+		volume.addEventListener( "change" , async () => {
+			const level = Number( volume.value );
+			if ( await this.send( "volume" , { level: level } ) && this.device() ) this.device().volume = level;
+			this.sliding = false;
+			this.paintVolume();
+		});
+		const seek = Dom.get( "remote-seek" );
+		seek.addEventListener( "input" , () => {
+			this.seeking = true;
+			Dom.text( Dom.get( "remote-position" ) , this.time( Number( seek.value ) ) );
+		});
+		seek.addEventListener( "change" , async () => {
+			const position = Number( seek.value );
+			const device = this.device();
+			if ( await this.send( "seek" , { position: position } ) && device && device.playing ) {
+				Object.assign( device.playing , { position: position , position_at: new Date().toISOString() } );
+			}
+			this.seeking = false;
+			this.tick();
+		});
+	},
+
+	// ---- the sleep timer ----
+
+	sleepMenu() {
+		const item = ( text , minutes ) => Dom.el( "li" , { children: [
+			Dom.el( "button" , { class: "dropdown-item" , text: text , attrs: { type: "button" } , on: { click: () => this.sleep( minutes ) } } ) ] } );
+		Dom.swap( Dom.get( "remote-sleep-menu" ) , ...this.SLEEP_MINUTES.map( ( minutes ) => item( House.fill( "remote.sleep_minutes" , { count: minutes } ) , minutes ) ),
+			item( I18n.get( "remote.sleep_off" ) , 0 ) );
+	},
+
+	async sleep( minutes ) {
+		try {
+			const device = await Api.deviceDo( this.chosen , "sleep-timer" , { minutes: minutes } );
+			await this.refresh();
+			Dom.toast( device.sleep_at ? House.fill( "remote.sleep_set" , { device: device.name , time: House.clock( device.sleep_at ) } ) : I18n.get( "remote.sleep_cancelled" ) , "ok" );
+		} catch ( error ) { Dom.toast( Dom.worded( error ) , "error" ); }
+	},
+
+	// ---- what a TV plays through ----
+
+	async openSpeakers() {
+		const menu = Dom.get( "remote-speakers-menu" );
+		const id = this.chosen;
+		Dom.swap( menu , Dom.el( "div" , { class: "small text-body-secondary" , text: I18n.get( "remote.speakers_loading" ) } ) );
+		try {
+			this.paintSpeakers( id , ( await Api.deviceSpeakers( id ) ).speakers );
+		} catch ( error ) { Dom.swap( menu , Dom.el( "div" , { class: "small" , text: Dom.worded( error ) } ) ); }
+	},
+
+	paintSpeakers( id , speakers ) {
+		const boxes = [];
+		const rows = speakers.map( ( speaker ) => {
+			const box = Dom.el( "input" , { class: "form-check-input" , attrs: { type: "checkbox" , id: "speaker-" + speaker.id } } );
+			box.checked = speaker.on;
+			box.addEventListener( "change" , async () => {
+				const wanted = boxes.filter( ( each ) => each.box.checked ).map( ( each ) => each.id );
+				if ( !wanted.length ) { box.checked = true; return; }
+				boxes.forEach( ( each ) => { each.box.disabled = true; } );
+				if ( !await this.send( "speakers" , { speakers: wanted } ) ) box.checked = !box.checked;
+				boxes.forEach( ( each ) => { each.box.disabled = false; } );
+			});
+			boxes.push( { id: speaker.id , box: box } );
+			const name = speaker.id === "self" ? I18n.get( "remote.speakers_own" ) : speaker.name;
+			return Dom.el( "div" , { class: "form-check text-nowrap" , children: [ box , Dom.el( "label" , { class: "form-check-label" , text: name , attrs: { for: box.id } } ) ] } );
+		});
+		Dom.swap( Dom.get( "remote-speakers-menu" ) , ...rows );
+	},
+
+	// ---- typing ----
+
+	wireText() {
+		const input = Dom.get( "remote-text" );
+		Dom.typed( input , () => this.send( "text" , { text: input.value , mode: "set" } ) , 250 );
+		// Enter is OK on the TV's keyboard: it moves on from the field.
+		input.addEventListener( "keydown" , ( event ) => {
+			if ( event.key === "Enter" && !event.isComposing ) this.press( "select" );
+		});
+		Dom.onPress( Dom.get( "remote-text-clear" ) , async () => {
+			if ( await this.send( "text" , { mode: "clear" } ) ) input.value = "";
+			input.focus( { preventScroll: true } );
+		});
+	},
+
+	// The box appears with a text field on the TV, holding what is in it.
+	async paintText( device ) {
+		const open = device.typing && device.can.includes( "type" );
+		Dom.show( Dom.get( "remote-text-card" ) , open );
+		if ( open === this.typing ) return;
+		this.typing = open;
+		const input = Dom.get( "remote-text" );
+		input.value = "";
+		if ( !open ) return;
+		try {
+			const text = ( await Api.deviceText( device.id ) ).text;
+			if ( input.value === "" && this.chosen === device.id ) input.value = text;
+		} catch ( error ) { /* it can still be typed over */ }
+	},
+
+	// ---- apps ----
+
+	wireApps() {
+		const toggle = Dom.get( "remote-apps-toggle" );
+		Dom.onPress( toggle , async () => {
+			if ( !Dom.get( "remote-apps-all" ).hidden ) return this.closeApps();
+			if ( !await this.loadApps( false ) ) return undefined;
+			Dom.show( Dom.get( "remote-apps-all" ) , true );
+			toggle.setAttribute( "aria-expanded" , "true" );
+			return undefined;
+		});
+		Dom.onPress( Dom.get( "remote-apps-refresh" ) , () => this.loadApps( true ) );
+		Dom.get( "remote-apps-search" ).addEventListener( "input" , () => this.paintAppList() );
+		Dom.onPress( Dom.get( "remote-link" ) , () => this.openLink() );
+	},
+
+	closeApps() {
+		Dom.show( Dom.get( "remote-apps-all" ) , false );
+		Dom.get( "remote-apps-toggle" ).setAttribute( "aria-expanded" , "false" );
+	},
+
+	async loadApps( again ) {
+		const id = this.chosen;
+		if ( !again && this.appsOf === id ) return true;
+		try {
+			const apps = ( await Api.deviceApps( id , again ) ).apps;
+			apps.forEach( ( app ) => { House.apps[ app.id ] = app.name; } );
+			this.appList = apps.sort( ( one , other ) => one.name.localeCompare( other.name ) );
+			this.appsOf = id;
+			this.paintAppList();
+			return true;
+		} catch ( error ) {
+			Dom.toast( Dom.worded( error ) , "error" );
+			return false;
+		}
+	},
+
+	launchButton( app , look ) {
+		return Dom.el( "button" , { class: look , text: app.name , attrs: { type: "button" , "data-key": look + app.id } , on: { click: () => this.send( "launch" , { app: app.id } ) } } );
+	},
+
+	paintAppList() {
+		const device = this.device();
+		if ( !device || this.appsOf !== device.id ) return;
+		const wanted = Dom.get( "remote-apps-search" ).value.trim().toLowerCase();
+		const pinned = device.favorites.map( ( app ) => app.id );
+		const shown = this.appList.filter( ( app ) => app.name.toLowerCase().includes( wanted ) );
+		const rows = shown.map( ( app ) => {
+			const on = pinned.includes( app.id );
+			const label = House.fill( on ? "remote.app_unpin" : "remote.app_pin" , { name: app.name } );
+			return Dom.el( "div" , { class: "col" , children: [ Dom.el( "div" , { class: "d-flex gap-1" , children: [
+				this.launchButton( app , "btn btn-outline-secondary flex-grow-1 flex-shrink-1 text-start text-truncate" ),
+				Dom.el( "button" , { class: "btn app-icon-button" , attrs: { type: "button" , title: label , "aria-label": label , "aria-pressed": String( on ) , "data-key": "pin-" + app.id },
+					children: [ House.icon( on ? "star-fill" : "star" ) ] , on: { click: () => this.pin( app.id , !on ) } } ),
+			]})]});
+		});
+		if ( rows.length === 0 ) rows.push( Dom.el( "p" , { class: "text-body-secondary mb-0" , text: I18n.get( wanted ? "ui.no_matches" : "remote.apps_empty" ) } ) );
+		Dom.swap( Dom.get( "remote-apps-list" ) , ...rows );
+	},
+
+	async pin( appId , on ) {
+		const device = this.device();
+		const before = device.favorites.map( ( app ) => app.id );
+		const after = on ? before.concat( appId ) : before.filter( ( id ) => id !== appId );
+		const set = async ( apps ) => {
+			await Api.deviceDo( device.id , "favorites" , { apps: apps } );
+			await this.refresh();
+			this.paintAppList();
+		};
+		try {
+			await Undo.run( { label: I18n.get( "undo.favorites" ) , do: () => set( after ) , undo: () => set( before ) } );
+		} catch ( error ) { App.showError( error.message ); }
+	},
+
+	openLink() {
+		const id = this.chosen;
+		return Dom.form( {
+			title: House.fill( "remote.link_heading" , { device: this.device().name } ),
+			submit: I18n.get( "remote.link_submit" ),
+			fields: [ { name: "app" , label: I18n.get( "remote.link_label" ) , type: "url" , required: true , maxLength: 2000 , help: I18n.get( "remote.link_help" ) } ],
+			save: ( values ) => Api.deviceDo( id , "launch" , values ),
+		});
+	},
+
+	// ---- what it shows ----
+
+	paint() {
+		const any = House.devices.length > 0;
+		Dom.show( Dom.get( "remote-none" ) , !any );
+		Dom.show( Dom.get( "remote-none-add" ) , House.admin() );
+		Dom.show( Dom.get( "remote-body" ) , any );
+		if ( !any ) return;
+		if ( !this.device() ) this.chosen = ( House.devices.find( ( each ) => each.kind === "apple_tv" ) || House.devices[ 0 ] ).id;
+		const device = this.device();
+		this.paintPicker();
+		this.paintProblem( device );
+		const connected = device.status === "connected";
+		const tv = device.kind === "apple_tv";
+
+		const power = Dom.get( "remote-power" );
+		const on = this.isOn( device );
+		Dom.show( power , tv );
+		power.disabled = !connected || !( device.can.includes( on ? "turn_off" : "turn_on" ) );
+		Dom.text( Dom.get( "remote-power-text" ) , I18n.get( on ? "remote.turn_off" : "remote.turn_on" ) );
+		Dom.show( Dom.get( "remote-sleep" ).parentElement , tv );
+		Dom.text( Dom.get( "remote-sleep-text" ) , device.sleep_at ? House.fill( "remote.sleep_at" , { time: House.clock( device.sleep_at ) } ) : I18n.get( "remote.sleep" ) );
+		const headphones = Dom.get( "remote-headphones" );
+		Dom.show( headphones , device.headphones.length > 0 );
+		Dom.text( headphones.querySelector( "span" ) , device.headphones.join( ", " ) );
+
+		Dom.show( Dom.get( "remote-pad-column" ) , tv );
+		Dom.all( "#remote-panel [data-button]" ).forEach( ( button ) => { button.disabled = !connected || !device.can.includes( button.dataset.button ); } );
+
+		this.paintPlaying( device );
+		this.paintVolume();
+		this.paintText( device );
+		this.paintScenes();
+		this.paintApps( device , tv );
+	},
+
+	paintPicker() {
+		const picker = Dom.get( "remote-device" );
+		const options = House.devices.map( ( device ) => device.id + device.name ).join( "|" );
+		// Rebuilding it would close it under someone choosing.
+		if ( picker.dataset.options !== options ) {
+			picker.dataset.options = options;
+			Dom.swap( picker , ...House.devices.map( ( device ) => Dom.el( "option" , { text: device.name , attrs: { value: device.id } } ) ) );
+		}
+		picker.value = this.chosen;
+	},
+
+	paintProblem( device ) {
+		const box = Dom.get( "remote-problem" );
+		Dom.show( box , device.status !== "connected" );
+		if ( device.status === "connected" ) return;
+		Dom.text( Dom.get( "remote-problem-text" ) , House.fill( "remote." + device.status , { device: device.name } ) );
+		Dom.show( Dom.get( "remote-problem-pair" ) , device.status === "unpaired" && House.admin() );
+	},
+
+	// "Show · S2 E5", or "Artist · Album". Also the History screen's.
+	subtitle( playing ) {
+		if ( playing.series && playing.season && playing.episode ) return House.fill( "remote.episode" , { series: playing.series , season: playing.season , episode: playing.episode } );
+		return [ playing.series , playing.artist , playing.album ].filter( ( each ) => each && each !== playing.title ).join( " · " );
+	},
+
+	paintPlaying( device ) {
+		const playing = device.playing && device.playing.state !== "idle" ? device.playing : null;
+		const connected = device.status === "connected";
+		const state = !connected ? "" : !this.isOn( device ) ? "remote.state_off" : playing ? "remote.state_" + playing.state : "remote.state_idle";
+		const app = device.app ? device.app.name : "";
+		const words = state ? I18n.get( state ) : "";
+		Dom.text( Dom.get( "remote-state" ) , words && app && this.isOn( device ) ? House.fill( "remote.state_app" , { state: words , app: app } ) : words );
+		Dom.text( Dom.get( "remote-title" ) , ( playing && playing.title ) || app || device.name );
+		Dom.text( Dom.get( "remote-subtitle" ) , playing ? this.subtitle( playing ) : "" );
+		Dom.get( "remote-play-icon" ).className = "bi " + ( playing && playing.state === "playing" ? "bi-pause-fill" : "bi-play-fill" );
+		Dom.get( "remote-art-icon" ).className = "bi bi-" + ( device.kind === "homepod" ? "speaker" : "tv" );
+		this.paintArt( device , playing );
+		this.tick();
+	},
+
+	// The picture stays until the next one is here. One that cannot be had
+	// leaves the icon.
+	paintArt( device , playing ) {
+		const image = Dom.get( "remote-art" );
+		const path = playing && playing.artwork_id ? Api.artworkPath( device.id , playing.artwork_id ) : "";
+		if ( image.dataset.path === path ) return;
+		image.dataset.path = path;
+		Dom.show( image , false );
+		if ( !path ) {
+			image.removeAttribute( "src" );
+			return;
+		}
+		image.onload = () => Dom.show( image , image.dataset.path === path );
+		image.onerror = () => Dom.show( image , false );
+		image.src = path;
+	},
+
+	time( seconds ) {
+		const whole = Math.max( 0 , Math.floor( seconds ) );
+		const [ hours , minutes , rest ] = [ Math.floor( whole / 3600 ) , Math.floor( whole / 60 ) % 60 , whole % 60 ];
+		const two = ( number ) => String( number ).padStart( 2 , "0" );
+		return hours ? hours + ":" + two( minutes ) + ":" + two( rest ) : minutes + ":" + two( rest );
+	},
+
+	// Where it is now: where it was, and the time since while it plays.
+	position( playing ) {
+		const since = playing.state === "playing" && playing.position_at ? ( Date.now() - new Date( playing.position_at ).getTime() ) / 1000 : 0;
+		return Math.min( playing.total || Infinity , playing.position + Math.max( 0 , since ) );
+	},
+
+	tick() {
+		if ( this.seeking || !this.showing() ) return;
+		const device = this.device();
+		const playing = device && device.playing;
+		const known = Boolean( playing ) && playing.state !== "idle" && playing.position !== null && playing.total > 0;
+		Dom.get( "remote-time" ).classList.toggle( "invisible" , !known );
+		if ( !known ) return;
+		const seek = Dom.get( "remote-seek" );
+		const now = this.position( playing );
+		seek.max = Math.floor( playing.total );
+		seek.value = Math.floor( now );
+		seek.disabled = !device.can.includes( "seek" ) || App.currentUser.role === "viewer";
+		seek.setAttribute( "aria-valuetext" , this.time( now ) );
+		Dom.text( Dom.get( "remote-position" ) , this.time( now ) );
+		Dom.text( Dom.get( "remote-total" ) , this.time( playing.total ) );
+	},
+
+	volumeText( level ) {
+		Dom.text( Dom.get( "remote-volume-text" ) , level === null ? "–" : Math.round( level ) + "%" );
+	},
+
+	paintVolume() {
+		const device = this.device();
+		if ( !device || this.sliding ) return;
+		const volume = Dom.get( "remote-volume" );
+		const exact = device.can.includes( "set_volume" );
+		Dom.show( Dom.get( "remote-speakers" ) , device.kind === "apple_tv" && device.can.includes( "speakers" ) && App.currentUser.role !== "viewer" );
+		volume.disabled = !exact || App.currentUser.role === "viewer";
+		volume.value = device.volume === null ? 0 : device.volume;
+		this.volumeText( device.volume );
+		Dom.show( Dom.get( "remote-volume-note" ) , device.status === "connected" && device.kind === "apple_tv" && !exact );
+	},
+
+	paintScenes() {
+		const holder = Dom.get( "remote-scenes" );
+		const drawn = JSON.stringify( House.scenes.map( ( scene ) => [ scene.id , scene.name , scene.icon , scene.device_id ] ) );
+		Dom.show( Dom.get( "remote-scenes-card" ) , House.scenes.length > 0 );
+		// Not while nothing changed: one of them may be running, and say so.
+		if ( holder.dataset.drawn === drawn ) return;
+		holder.dataset.drawn = drawn;
+		Dom.swap( holder , ...House.scenes.map( ( scene ) => Scenes.runButton( scene , "btn btn-outline-secondary" ) ) );
+	},
+
+	paintApps( device , tv ) {
+		const paired = device.paired.includes( "companion" );
+		const note = Dom.get( "remote-apps-note" );
+		Dom.show( Dom.get( "remote-apps-card" ) , tv && device.status !== "unpaired" );
+		Dom.show( Dom.get( "remote-apps-tools" ) , paired );
+		Dom.text( note , I18n.get( paired ? "remote.apps_none_pinned" : "remote.apps_unpaired" ) );
+		Dom.show( note , !paired || device.favorites.length === 0 );
+		const holder = Dom.get( "remote-favorites" );
+		const drawn = JSON.stringify( [ device.id , device.favorites ] );
+		if ( holder.dataset.drawn === drawn ) return;
+		holder.dataset.drawn = drawn;
+		Dom.swap( holder , ...device.favorites.map( ( app ) => this.launchButton( app , "btn btn-outline-secondary" ) ) );
+	},
+};
+
+// The computer's keys, on the Remote screen only. Enter and space on a button
+// that has the focus stay that button's.
+[
+	[ "up" , "ArrowUp" ] , [ "down" , "ArrowDown" ] , [ "left" , "ArrowLeft" ] , [ "right" , "ArrowRight" ] , [ "select" , "Enter" ] , [ "menu" , "Backspace" ],
+	[ "home" , "H" ] , [ "play_pause" , "Space" ] , [ "volume_up" , "]" ] , [ "volume_down" , "[" ],
+].forEach( ( [ button , key ] ) => Shortcuts.register( { id: "remote_" + button , label: "keys." + button , keys: [ key ] , run: ( event ) => {
+	if ( !Remote.device() || !Remote.showing() || App.currentUser.role === "viewer" ) return false;
+	const focused = event.target.closest ? event.target.closest( "a, button, select, summary, input" ) : null;
+	if ( focused && ( focused.matches( "select, input" ) || key === "Enter" || key === "Space" ) ) return false;
+	if ( document.querySelector( ".dropdown-menu.show" ) ) return false;
+	Remote.press( button );
+	return undefined;
+}}));

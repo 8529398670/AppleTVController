@@ -1,0 +1,442 @@
+"""Apple TVs and HomePods, through pyatv.
+
+What the probes taught us (NOTES.md) and this file holds to:
+- pyatv keeps weak references to listeners, so the connection keeps its own.
+- The volume reads 0.0 after connecting until the first update: that is "not
+  known yet" here, never zero.
+- A single scan of an address sometimes gets no answer, so it is asked again.
+- Headphones are an output device that is there only while they are connected.
+"""
+from __future__ import annotations
+
+import asyncio
+from collections.abc import Awaitable
+from datetime import datetime , timezone
+from typing import Any
+from urllib.parse import urlsplit
+
+import pyatv
+from pyatv import exceptions
+from pyatv.const import DeviceState , FeatureName , FeatureState , InputAction , KeyboardFocusState , MediaType , PowerState , Protocol
+from pyatv.interface import AudioListener , BaseConfig , DeviceListener , KeyboardListener , PowerListener , PushListener
+
+from app.devices import discovery
+from app.devices.driver import (
+	IDLE ,
+	KIND_APPLE_TV ,
+	KIND_HOMEPOD ,
+	PAUSED ,
+	PLAYING ,
+	Changed ,
+	Connection ,
+	DeviceError ,
+	Driver ,
+	Found ,
+	Lost ,
+	NeedsPairingError ,
+	NotConnectedError ,
+	NotSupportedError ,
+	Pairing ,
+	PairingError ,
+	Target ,
+)
+
+SCAN_TRIES = 3
+SCAN_SECONDS = 4
+CONNECT_SECONDS = 20
+CLOSE_SECONDS = 3
+# Both sides: with one left out, pyatv asks Apple for a height it refuses.
+ARTWORK_WIDTH = 600
+
+PROTOCOLS = { "airplay": Protocol.AirPlay , "companion": Protocol.Companion , "raop": Protocol.RAOP }
+
+# A button: pyatv's method, the feature that says whether it works now, and
+# whether it can be held down or pressed twice.
+BUTTONS: dict[ str , tuple[ str , FeatureName , bool ] ] = {
+	"up": ( "up" , FeatureName.Up , True ) ,
+	"down": ( "down" , FeatureName.Down , True ) ,
+	"left": ( "left" , FeatureName.Left , True ) ,
+	"right": ( "right" , FeatureName.Right , True ) ,
+	"select": ( "select" , FeatureName.Select , True ) ,
+	"menu": ( "menu" , FeatureName.Menu , True ) ,
+	"home": ( "home" , FeatureName.Home , True ) ,
+	"top_menu": ( "top_menu" , FeatureName.TopMenu , False ) ,
+	"play": ( "play" , FeatureName.Play , False ) ,
+	"pause": ( "pause" , FeatureName.Pause , False ) ,
+	"play_pause": ( "play_pause" , FeatureName.PlayPause , False ) ,
+	"stop": ( "stop" , FeatureName.Stop , False ) ,
+	"next": ( "next" , FeatureName.Next , False ) ,
+	"previous": ( "previous" , FeatureName.Previous , False ) ,
+	"skip_forward": ( "skip_forward" , FeatureName.SkipForward , False ) ,
+	"skip_backward": ( "skip_backward" , FeatureName.SkipBackward , False ) ,
+	"volume_up": ( "volume_up" , FeatureName.VolumeUp , False ) ,
+	"volume_down": ( "volume_down" , FeatureName.VolumeDown , False ) ,
+	"channel_up": ( "channel_up" , FeatureName.ChannelUp , False ) ,
+	"channel_down": ( "channel_down" , FeatureName.ChannelDown , False ) ,
+	"screensaver": ( "screensaver" , FeatureName.Screensaver , False ) ,
+	"guide": ( "guide" , FeatureName.Guide , False ) ,
+	"control_center": ( "control_center" , FeatureName.ControlCenter , False ) ,
+}
+HOLDABLE = tuple( name for name , ( _method , _feature , holds ) in BUTTONS.items() if holds )
+ACTIONS = { "tap": InputAction.SingleTap , "double": InputAction.DoubleTap , "hold": InputAction.Hold }
+
+# What else a screen wants to know it can do.
+ABILITIES: dict[ str , FeatureName ] = {
+	"set_volume": FeatureName.SetVolume ,
+	"seek": FeatureName.SetPosition ,
+	"turn_on": FeatureName.TurnOn ,
+	"turn_off": FeatureName.TurnOff ,
+	"apps": FeatureName.AppList ,
+	"launch": FeatureName.LaunchApp ,
+	"type": FeatureName.TextSet ,
+	"artwork": FeatureName.Artwork ,
+	"speakers": FeatureName.SetOutputDevices ,
+}
+
+# A HomePod answers to a remote's whole set, most of which means nothing on a
+# speaker: these are what it is asked to do.
+SPEAKER_CAN = frozenset( {
+	"play" , "pause" , "play_pause" , "stop" , "next" , "previous" , "skip_forward" , "skip_backward" , "volume_up" , "volume_down" , "set_volume" , "seek" , "artwork" ,
+})
+
+YOUTUBE_HOSTS = frozenset( { "youtube.com" , "www.youtube.com" , "m.youtube.com" , "music.youtube.com" } )
+
+
+def tv_link( app: str ) -> str:
+	"""A YouTube link the way its Apple TV app takes it: that one answers only
+	to its own scheme, and refuses the web address people copy."""
+	try:
+		parts = urlsplit( app )
+		host = ( parts.hostname or "" ).lower()
+	except ValueError:
+		return app
+	if parts.scheme.lower() not in ( "http" , "https" ):
+		return app
+	query = f"&{parts.query}" if parts.query else ""
+	if host == "youtu.be" and parts.path.strip( "/" ):
+		return f"youtube://www.youtube.com/watch?v={parts.path.strip( '/' )}{query}"
+	if host in YOUTUBE_HOSTS:
+		return f"youtube://www.youtube.com{parts.path}" + ( f"?{parts.query}" if parts.query else "" )
+	return app
+
+
+VOLUME_STEPS = { "volume_up": 5 , "volume_down": -5 }
+
+MEDIA = { MediaType.Video: "video" , MediaType.Music: "music" , MediaType.TV: "tv" }
+# Loading and seeking are on the way to something else: they say nothing new.
+STATES = {
+	DeviceState.Playing: PLAYING ,
+	DeviceState.Paused: PAUSED ,
+	DeviceState.Idle: IDLE ,
+	DeviceState.Stopped: IDLE ,
+}
+
+
+async def _ask[ T ]( work: Awaitable[ T ] ) -> T:
+	"""pyatv's refusals in this app's words."""
+	try:
+		return await work
+	except DeviceError:
+		raise
+	except ( exceptions.NotSupportedError , exceptions.InvalidStateError , exceptions.BlockedStateError ):
+		raise NotSupportedError() from None
+	except ( exceptions.ConnectionLostError , exceptions.ConnectionFailedError , OSError ):
+		raise NotConnectedError() from None
+	except ( exceptions.OperationTimeoutError , TimeoutError ):
+		raise DeviceError( "the device did not answer in time" ) from None
+	except ( exceptions.CommandError , exceptions.ProtocolError , exceptions.PlaybackError , exceptions.InvalidResponseError ) as error:
+		raise DeviceError( f"the device refused: {error}" ) from None
+
+
+async def find( address: str ) -> BaseConfig | None:
+	loop = asyncio.get_running_loop()
+	for _try in range( SCAN_TRIES ):
+		configs = await pyatv.scan( loop , timeout=SCAN_SECONDS , hosts=[ address ] )
+		if configs:
+			return configs[ 0 ]
+	return None
+
+
+def _credentials( config: BaseConfig , target: Target ) -> None:
+	for name , key in target.credentials.items():
+		if name in PROTOCOLS:
+			config.set_credentials( PROTOCOLS[ name ] , key )
+
+
+class _Ears( PushListener , PowerListener , AudioListener , KeyboardListener , DeviceListener ):
+	"""Every pyatv listener in one, handing what it hears to the connection."""
+
+	def __init__( self , owner: "AppleConnection" ) -> None:
+		self.owner = owner
+
+	def playstatus_update( self , updater: Any , playstatus: Any ) -> None:
+		self.owner.heard_playing( playstatus )
+
+	def playstatus_error( self , updater: Any , exception: Exception ) -> None:
+		# pyatv stops sending after an error until it is asked to start again.
+		updater.start( initial_delay=5 )
+
+	def powerstate_update( self , old_state: PowerState , new_state: PowerState ) -> None:
+		self.owner.heard()
+
+	def volume_update( self , old_level: float , new_level: float ) -> None:
+		self.owner.volume = round( new_level , 1 )
+		self.owner.heard()
+
+	def volume_device_update( self , output_device: Any , old_level: float , new_level: float ) -> None:
+		self.owner.heard()
+
+	def outputdevices_update( self , old_devices: list[ Any ] , new_devices: list[ Any ] ) -> None:
+		self.owner.heard()
+
+	def focusstate_update( self , old_state: KeyboardFocusState , new_state: KeyboardFocusState ) -> None:
+		self.owner.heard()
+
+	def connection_lost( self , exception: Exception ) -> None:
+		self.owner.ended( str( exception ) or type( exception ).__name__ )
+
+	def connection_closed( self ) -> None:
+		self.owner.ended( "" )
+
+
+class AppleConnection( Connection ):
+	def __init__( self , atv: Any , target: Target , changed: Changed , lost: Lost ) -> None:
+		self.atv = atv
+		self.target = target
+		self.volume: float | None = None
+		self._playing: dict[ str , Any ] | None = None
+		self._changed , self._lost = changed , lost
+		self._sent: dict[ str , Any ] = {}
+		self._ears = _Ears( self )
+		info = atv.device_info
+		self.info = { "system": str( info.operating_system.name ) , "version": info.version or "" , "model": info.raw_model or "" }
+
+	async def start( self ) -> None:
+		ears , atv = self._ears , self.atv
+		atv.listener = ears
+		atv.power.listener = ears
+		atv.audio.listener = ears
+		atv.keyboard.listener = ears
+		if self._has( FeatureName.PushUpdates ):
+			atv.push_updater.listener = ears
+			atv.push_updater.start()
+		try:
+			self._playing = self._read_playing( await asyncio.wait_for( atv.metadata.playing() , 5 ) )
+		except Exception:  # noqa: BLE001 -- the first update says it anyway
+			pass
+		self._sent = self.state()
+
+	# -- what it hears -----------------------------------------------------
+
+	def heard_playing( self , playstatus: Any ) -> None:
+		self._playing = self._read_playing( playstatus )
+		self.heard()
+
+	def heard( self ) -> None:
+		now = self.state()
+		different = { key: value for key , value in now.items() if value != self._sent.get( key ) }
+		if different:
+			self._sent = now
+			self._changed( different )
+
+	def ended( self , why: str ) -> None:
+		self._lost( why )
+
+	# -- what it knows -----------------------------------------------------
+
+	def _has( self , feature: FeatureName ) -> bool:
+		return self.atv.features.get_feature( feature ).state == FeatureState.Available
+
+	def _read( self , getter: Any , otherwise: Any = None ) -> Any:
+		"""One of pyatv's properties: they raise for what the device has not
+		got, or has not said yet."""
+		try:
+			return getter()
+		except Exception:  # noqa: BLE001 -- not known is an answer
+			return otherwise
+
+	def _read_playing( self , status: Any ) -> dict[ str , Any ]:
+		state = STATES.get( status.device_state )
+		if state is None:
+			state = self._playing[ "state" ] if self._playing else IDLE
+		return {
+			"state": state ,
+			"title": status.title or "" ,
+			"artist": status.artist or "" ,
+			"album": status.album or "" ,
+			"series": status.series_name or "" ,
+			"season": status.season_number ,
+			"episode": status.episode_number ,
+			"media": MEDIA.get( status.media_type , "" ) ,
+			"total": status.total_time ,
+			"position": status.position ,
+			"position_at": datetime.now( timezone.utc ).isoformat() ,
+			"artwork_id": str( self._read( lambda: self.atv.metadata.artwork_id , "" ) or "" ) ,
+		}
+
+	def state( self ) -> dict[ str , Any ]:
+		app = self._read( lambda: self.atv.metadata.app )
+		power = self._read( lambda: self.atv.power.power_state )
+		outputs = self._read( lambda: self.atv.audio.output_devices , [] ) or []
+		focus = self._read( lambda: self.atv.keyboard.text_focus_state )
+		can = [ name for name , ( _method , feature , _holds ) in BUTTONS.items() if self._read( lambda wanted=feature: self._has( wanted ) , False ) ]
+		can += [ name for name , feature in ABILITIES.items() if self._read( lambda wanted=feature: self._has( wanted ) , False ) ]
+		speaker = self.target.kind == KIND_HOMEPOD
+		if speaker:
+			can = [ name for name in can if name in SPEAKER_CAN ]
+		volume = self.volume
+		if "set_volume" not in can:
+			# What it last was with AirPods on says nothing about the TV.
+			volume = None
+		elif volume is None:
+			# Said while connecting, before anyone listened. 0.0 is also what
+			# it reads when nothing was said, so that stays unknown.
+			said = self._read( lambda: self.atv.audio.volume , 0.0 )
+			volume = round( said , 1 ) if said else None
+		return {
+			"power": None if speaker else { PowerState.On: True , PowerState.Off: False }.get( power ) ,
+			"volume": volume ,
+			"outputs": [ { "id": each.identifier , "name": each.name or "" } for each in outputs ] ,
+			"playing": self._playing ,
+			"app": None if app is None or not app.identifier else { "id": app.identifier , "name": app.name or app.identifier } ,
+			"typing": focus == KeyboardFocusState.Focused ,
+			"can": sorted( can ) ,
+		}
+
+	# -- what it does ------------------------------------------------------
+
+	async def press( self , button: str , action: str ) -> None:
+		if button in VOLUME_STEPS and action == "tap" and self.target.kind == KIND_HOMEPOD:
+			await self._step_volume( VOLUME_STEPS[ button ] )
+			return
+		method , _feature , holds = BUTTONS[ button ]
+		call = getattr( self.atv.remote_control , method )
+		if action != "tap" and not holds:
+			raise NotSupportedError( "that button can only be pressed once" )
+		await _ask( call( action=ACTIONS[ action ] ) if holds else call() )
+
+	async def _step_volume( self , step: int ) -> None:
+		"""A HomePod takes its volume buttons and does nothing with them."""
+		level = self.state()[ "volume" ]
+		if level is None:
+			raise NotSupportedError( "its volume is not known yet" )
+		level = max( 0 , min( 100 , level + step ) )
+		await self.set_volume( level )
+		# So a second press right away starts from here.
+		self.volume = round( level , 1 )
+
+	async def set_volume( self , level: float ) -> None:
+		await _ask( self.atv.audio.set_volume( level ) )
+
+	async def set_outputs( self , ids: list[ str ] ) -> None:
+		await _ask( self.atv.audio.set_output_devices( *ids ) )
+
+	async def set_power( self , on: bool ) -> None:
+		await _ask( self.atv.power.turn_on() if on else self.atv.power.turn_off() )
+
+	async def seek( self , position: int ) -> None:
+		await _ask( self.atv.remote_control.set_position( position ) )
+
+	async def apps( self ) -> list[ dict[ str , str ] ]:
+		listed = await _ask( self.atv.apps.app_list() )
+		return sorted( ( { "id": each.identifier , "name": each.name or each.identifier } for each in listed ) , key=lambda each: each[ "name" ].lower() )
+
+	async def launch( self , app: str ) -> None:
+		await _ask( self.atv.apps.launch_app( tv_link( app ) ) )
+
+	async def text( self ) -> str:
+		return await _ask( self.atv.keyboard.text_get() ) or ""
+
+	async def write_text( self , text: str , mode: str ) -> None:
+		keyboard = self.atv.keyboard
+		if mode == "clear":
+			await _ask( keyboard.text_clear() )
+		elif mode == "append":
+			await _ask( keyboard.text_append( text ) )
+		else:
+			await _ask( keyboard.text_set( text ) )
+
+	async def artwork( self ) -> tuple[ bytes , str ] | None:
+		found = await _ask( self.atv.metadata.artwork( width=ARTWORK_WIDTH , height=ARTWORK_WIDTH ) )
+		return None if found is None or not found.bytes else ( found.bytes , found.mimetype )
+
+	async def close( self ) -> None:
+		tasks = self.atv.close()
+		if tasks:
+			await asyncio.wait( tasks , timeout=CLOSE_SECONDS )
+
+
+class ApplePairing( Pairing ):
+	def __init__( self , handler: Any ) -> None:
+		self.handler = handler
+
+	async def finish( self , pin: str ) -> str:
+		self.handler.pin( pin )
+		try:
+			await self.handler.finish()
+		except Exception as error:  # noqa: BLE001 -- pyatv raises many kinds for a wrong PIN
+			print( f"[devices] pairing failed: {type(error).__name__}" , flush=True )
+			raise PairingError( "the device did not accept that PIN -- start again for a new one" ) from None
+		key = self.handler.service.credentials
+		if not self.handler.has_paired or not key:
+			raise PairingError( "the device did not accept that PIN -- start again for a new one" )
+		return str( key )
+
+	async def close( self ) -> None:
+		await self.handler.close()
+
+
+class AppleDriver( Driver ):
+	kinds = ( KIND_APPLE_TV , KIND_HOMEPOD )
+
+	def protocols( self , kind: str ) -> tuple[ str , ... ]:
+		return ( "airplay" , "companion" ) if kind == KIND_APPLE_TV else ()
+
+	async def connect( self , target: Target , changed: Changed , lost: Lost ) -> Connection:
+		if target.kind == KIND_APPLE_TV and not target.credentials.get( "airplay" ):
+			raise NeedsPairingError()
+		config = await find( target.address )
+		if config is None:
+			raise NotConnectedError( "the device does not answer at its address" )
+		if target.identifier and target.identifier.upper() not in { each.upper() for each in config.all_identifiers if each }:
+			# The router gave its address to something else since.
+			raise NotConnectedError( "another device has its address now" )
+		_credentials( config , target )
+		try:
+			atv = await asyncio.wait_for( pyatv.connect( config , asyncio.get_running_loop() ) , CONNECT_SECONDS )
+		except ( exceptions.AuthenticationError , exceptions.InvalidCredentialsError , exceptions.NoCredentialsError ):
+			raise NeedsPairingError( "the device no longer accepts its pairing" if target.credentials else "the device has to be paired first" ) from None
+		except ( exceptions.NoServiceError , exceptions.ConnectionFailedError , exceptions.ProtocolError , exceptions.OperationTimeoutError , OSError , TimeoutError ) as error:
+			raise NotConnectedError( f"could not connect ({type(error).__name__})" ) from None
+		connection = AppleConnection( atv , target , changed , lost )
+		await connection.start()
+		return connection
+
+	async def pair( self , target: Target , protocol: str ) -> Pairing:
+		config = await find( target.address )
+		if config is None:
+			raise NotConnectedError( "the device does not answer at its address" )
+		_credentials( config , target )
+		try:
+			handler = await pyatv.pair( config , PROTOCOLS[ protocol ] , asyncio.get_running_loop() )
+		except exceptions.NoServiceError:
+			raise NotSupportedError( "the device does not offer that kind of pairing" ) from None
+		try:
+			await handler.begin()
+		except Exception as error:  # noqa: BLE001 -- pyatv raises many kinds here
+			await handler.close()
+			print( f"[devices] pairing could not start: {type(error).__name__}" , flush=True )
+			if isinstance( error , exceptions.BackOffError ):
+				raise PairingError( "the device wants a pause after too many tries -- wait a few minutes" ) from None
+			raise PairingError( "the device would not start pairing -- is it awake, and does its AirPlay setting allow this network?" ) from None
+		if not handler.device_provides_pin:
+			await handler.close()
+			raise NotSupportedError( "the device wants a PIN typed on it, which this app does not do" )
+		return ApplePairing( handler )
+
+	async def identify( self , address: str ) -> Found | None:
+		config = await find( address )
+		service = config.get_service( Protocol.AirPlay ) if config is not None else None
+		if config is None or service is None:
+			return None
+		return discovery.read( config.name , str( config.address ) , dict( service.properties ) )

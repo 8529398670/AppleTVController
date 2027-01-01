@@ -1,0 +1,82 @@
+# AppleTVController: what we know so far
+
+Tested 2026-12-31 on the Family Room Apple TV 4K (gen 3), tvOS 27.3, with pyatv 0.18.0.
+
+## Layout
+- `original/` (EliteDesk) or `pyatv-src/` (Mac mini): the pyatv repo with its git history and four uncommitted edits
+  (`asyncio.get_event_loop()` -> `new_event_loop()` in `pyatv/scripts/`)
+- `app/`, `static/`, `config/`, `docker/`, `scripts/`: the app. `app/devices/` is what talks to devices
+- `probes/`: our test scripts
+- `captures/`: raw messages from the Apple TV without and with AirPods connected
+- `pyatv.conf`: pairing key for the Apple TV. Private; ignored by git.
+
+## Devices
+- Apple TV: `Family Room (2)`, 192.168.5.18 (DHCP, may change), ID `0A:49:DB:8C:BF:32`
+- AirPods: 636's AirPods Pro 3, ID `34:0E:22:C0:71:6F`, model `BTHeadphones76,8231`
+
+## Works
+- Detect AirPods: they are in `atv.audio.output_devices` only while connected.
+  On the wire: `DEVICE_INFO(_UPDATE)_MESSAGE.groupedDevices`.
+- Live connect/disconnect alerts: `AudioListener.outputdevices_update`
+- Exact volume: `atv.audio.set_volume(30)`. With AirPods, volume capability goes
+  from `Relative` to `Both`.
+
+## Gotchas
+- `audio.volume` reads 0.0 after connecting until the first volume update.
+- pyatv's normal scan missed this Apple TV from the Linux box; scanning its IP works,
+  though a single scan sometimes gets no answer (the probes retry).
+- pyatv's `OutputDevice` has only name, ID and volume, not the model.
+- pyatv keeps weak references to listeners, so hold your own reference.
+
+## Not available or not known
+- Noise cancellation: pyatv has no command and we found none documented.
+  `currentBluetoothListeningMode` exists in the message format but was not sent.
+- Battery level: not sent. Whether they are being worn: no signal found.
+- Companion protocol (launching apps) needs a separate pairing, which the app does.
+
+## Found while building the app
+- **Docker:** devices cannot be discovered from the bridge network, only reached by a known
+  address. The container uses `--network host` (`docker.network`) and listens on
+  `docker.bind_address`, so it is not open to the network. The cost: code in it can reach
+  every service on this machine's loopback.
+- **Discovery:** the firewall drops the answers to pyatv's own scan. Zeroconf on port 5353 hears
+  everything; each address is then scanned directly, with retries.
+- **srptools must stay at 1.0.1.** 2.0.0 breaks pyatv 0.18.0: HomePods do not connect, and PIN
+  pairing would fail. `.venv-probes` still has 2.0.0, so do not pair from the probes.
+- **HomePods** need no PIN (transient pairing) if the Home lets people on the same network use
+  them. They report their volume before a listener can be attached, and claim to support a
+  remote's TV buttons, which the app leaves out. A stereo pair is shown as one device.
+- Without AirPods, Family Room offers volume up and down but no exact volume, as above.
+- YouTube sends a title, channel and position, but no artwork. Its app refuses https links and
+  takes `youtube://` ones, so the app rewrites them (`tv_link` in `app/devices/apple.py`).
+- The TV asks "Open or Cancel" for a link; OK opens it, Back cancels. Two links in a row stack two prompts.
+- A wrong PIN ends the pairing, so the app asks the TV for a new one.
+- **language.yaml:** a key named `on` or `off` has to be quoted, or YAML reads it as true or false.
+- A HomePod accepts volume up and down and does nothing, so the app sets an exact level 5 higher
+  or lower instead.
+- pyatv cannot take a screenshot of the TV.
+
+## HomePods as a TV's speakers
+- **Joining:** `atv.audio.set_output_devices( ids )` on the Apple TV, with each HomePod's `psi` from its
+  AirPlay announcement. A stereo pair needs both halves' ids.
+- **Who is joined:** devices playing together announce the same `gid`. The TV's own list of outputs
+  does not show it reliably.
+- **They drop off** when something else streams to them (`stream_file` did), and do not come back by
+  themselves: the TV plays on and the HomePods say "paused".
+- **Getting them back by hand:** Remote, pick the TV, Speakers, tick the HomePods.
+- **Getting them back automatically:** Automations, New automation, When "It turns on" (or "Playback
+  starts"), On the TV, step "Choose the speakers" with the HomePods ticked. Add a "Set the volume"
+  step on the HomePods with a fade if it should come up softly. The same step works in a scene or
+  a schedule. API: `POST /api/devices/{id}/speakers` with `{"speakers": [...]}`, ids from the GET.
+- **Fade:** the app sends a new level every quarter second (`fade`, up to 60 s). There is no
+  fade command.
+- **Left and right:** a pair shares one volume, so turning one half down turns both down. Panning
+  has to be in the sound itself. Our own panned test sound was sent once; what it sounded like was
+  not confirmed, and a second try straight after was refused (the first had not hung up).
+- **Artwork:** ask pyatv for width and height. With width alone it asks Apple for a height of
+  999999 and gets an error.
+- **Dolby:** every HomePod here is a mini (`AudioAccessory5,1`), which plays stereo and no Dolby
+  Atmos. The Apple TV picks the sound format; pyatv can neither read nor set it.
+- **Whole house:** all 5 HomePod entries (7 speakers) joined one TV in 3.4 s and followed play, pause
+  and next. Their reported positions were within about a second of each other, which is as fine as
+  they report; they share one AirPlay group, which does the syncing.

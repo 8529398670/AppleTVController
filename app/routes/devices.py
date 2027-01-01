@@ -1,0 +1,728 @@
+"""The devices and the remote: app/devices/ over HTTP and MCP.
+
+Anyone signed in to the house may use the remote. Adding, pairing, renaming and
+forgetting a device is an admin's, since a pairing controls the device for
+good. No route ever answers a pairing key.
+
+A device that is asleep, unplugged or refuses answers 409 with what it said:
+the request was fine, the device was not up to it."""
+from __future__ import annotations
+
+from contextlib import suppress
+from typing import Annotated , Any , ClassVar , Literal
+
+from msgspec import Meta
+from starlette.requests import Request
+from starlette.responses import Response
+
+from app.apidocs import ADMIN , PATH , QUERY , SESSION_ONLY , Reply , route
+from app.apidocs import Request as RequestType
+from app.core.db import BUCKET_DEVICES , BUCKET_SCHEDULES , Record
+from app.core.logs import KIND_ADMIN
+from app.core.security import Guard , actor_from , scope_from
+from app.devices import apple
+from app.devices.driver import Found , blank_state
+from app.devices.driver import DeviceError , NotConnectedError , NotSupportedError
+from app.devices.hub import OFFLINE , SLOW_SECONDS , Hub , Link , driver_for
+from app.models import RestoreError , automations , house , schedules
+from app.models import devices as models
+from app.models.house import HouseError , StaleRecordError
+from app.routes.admin import OkReply
+from app.routes.helpers import DateTime , Refused , get_config , get_store , not_found , restore_refusal
+from app.routes.logs import audit
+from app.routes.mcp_tools import devices_on
+
+NO_SUCH_DEVICE = "no such device"
+NEEDS = "Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now."
+ARTWORK_TYPES = ( "image/jpeg" , "image/png" , "image/webp" )
+# What a seek may ask for: a day is longer than anything there is to play.
+POSITION_MAX = 24 * 60 * 60
+
+Button = Literal[
+	"up" , "down" , "left" , "right" , "select" , "menu" , "home" , "top_menu" , "play" , "pause" , "play_pause" , "stop" , "next" , "previous" ,
+	"skip_forward" , "skip_backward" , "volume_up" , "volume_down" , "channel_up" , "channel_down" , "screensaver" , "guide" , "control_center" ,
+]
+Action = Literal[ "tap" , "double" , "hold" ]
+Protocol = Literal[ "airplay" , "companion" ]
+Kind = Literal[ "apple_tv" , "homepod" ]
+
+
+def hub_of( request: Request ) -> Hub:
+	return request.app.state.devices
+
+
+def has_devices( request: Request ) -> bool:
+	"""Whether the devices are on, and belong to the instance this request is
+	in: no other instance hears that there are any."""
+	return get_config( request ).devices.enabled and scope_from( request ) == hub_of( request ).scope()
+
+
+class RequireDevices( Guard ):
+	"""Makes every device route answer 404 while devices.enabled is off, and
+	in every instance but the one that has them."""
+
+	statuses = ( 404 , )
+
+	def refuse( self , request: Request ) -> Response | None:
+		return None if has_devices( request ) else not_found( "not found" )
+
+
+def device_or_404( request: Request , device_id: str ) -> Record:
+	record = house.get( get_store( request ) , BUCKET_DEVICES , device_id )
+	if record is None:
+		raise Refused( 404 , NO_SUCH_DEVICE )
+	return record
+
+
+def refusal( error: Exception ) -> Refused:
+	"""What the models and the devices say no with, as a status."""
+	if isinstance( error , ( DeviceError , StaleRecordError , models.AlreadyAddedError ) ):
+		return Refused( 409 , str( error ) )
+	return Refused( 400 , str( error ) )
+
+
+# ---------------------------------------------------------------------------
+# what a device looks like
+# ---------------------------------------------------------------------------
+
+
+class AppName( Reply ):
+	"""An app on an Apple TV."""
+
+	api_name: ClassVar[ str ] = "App"
+	id: str
+	name: str
+
+
+class Playing( Reply ):
+	"""What is on. position was right at position_at: while it plays, add the
+	time since."""
+
+	api_name: ClassVar[ str ] = "Playing"
+	state: Literal[ "playing" , "paused" , "idle" ]
+	title: str
+	artist: str
+	album: str
+	series: str
+	season: int | None
+	episode: int | None
+	media: Annotated[ str , Meta( description="video, music, tv, or empty when the app does not say." ) ]
+	total: Annotated[ float | None , Meta( description="Seconds in all." ) ]
+	position: Annotated[ float | None , Meta( description="Seconds in." ) ]
+	position_at: DateTime
+	artwork_id: Annotated[ str , Meta( description="Changes when the picture does." ) ]
+
+
+class Device( Reply ):
+	"""A device and everything known about it right now."""
+
+	api_name: ClassVar[ str ] = "Device"
+	id: str
+	name: str
+	kind: Kind
+	model: str
+	address: str
+	manual: Annotated[ bool , Meta( description="Added by address: a new address is not found by itself." ) ]
+	version: int
+	paired: Annotated[ list[ str ] , Meta( description="The protocols it has been paired for." ) ]
+	unpaired: Annotated[ list[ str ] , Meta( description="The protocols it still could be: airplay is the remote, companion is apps and typing." ) ]
+	status: Literal[ "connected" , "connecting" , "offline" , "unpaired" ]
+	error: str
+	system: Annotated[ str , Meta( description="Its software version, once it has been connected to." ) ]
+	power: Annotated[ bool | None , Meta( description="null when it does not say." ) ]
+	volume: Annotated[ float | None , Meta( description="0 to 100, or null until it says." ) ]
+	headphones: Annotated[ list[ str ] , Meta( description="Headphones connected to it right now." ) ]
+	outputs: Annotated[ list[ str ] , Meta( description="Everything it plays through." ) ]
+	playing: Playing | None
+	app: AppName | None
+	typing: Annotated[ bool , Meta( description="A text field is open on the screen." ) ]
+	can: Annotated[ list[ str ] , Meta( description="What works right now: button names, and set_volume, speakers, seek, turn_on, turn_off, apps, launch, type, artwork." ) ]
+	favorites: list[ AppName ]
+	sleep_at: Annotated[ DateTime | None , Meta( description="When its sleep timer runs out." ) ]
+
+
+def _app_names( record: Record ) -> dict[ str , str ]:
+	return { each[ "id" ]: each[ "name" ] for each in record[ "apps" ] }
+
+
+def row( request: Request , record: Record , timers: dict[ str , str ] ) -> Device:
+	"""Picks the fields by hand, so the sealed keys cannot reach a response by
+	way of a change to the record."""
+	link = hub_of( request ).links.get( record[ "id" ] )
+	state = link.state if link is not None and link.connection is not None else blank_state()
+	names = _app_names( record )
+	playing = state[ "playing" ]
+	app = state[ "app" ]
+	return Device(
+		id=record[ "id" ] , name=record[ "name" ] , kind=record[ "kind" ] , model=record[ "model" ] ,
+		address=link.address() if link is not None else record[ "address" ] ,
+		manual=record[ "manual" ] , version=record[ "version" ] , paired=record[ "paired" ] ,
+		unpaired=[ each for each in driver_for( record[ "kind" ] ).protocols( record[ "kind" ] ) if each not in record[ "paired" ] ] ,
+		status=link.status if link is not None else OFFLINE ,  # type: ignore[arg-type]
+		error=link.error if link is not None else "" ,
+		system=link.info.get( "version" , "" ) if link is not None else "" ,
+		power=state[ "power" ] , volume=state[ "volume" ] ,
+		headphones=[ each[ "name" ] for each in link.headphones() ] if link is not None and link.connection is not None else [] ,
+		outputs=[ each[ "name" ] for each in state[ "outputs" ] ] ,
+		playing=Playing( ** playing ) if playing else None ,
+		app=AppName( id=app[ "id" ] , name=app[ "name" ] ) if app else None ,
+		typing=state[ "typing" ] , can=state[ "can" ] ,
+		favorites=[ AppName( id=each , name=names.get( each , each ) ) for each in record[ "favorites" ] ] ,
+		sleep_at=timers.get( record[ "id" ] ) ,
+	)
+
+
+def _timers( request: Request ) -> dict[ str , str ]:
+	return { each[ "device_id" ]: each[ "next_at" ] for each in house.listed( get_store( request ) , BUCKET_SCHEDULES ) if each[ "sleep" ] and each[ "next_at" ] }
+
+
+def _one( request: Request , device_id: str ) -> Device:
+	return row( request , device_or_404( request , device_id ) , _timers( request ) )
+
+
+def _resync( request: Request ) -> None:
+	"""Have the connections follow an edit. With nothing running there is
+	nothing to follow: the next start reads the database."""
+	hub = hub_of( request )
+	with suppress( DeviceError ):
+		hub.call( hub.sync )
+
+
+class DevicePath( RequestType ):
+	device_id: Annotated[ str , PATH , Meta( description="The device's id, from GET /api/devices (devices_list over MCP)." ) ]
+
+
+class DeviceList( Reply ):
+	devices: list[ Device ]
+
+
+@route(
+	"GET /api/devices" , summary="The devices and what they are doing" ,
+	tag="Devices" , feature="devices" ,
+	description="Every device added, with its state as it is now. Watch the devices topic of GET /api/changes to hear when to ask again." ,
+	mcp="devices_list" , read_only=True , enabled=devices_on ,
+)
+def list_devices( request: Request ) -> DeviceList:
+	timers = _timers( request )
+	return DeviceList( devices=[ row( request , record , timers ) for record in house.listed( get_store( request ) , BUCKET_DEVICES ) ] )
+
+
+@route(
+	"GET /api/devices/{device_id}" , summary="One device" ,
+	tag="Devices" , feature="devices" , description="The same as its entry in GET /api/devices." ,
+	mcp="device_get" , read_only=True , enabled=devices_on ,
+)
+def get_device( request: Request , body: DevicePath ) -> Device:
+	return _one( request , body.device_id )
+
+
+class GetArtwork( DevicePath ):
+	v: Annotated[ str , QUERY , Meta( description="The artwork_id it is for. Not read: a new one makes a browser ask again." ) ] = ""
+
+
+@route(
+	"GET /api/devices/{device_id}/artwork" , summary="The picture of what is playing" ,
+	tag="Devices" , feature="devices" , errors=( 409 , ) , reply_type="application/octet-stream" ,
+	reply_description="A JPEG, PNG or WebP picture" ,
+	mcp_http="A picture: its bytes do not belong in an MCP message. GET it with the same key." ,
+)
+def get_artwork( request: Request , body: GetArtwork ) -> Response:
+	device_or_404( request , body.device_id )
+	hub = hub_of( request )
+	try:
+		found = hub.call( lambda: hub.connection( body.device_id ).artwork() )
+	except DeviceError as error:
+		raise refusal( error ) from None
+	if found is None or found[ 1 ] not in ARTWORK_TYPES:
+		raise Refused( 404 , "no picture" )
+	return Response( found[ 0 ] , media_type=found[ 1 ] )
+
+
+# ---------------------------------------------------------------------------
+# the remote
+# ---------------------------------------------------------------------------
+
+
+def _do( request: Request , device_id: str , work: Any ) -> None:
+	"""One command to one connected device."""
+	device_or_404( request , device_id )
+	hub = hub_of( request )
+	try:
+		hub.call( lambda: work( hub.connection( device_id ) ) )
+	except DeviceError as error:
+		raise refusal( error ) from None
+
+
+class Press( DevicePath ):
+	button: Button
+	action: Annotated[ Action , Meta( description="Default tap. double and hold work for the arrows, select, menu and home." ) ] = "tap"
+
+
+@route(
+	"POST /api/devices/{device_id}/press" , summary="Press a button" ,
+	tag="Devices" , feature="devices" , errors=( 409 , ) , description=NEEDS ,
+	mcp="device_press" , enabled=devices_on ,
+)
+def press( request: Request , body: Press ) -> OkReply:
+	if body.action != "tap" and body.button not in apple.HOLDABLE:
+		raise Refused( 400 , "that button can only be pressed once" )
+	if body.button in ( "volume_up" , "volume_down" ):
+		link = hub_of( request ).links.get( body.device_id )
+		if link is not None:
+			link.stop_fade()
+	_do( request , body.device_id , lambda connection: connection.press( body.button , body.action ) )
+	return OkReply( ok=True )
+
+
+class SetVolume( DevicePath ):
+	level: Annotated[ float , Meta( ge=0 , le=100 , description="0 to 100." , extra={ "error": "level must be 0 to 100" } ) ]
+	fade: Annotated[ float , Meta( ge=0 , le=60 , description="Seconds to get there. Default 0: at once. Answers right away; another change to the volume ends it." , extra={ "error": "fade must be 0 to 60" } ) ] = 0
+
+
+@route(
+	"POST /api/devices/{device_id}/volume" , summary="Set the volume" ,
+	tag="Devices" , feature="devices" , errors=( 409 , ) ,
+	description="To an exact level. Where can has no set_volume, the volume_up and volume_down buttons may still work. " + NEEDS ,
+	mcp="device_set_volume" , enabled=devices_on ,
+)
+def set_volume( request: Request , body: SetVolume ) -> OkReply:
+	device_or_404( request , body.device_id )
+	hub = hub_of( request )
+
+	async def work() -> None:
+		link = hub.link( body.device_id )
+		if body.fade:
+			if "set_volume" not in link.state[ "can" ]:
+				raise NotSupportedError()
+			hub.spawn( _fade( link , body.level , body.fade ) )
+		else:
+			await link.set_volume( body.level )
+
+	try:
+		hub.call( work )
+	except DeviceError as error:
+		raise refusal( error ) from None
+	return OkReply( ok=True )
+
+
+async def _fade( link: Link , level: float , seconds: float ) -> None:
+	# The device going away in the middle ends it: nobody waits to be told.
+	with suppress( DeviceError ):
+		await link.set_volume( level , seconds )
+
+
+class Speaker( Reply ):
+	"""Something an Apple TV can play through."""
+
+	api_name: ClassVar[ str ] = "Speaker"
+	id: Annotated[ str , Meta( description="self is the TV's own sound." ) ]
+	name: str
+	on: bool
+
+
+class SpeakerList( Reply ):
+	speakers: list[ Speaker ]
+
+
+def _speakers( hub: Hub , device_id: str ) -> SpeakerList:
+	return SpeakerList( speakers=[ Speaker( id=each[ "id" ] , name=each[ "name" ] , on=each[ "on" ] ) for each in hub.link( device_id ).speakers() ] )
+
+
+@route(
+	"GET /api/devices/{device_id}/speakers" , summary="What an Apple TV can play through" ,
+	tag="Devices" , feature="devices" , errors=( 409 , ) , description="Its own sound, and the HomePods on the network. " + NEEDS ,
+	mcp="device_speakers_list" , enabled=devices_on ,
+)
+def list_speakers( request: Request , body: DevicePath ) -> SpeakerList:
+	device_or_404( request , body.device_id )
+	try:
+		return _speakers( hub_of( request ) , body.device_id )
+	except DeviceError as error:
+		raise refusal( error ) from None
+
+
+class SetSpeakers( DevicePath ):
+	speakers: Annotated[ list[ str ] , Meta( min_length=1 , max_length=16 , description="Their ids: these and nothing else." , extra={ "error": "choose 1 to 16 speakers" } ) ]
+
+
+@route(
+	"POST /api/devices/{device_id}/speakers" , summary="Choose what an Apple TV plays through" ,
+	tag="Devices" , feature="devices" , errors=( 409 , ) , description=NEEDS ,
+	mcp="device_set_speakers" , enabled=devices_on ,
+)
+def set_speakers( request: Request , body: SetSpeakers ) -> SpeakerList:
+	device_or_404( request , body.device_id )
+	hub = hub_of( request )
+	try:
+		hub.call( lambda: hub.link( body.device_id ).set_speakers( body.speakers ) )
+		return _speakers( hub , body.device_id )
+	except DeviceError as error:
+		raise refusal( error ) from None
+
+
+class SetPower( DevicePath ):
+	on: bool
+
+
+@route(
+	"POST /api/devices/{device_id}/power" , summary="Switch it on or off" ,
+	tag="Devices" , feature="devices" , errors=( 409 , ) , description="Apple TVs only: a HomePod has no off. " + NEEDS ,
+	mcp="device_set_power" , enabled=devices_on ,
+)
+def set_power( request: Request , body: SetPower ) -> OkReply:
+	_do( request , body.device_id , lambda connection: connection.set_power( body.on ) )
+	return OkReply( ok=True )
+
+
+class Seek( DevicePath ):
+	position: Annotated[ int , Meta( ge=0 , le=POSITION_MAX , description="Seconds from the start." , extra={ "error": "position must be 0 or more seconds" } ) ]
+
+
+@route(
+	"POST /api/devices/{device_id}/seek" , summary="Go to a moment in what is playing" ,
+	tag="Devices" , feature="devices" , errors=( 409 , ) , description=NEEDS ,
+	mcp="device_seek" , enabled=devices_on ,
+)
+def seek( request: Request , body: Seek ) -> OkReply:
+	_do( request , body.device_id , lambda connection: connection.seek( body.position ) )
+	return OkReply( ok=True )
+
+
+class ListApps( DevicePath ):
+	refresh: Annotated[ bool , QUERY , Meta( description="Ask the device again rather than answer with the list it gave last." ) ] = False
+
+
+class AppList( Reply ):
+	apps: list[ AppName ]
+
+
+@route(
+	"GET /api/devices/{device_id}/apps" , summary="The apps on an Apple TV" ,
+	tag="Devices" , feature="devices" , errors=( 409 , ) ,
+	description="Needs the companion pairing. The list is kept, so it is there while the device sleeps." ,
+	mcp="device_apps" , read_only=True , enabled=devices_on ,
+)
+def list_apps( request: Request , body: ListApps ) -> AppList:
+	record = device_or_404( request , body.device_id )
+	apps = record[ "apps" ]
+	if body.refresh or not apps:
+		hub = hub_of( request )
+		try:
+			apps = hub.call( lambda: hub.connection( body.device_id ).apps() )
+		except DeviceError as error:
+			raise refusal( error ) from None
+		models.keep_apps( get_store( request ) , body.device_id , apps )
+	return AppList( apps=[ AppName( id=each[ "id" ] , name=each[ "name" ] ) for each in apps ] )
+
+
+class Launch( DevicePath ):
+	app: Annotated[ str , Meta( description="An app's id, from GET /api/devices/{device_id}/apps, or a link an app opens (https://www.youtube.com/watch?v=...)." ) ]
+
+
+@route(
+	"POST /api/devices/{device_id}/launch" , summary="Open an app or a link" ,
+	tag="Devices" , feature="devices" , errors=( 409 , ) , description="Needs the companion pairing. " + NEEDS ,
+	mcp="device_launch" , enabled=devices_on ,
+)
+def launch( request: Request , body: Launch ) -> OkReply:
+	try:
+		app = models.clean_app( body.app )
+	except HouseError as error:
+		raise refusal( error ) from None
+	_do( request , body.device_id , lambda connection: connection.launch( app ) )
+	return OkReply( ok=True )
+
+
+class SetFavorites( DevicePath ):
+	apps: Annotated[ list[ str ] , Meta( description="App ids, in the order to show them. Up to 24." ) ]
+
+
+@route(
+	"POST /api/devices/{device_id}/favorites" , summary="Choose the apps shown on the remote" ,
+	tag="Devices" , feature="devices" , description="For everyone in the house." ,
+	mcp="device_set_favorites" , enabled=devices_on ,
+)
+def set_favorites( request: Request , body: SetFavorites ) -> Device:
+	device_or_404( request , body.device_id )
+	try:
+		models.set_favorites( get_store( request ) , body.device_id , body.apps )
+	except HouseError as error:
+		raise refusal( error ) from None
+	_resync( request )
+	return _one( request , body.device_id )
+
+
+class TextReply( Reply ):
+	text: str
+
+
+@route(
+	"GET /api/devices/{device_id}/text" , summary="What is typed in the open text field" ,
+	tag="Devices" , feature="devices" , errors=( 409 , ) , description="Needs the companion pairing, and a text field open on the screen." ,
+	mcp="device_get_text" , read_only=True , enabled=devices_on ,
+)
+def get_text( request: Request , body: DevicePath ) -> TextReply:
+	device_or_404( request , body.device_id )
+	hub = hub_of( request )
+	try:
+		return TextReply( text=hub.call( lambda: hub.connection( body.device_id ).text() ) )
+	except DeviceError as error:
+		raise refusal( error ) from None
+
+
+class WriteText( DevicePath ):
+	text: Annotated[ str , Meta( max_length=1000 , description="Up to 1000 characters." , extra={ "error": "text must be at most 1000 characters" } ) ] = ""
+	mode: Annotated[ Literal[ "set" , "append" , "clear" ] , Meta( description="Default set: in place of what is there." ) ] = "set"
+
+
+@route(
+	"POST /api/devices/{device_id}/text" , summary="Type on the device" ,
+	tag="Devices" , feature="devices" , errors=( 409 , ) , description="Needs the companion pairing, and a text field open on the screen." ,
+	mcp="device_type" , enabled=devices_on ,
+)
+def write_text( request: Request , body: WriteText ) -> OkReply:
+	_do( request , body.device_id , lambda connection: connection.write_text( body.text , body.mode ) )
+	return OkReply( ok=True )
+
+
+class SleepTimer( DevicePath ):
+	minutes: Annotated[ int , Meta( ge=0 , le=schedules.SLEEP_MAX_MINUTES , description="From now, up to 720. 0 takes the timer away." , extra={ "error": "minutes must be 0 to 720" } ) ]
+
+
+@route(
+	"POST /api/devices/{device_id}/sleep-timer" , summary="Switch it off in a while" ,
+	tag="Devices" , feature="devices" ,
+	description="An Apple TV goes to sleep, a HomePod stops playing, within half a minute of the time. One timer per device: a new one replaces it." ,
+	mcp="device_sleep_timer" , enabled=devices_on ,
+)
+def sleep_timer( request: Request , body: SleepTimer ) -> Device:
+	device_or_404( request , body.device_id )
+	try:
+		schedules.sleep_timer( get_store( request ) , body.device_id , body.minutes , actor_from( request ).user.id )
+	except HouseError as error:
+		raise refusal( error ) from None
+	request.app.state.changes.tell( scope_from( request ) , "devices" )
+	return _one( request , body.device_id )
+
+
+# ---------------------------------------------------------------------------
+# adding and pairing
+# ---------------------------------------------------------------------------
+
+
+class FoundDevice( Reply ):
+	"""A device heard on the network and not added yet."""
+
+	api_name: ClassVar[ str ] = "FoundDevice"
+	id: str
+	name: str
+	kind: Kind
+	model: str
+	address: str
+	pair: Annotated[ bool , Meta( description="Two speakers that play as one." ) ]
+	present: Annotated[ bool , Meta( description="false when it has gone quiet since." ) ]
+
+
+class FoundList( Reply ):
+	found: list[ FoundDevice ]
+
+
+@route(
+	"GET /api/admin/devices/found" , summary="Devices on the network that are not added" ,
+	tag="Devices" , role=ADMIN , feature="devices" ,
+	description="Heard so far: the server listens all the time. Another app's or a neighbor's device is not listed, only Apple TVs and HomePods." ,
+	mcp="devices_found" , read_only=True , enabled=devices_on ,
+)
+def list_found( request: Request ) -> FoundList:
+	added = house.listed( get_store( request ) , BUCKET_DEVICES )
+	known = { each[ "identifier" ] for each in added } | { each[ "group_id" ] for each in added if each[ "group_id" ] }
+	return FoundList( found=[
+		FoundDevice( id=each.id , name=each.group_name or each.name , kind=each.kind , model=each.model , address=each.address , pair=bool( each.group_id ) , present=each.present )  # type: ignore[arg-type]
+		for each in hub_of( request ).discovery.listed() if each.id not in known and each.group_id not in known
+	])
+
+
+class AddDevice( RequestType ):
+	found_id: Annotated[ str , Meta( description="A found device's id, from GET /api/admin/devices/found." ) ] = ""
+	address: Annotated[ str , Meta( description="Or its IPv4 address, for one that is not found by itself." ) ] = ""
+	name: Annotated[ str , Meta( description="Left out: what the device calls itself." ) ] = ""
+
+
+@route(
+	"POST /api/admin/devices" , summary="Add a device" ,
+	tag="Devices" , role=ADMIN , feature="devices" , errors=( 409 , ) ,
+	description="By found_id or by address. An Apple TV then has to be paired; a HomePod works at once if its Home lets people on the same network use it." ,
+	mcp="device_add" , enabled=devices_on ,
+)
+def add_device( request: Request , body: AddDevice ) -> Device:
+	hub , store = hub_of( request ) , get_store( request )
+	found: Found | None
+	try:
+		if body.found_id:
+			found = next( ( each for each in hub.discovery.listed() if each.id == body.found_id ) , None )
+		else:
+			address = models.clean_address( body.address )
+			found = hub.call( lambda: driver_for( "apple_tv" ).identify( address ) , SLOW_SECONDS )
+		if found is None:
+			raise NotConnectedError( "no Apple TV or HomePod answers there" )
+		record = models.add( store , found , body.name , not body.found_id , actor_from( request ).user.id )
+		automations.add_example( store )
+	except ( HouseError , DeviceError ) as error:
+		raise refusal( error ) from None
+	audit( request , KIND_ADMIN , "device added" , { "device_id": record[ "id" ] , "name": record[ "name" ] } )
+	_resync( request )
+	return _one( request , record[ "id" ] )
+
+
+class RenameDevice( DevicePath ):
+	name: Annotated[ str , Meta( description="1 to 60 characters." ) ]
+	expect: Annotated[ str | None , Meta( description="The name you believe it has: a 409 when it is another by now." ) ] = None
+
+
+@route(
+	"POST /api/admin/devices/{device_id}/rename" , summary="Rename a device" ,
+	tag="Devices" , role=ADMIN , feature="devices" , errors=( 409 , ) , description="Here, not on the device itself." ,
+	mcp="device_rename" , enabled=devices_on ,
+)
+def rename_device( request: Request , body: RenameDevice ) -> Device:
+	def mutate( record: Record ) -> None:
+		if body.expect is not None and record[ "name" ] != body.expect:
+			raise StaleRecordError()
+		record[ "name" ] = name
+
+	device_or_404( request , body.device_id )
+	try:
+		name = house.clean_name( body.name )
+		house.change( get_store( request ) , BUCKET_DEVICES , body.device_id , mutate )
+	except ( HouseError , StaleRecordError ) as error:
+		raise refusal( error ) from None
+	audit( request , KIND_ADMIN , "device renamed" , { "device_id": body.device_id , "name": name } )
+	_resync( request )
+	return _one( request , body.device_id )
+
+
+@route(
+	"POST /api/admin/devices/{device_id}/delete" , summary="Forget a device" ,
+	tag="Devices" , role=ADMIN , feature="devices" ,
+	description="Its pairing goes with it. It can be put back for a few minutes." ,
+	mcp="device_forget" , destructive=True , enabled=devices_on ,
+)
+def delete_device( request: Request , body: DevicePath ) -> OkReply:
+	record = device_or_404( request , body.device_id )
+	house.delete( get_store( request ) , BUCKET_DEVICES , body.device_id , actor_from( request ).user.id )
+	audit( request , KIND_ADMIN , "device forgotten" , { "device_id": body.device_id , "name": record[ "name" ] } )
+	_resync( request )
+	return OkReply( ok=True )
+
+
+@route(
+	"POST /api/admin/devices/{device_id}/restore" , summary="Put back a forgotten device" ,
+	tag="Devices" , role=ADMIN , feature="devices" , errors=( 409 , ) ,
+	description="With its pairing, while the deletion can still be undone." ,
+	mcp="device_restore" , enabled=devices_on ,
+)
+def restore_device( request: Request , body: DevicePath ) -> Device:
+	actor , store = actor_from( request ) , get_store( request )
+	wanted = store.get( BUCKET_DEVICES , body.device_id )
+	if wanted is not None and any( each[ "identifier" ] == wanted[ "identifier" ] for each in house.listed( store , BUCKET_DEVICES ) ):
+		raise refusal( models.AlreadyAddedError() )
+	try:
+		house.restore( store , BUCKET_DEVICES , body.device_id , actor.user.id , actor.is_admin )
+	except RestoreError as error:
+		raise restore_refusal( error , NO_SUCH_DEVICE ) from None
+	audit( request , KIND_ADMIN , "device restored" , { "device_id": body.device_id } )
+	_resync( request )
+	return _one( request , body.device_id )
+
+
+class BeginPairing( DevicePath ):
+	protocol: Annotated[ Protocol , Meta( description="airplay is the remote, volume and what is playing. companion is apps and typing." ) ]
+
+
+@route(
+	"POST /api/admin/devices/{device_id}/pair" , summary="Show a PIN on the device" ,
+	tag="Devices" , role=ADMIN , feature="devices" , errors=( 409 , ) ,
+	description="The Apple TV shows a PIN for about two minutes. Send it to .../pair/finish." ,
+	mcp="device_pair_start" , enabled=devices_on ,
+)
+def begin_pairing( request: Request , body: BeginPairing ) -> OkReply:
+	device_or_404( request , body.device_id )
+	hub = hub_of( request )
+	try:
+		hub.call( lambda: hub.begin_pairing( body.device_id , body.protocol ) , SLOW_SECONDS )
+	except DeviceError as error:
+		raise refusal( error ) from None
+	return OkReply( ok=True )
+
+
+class FinishPairing( DevicePath ):
+	pin: Annotated[ str , Meta( pattern="^[0-9]{4,8}$" , description="The digits on the screen." , extra={ "error": "the PIN is the digits on the screen" } ) ]
+
+
+@route(
+	"POST /api/admin/devices/{device_id}/pair/finish" , summary="Finish pairing with the PIN" ,
+	tag="Devices" , role=ADMIN , feature="devices" , errors=( 409 , ) , description="A PIN is good for one try: after a wrong one, start again." ,
+	mcp="device_pair_finish" , enabled=devices_on ,
+)
+def finish_pairing( request: Request , body: FinishPairing ) -> Device:
+	device_or_404( request , body.device_id )
+	hub = hub_of( request )
+	try:
+		protocol , key = hub.call( lambda: hub.finish_pairing( body.device_id , body.pin ) , SLOW_SECONDS )
+	except DeviceError as error:
+		raise refusal( error ) from None
+	models.set_credential( get_store( request ) , body.device_id , protocol , key )
+	audit( request , KIND_ADMIN , "device paired" , { "device_id": body.device_id , "protocol": protocol } )
+	_resync( request )
+	return _one( request , body.device_id )
+
+
+@route(
+	"POST /api/admin/devices/{device_id}/pair/cancel" , summary="Stop pairing" ,
+	tag="Devices" , role=ADMIN , feature="devices" , description="Takes the PIN off the screen." ,
+	mcp="device_pair_cancel" , enabled=devices_on ,
+)
+def cancel_pairing( request: Request , body: DevicePath ) -> OkReply:
+	hub = hub_of( request )
+	with suppress( DeviceError ):
+		hub.call( lambda: hub.cancel_pairing( body.device_id ) )
+	return OkReply( ok=True )
+
+
+class ImportPairings( RequestType ):
+	content: Annotated[ str , Meta( max_length=200_000 , description="The text of a pyatv.conf file." , extra={ "error": "that file is too big to be a pyatv.conf" } ) ]
+
+
+class ImportReply( Reply ):
+	added: Annotated[ list[ str ] , Meta( description="Names of devices that were added with their pairing." ) ]
+	updated: Annotated[ list[ str ] , Meta( description="Names of devices that already were here and have it now." ) ]
+
+
+@route(
+	"POST /api/admin/devices/import" , summary="Bring over pairings made with pyatv" ,
+	tag="Devices" , access=SESSION_ONLY , role=ADMIN , feature="devices" , errors=( 409 , ) ,
+	description="Reads a pyatv.conf and keeps the pairings of devices that are on the network now, or already added. The keys are stored encrypted and never answered." ,
+)
+def import_pairings( request: Request , body: ImportPairings ) -> ImportReply:
+	hub , store = hub_of( request ) , get_store( request )
+	added: list[ str ] = []
+	updated: list[ str ] = []
+	try:
+		keys = models.parse_pyatv_conf( body.content )
+		here = { each[ "identifier" ]: each for each in house.listed( store , BUCKET_DEVICES ) }
+		heard = { each.id: each for each in hub.discovery.listed() }
+		for identifier , credentials in keys.items():
+			if identifier in here:
+				for protocol , key in credentials.items():
+					models.set_credential( store , here[ identifier ][ "id" ] , protocol , key )
+				updated.append( here[ identifier ][ "name" ] )
+			elif identifier in heard:
+				added.append( models.add( store , heard[ identifier ] , "" , False , actor_from( request ).user.id , credentials )[ "name" ] )
+		if not added and not updated:
+			raise NotConnectedError( "none of the devices in that file are on the network right now" )
+		automations.add_example( store )
+	except ( HouseError , DeviceError ) as error:
+		raise refusal( error ) from None
+	audit( request , KIND_ADMIN , "pairings imported" , { "added": added , "updated": updated } )
+	_resync( request )
+	return ImportReply( added=added , updated=updated )
