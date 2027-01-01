@@ -1,6 +1,6 @@
 """What the records of the house share: scenes, schedules, automations and the
-history are all lists that belong to everyone in the instance, edited in place
-and deleted with a way back. One set of rules for the four of them.
+history are all lists that belong to everyone who signs in, edited in place and
+deleted with a way back. One set of rules for the four of them.
 
 Each record has an id, when it was made and by whom, and a version that goes up
 with every edit, so two people editing one do not overwrite each other without
@@ -13,7 +13,6 @@ from app.core import encryption
 from app.core.db import Record , Store
 from app.models import RestoreGoneError , deleted_long_ago , mark_deleted , to_iso , unmark_deleted , utc_now
 from app.models.user_data import register_user_data_not_copied
-from app.models.users import get_owner_id
 
 NAME_MAX = 60
 
@@ -99,10 +98,10 @@ def delete( store: Store , bucket: str , record_id: str , actor_id: int ) -> Rec
 	return store.update_value( bucket , record_id , lambda record: mark_deleted( record , actor_id ) )
 
 
-def restore( store: Store , bucket: str , record_id: str , actor_id: int , actor_is_admin: bool ) -> Record:
-	"""Raises a RestoreError (app/models) when it cannot be put back."""
-	owner_id = get_owner_id( store )
-	record = store.update_value( bucket , record_id , lambda each: unmark_deleted( each , actor_id , actor_is_admin , owner_id ) )
+def restore( store: Store , bucket: str , record_id: str ) -> Record:
+	"""Whoever may change the house may put back what anybody deleted. Raises
+	a RestoreError (app/models) when it cannot be put back."""
+	record = store.update_value( bucket , record_id , lambda each: unmark_deleted( each , 0 , True , None ) )
 	if record is None:
 		raise RestoreGoneError()
 	return record

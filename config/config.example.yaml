@@ -341,9 +341,9 @@ devices:
   # false hides the screens, makes their routes answer 404 and closes every
   # connection to a device. What was paired stays paired.
   enabled: true                    # [live]
-  # The one instance whose people see and control the devices, by its id. A
-  # HomePod asks for no PIN, so without this any instance could take it over.
-  # Empty is the first instance.
+  # The instance the devices, scenes, schedules, automations and history are
+  # kept in, by its id. Everyone signed in to any instance sees and controls
+  # them. Empty is the first instance.
   instance: ""                     # [restart]
 
 # What was watched and listened to (the History screen).

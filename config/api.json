@@ -1278,7 +1278,7 @@
             "type": "string"
           },
           "devices_enabled": {
-            "description": "Whether the house's devices are on, and are this instance's.",
+            "description": "Whether the house's devices are on. Every instance shares them.",
             "type": "boolean",
             "x-feature": "devices"
           },

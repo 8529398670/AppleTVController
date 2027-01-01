@@ -319,12 +319,13 @@ const App = {
 		loading.push( ViewLinks.init( me ) );
 		About.init( me );
 		loading.push( Instances.init( me ) );
+		// One house for everyone who signs in, the owner's control session too.
+		loading.push( House.init( me ) );
 		// The owner's control session holds no instance's data: no files, no
 		// MCP, no accounts but the owner's (spec INST-8).
 		const inControl = me.scope === "c";
 		if ( !inControl ) {
 			Mcp.init( me );
-			loading.push( House.init( me ) );
 			loading.push( Files.init( me ) );
 		}
 

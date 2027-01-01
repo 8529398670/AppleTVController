@@ -1,7 +1,8 @@
 """The devices and the remote: app/devices/ over HTTP and MCP.
 
-Anyone signed in to the house may use the remote, and add, pair, rename and
-forget devices. A viewer changes nothing. No route ever answers a pairing key.
+Anyone signed in, whichever instance their account is in, may use the remote,
+and add, pair, rename and forget devices. A viewer changes nothing. No route
+ever answers a pairing key.
 
 A device that is asleep, unplugged or refuses answers 409 with what it said:
 the request was fine, the device was not up to it."""
@@ -16,9 +17,9 @@ from starlette.responses import Response
 
 from app.apidocs import PATH , QUERY , SESSION_ONLY , Reply , route
 from app.apidocs import Request as RequestType
-from app.core.db import BUCKET_DEVICES , BUCKET_SCHEDULES , Record
+from app.core.db import BUCKET_DEVICES , BUCKET_SCHEDULES , Record , Store
 from app.core.logs import KIND_ADMIN
-from app.core.security import Guard , actor_from , scope_from
+from app.core.security import Guard , actor_from , binding_from , manager_from , scope_from
 from app.devices import apple
 from app.devices.driver import Found , blank_state
 from app.devices.driver import DeviceError , NotConnectedError , NotSupportedError
@@ -51,14 +52,28 @@ def hub_of( request: Request ) -> Hub:
 
 
 def has_devices( request: Request ) -> bool:
-	"""Whether the devices are on, and belong to the instance this request is
-	in: no other instance hears that there are any."""
-	return get_config( request ).devices.enabled and scope_from( request ) == hub_of( request ).scope()
+	"""Whether the devices are on, and somebody is signed in: there is one
+	house, and every account of every instance shares it."""
+	return get_config( request ).devices.enabled and scope_from( request ) is not None and hub_of( request ).scope() != ""
+
+
+def house_store( request: Request ) -> Store:
+	"""The database the house is kept in, whichever instance the request is
+	in. Only for the house's own records: everything else an instance has
+	stays behind get_store. Given back when the request ends."""
+	scope , bound = hub_of( request ).scope() , binding_from( request )
+	if bound is None or bound.store is None or not scope:
+		raise Refused( 404 , "not found" )
+	if bound.scope == scope:
+		return get_store( request )
+	store , release = manager_from( request ).acquire( scope )
+	bound.releases.append( release )
+	return store
 
 
 class RequireDevices( Guard ):
 	"""Makes every device route answer 404 while devices.enabled is off, and
-	in every instance but the one that has them."""
+	to anyone signed out."""
 
 	statuses = ( 404 , )
 
@@ -67,7 +82,7 @@ class RequireDevices( Guard ):
 
 
 def device_or_404( request: Request , device_id: str ) -> Record:
-	record = house.get( get_store( request ) , BUCKET_DEVICES , device_id )
+	record = house.get( house_store( request ) , BUCKET_DEVICES , device_id )
 	if record is None:
 		raise Refused( 404 , NO_SUCH_DEVICE )
 	return record
@@ -179,7 +194,7 @@ def row( request: Request , record: Record , timers: dict[ str , str ] ) -> Devi
 
 
 def _timers( request: Request ) -> dict[ str , str ]:
-	return { each[ "device_id" ]: each[ "next_at" ] for each in house.listed( get_store( request ) , BUCKET_SCHEDULES ) if each[ "sleep" ] and each[ "next_at" ] }
+	return { each[ "device_id" ]: each[ "next_at" ] for each in house.listed( house_store( request ) , BUCKET_SCHEDULES ) if each[ "sleep" ] and each[ "next_at" ] }
 
 
 def _one( request: Request , device_id: str ) -> Device:
@@ -210,7 +225,7 @@ class DeviceList( Reply ):
 )
 def list_devices( request: Request ) -> DeviceList:
 	timers = _timers( request )
-	return DeviceList( devices=[ row( request , record , timers ) for record in house.listed( get_store( request ) , BUCKET_DEVICES ) ] )
+	return DeviceList( devices=[ row( request , record , timers ) for record in house.listed( house_store( request ) , BUCKET_DEVICES ) ] )
 
 
 @route(
@@ -417,7 +432,7 @@ def list_apps( request: Request , body: ListApps ) -> AppList:
 			apps = hub.call( lambda: hub.connection( body.device_id ).apps() )
 		except DeviceError as error:
 			raise refusal( error ) from None
-		models.keep_apps( get_store( request ) , body.device_id , apps )
+		models.keep_apps( house_store( request ) , body.device_id , apps )
 	return AppList( apps=[ AppName( id=each[ "id" ] , name=each[ "name" ] ) for each in apps ] )
 
 
@@ -451,7 +466,7 @@ class SetFavorites( DevicePath ):
 def set_favorites( request: Request , body: SetFavorites ) -> Device:
 	device_or_404( request , body.device_id )
 	try:
-		models.set_favorites( get_store( request ) , body.device_id , body.apps )
+		models.set_favorites( house_store( request ) , body.device_id , body.apps )
 	except HouseError as error:
 		raise refusal( error ) from None
 	_resync( request )
@@ -504,10 +519,10 @@ class SleepTimer( DevicePath ):
 def sleep_timer( request: Request , body: SleepTimer ) -> Device:
 	device_or_404( request , body.device_id )
 	try:
-		schedules.sleep_timer( get_store( request ) , body.device_id , body.minutes , actor_from( request ).user.id )
+		schedules.sleep_timer( house_store( request ) , body.device_id , body.minutes , actor_from( request ).user.id )
 	except HouseError as error:
 		raise refusal( error ) from None
-	request.app.state.changes.tell( scope_from( request ) , "devices" )
+	request.app.state.changes.tell_everyone( "devices" )
 	return _one( request , body.device_id )
 
 
@@ -540,7 +555,7 @@ class FoundList( Reply ):
 	mcp="devices_found" , read_only=True , enabled=devices_on ,
 )
 def list_found( request: Request ) -> FoundList:
-	added = house.listed( get_store( request ) , BUCKET_DEVICES )
+	added = house.listed( house_store( request ) , BUCKET_DEVICES )
 	known = { each[ "identifier" ] for each in added } | { each[ "group_id" ] for each in added if each[ "group_id" ] }
 	return FoundList( found=[
 		FoundDevice( id=each.id , name=each.group_name or each.name , kind=each.kind , model=each.model , address=each.address , pair=bool( each.group_id ) , present=each.present )  # type: ignore[arg-type]
@@ -561,7 +576,7 @@ class AddDevice( RequestType ):
 	mcp="device_add" , enabled=devices_on ,
 )
 def add_device( request: Request , body: AddDevice ) -> Device:
-	hub , store = hub_of( request ) , get_store( request )
+	hub , store = hub_of( request ) , house_store( request )
 	found: Found | None
 	try:
 		if body.found_id:
@@ -599,7 +614,7 @@ def rename_device( request: Request , body: RenameDevice ) -> Device:
 	device_or_404( request , body.device_id )
 	try:
 		name = house.clean_name( body.name )
-		house.change( get_store( request ) , BUCKET_DEVICES , body.device_id , mutate )
+		house.change( house_store( request ) , BUCKET_DEVICES , body.device_id , mutate )
 	except ( HouseError , StaleRecordError ) as error:
 		raise refusal( error ) from None
 	audit( request , KIND_ADMIN , "device renamed" , { "device_id": body.device_id , "name": name } )
@@ -615,7 +630,7 @@ def rename_device( request: Request , body: RenameDevice ) -> Device:
 )
 def delete_device( request: Request , body: DevicePath ) -> OkReply:
 	record = device_or_404( request , body.device_id )
-	house.delete( get_store( request ) , BUCKET_DEVICES , body.device_id , actor_from( request ).user.id )
+	house.delete( house_store( request ) , BUCKET_DEVICES , body.device_id , actor_from( request ).user.id )
 	audit( request , KIND_ADMIN , "device forgotten" , { "device_id": body.device_id , "name": record[ "name" ] } )
 	_resync( request )
 	return OkReply( ok=True )
@@ -628,12 +643,12 @@ def delete_device( request: Request , body: DevicePath ) -> OkReply:
 	mcp="device_restore" , enabled=devices_on ,
 )
 def restore_device( request: Request , body: DevicePath ) -> Device:
-	actor , store = actor_from( request ) , get_store( request )
+	store = house_store( request )
 	wanted = store.get( BUCKET_DEVICES , body.device_id )
 	if wanted is not None and any( each[ "identifier" ] == wanted[ "identifier" ] for each in house.listed( store , BUCKET_DEVICES ) ):
 		raise refusal( models.AlreadyAddedError() )
 	try:
-		house.restore( store , BUCKET_DEVICES , body.device_id , actor.user.id , actor.is_admin )
+		house.restore( store , BUCKET_DEVICES , body.device_id )
 	except RestoreError as error:
 		raise restore_refusal( error , NO_SUCH_DEVICE ) from None
 	audit( request , KIND_ADMIN , "device restored" , { "device_id": body.device_id } )
@@ -677,7 +692,7 @@ def finish_pairing( request: Request , body: FinishPairing ) -> Device:
 		protocol , key = hub.call( lambda: hub.finish_pairing( body.device_id , body.pin ) , SLOW_SECONDS )
 	except DeviceError as error:
 		raise refusal( error ) from None
-	models.set_credential( get_store( request ) , body.device_id , protocol , key )
+	models.set_credential( house_store( request ) , body.device_id , protocol , key )
 	audit( request , KIND_ADMIN , "device paired" , { "device_id": body.device_id , "protocol": protocol } )
 	_resync( request )
 	return _one( request , body.device_id )
@@ -710,7 +725,7 @@ class ImportReply( Reply ):
 	description="Reads a pyatv.conf and keeps the pairings of devices that are on the network now, or already added. The keys are stored encrypted and never answered." ,
 )
 def import_pairings( request: Request , body: ImportPairings ) -> ImportReply:
-	hub , store = hub_of( request ) , get_store( request )
+	hub , store = hub_of( request ) , house_store( request )
 	added: list[ str ] = []
 	updated: list[ str ] = []
 	try:

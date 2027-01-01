@@ -561,6 +561,13 @@ CONTROL_PREFIXES = (
 	"/api/owner/" ,
 	"/api/login" ,
 	"/api/join/" ,
+	# The house, which every instance and the owner share (app/routes/devices.py).
+	"/api/devices" ,
+	"/api/scenes" ,
+	"/api/schedules" ,
+	"/api/automations" ,
+	"/api/history" ,
+	"/api/bulk/history" ,
 )
 
 CONTROL_PATHS = frozenset( {
@@ -577,7 +584,7 @@ CONTROL_PATHS = frozenset( {
 	# Live reload of the frontend's own files (app/core/live_reload.py): no data.
 	"/api/live" ,
 	# Nudges in control's own scope: only server-wide topics are told there,
-	# such as the owner's Jobs screen's (app/core/changes.py).
+	# such as the owner's Jobs screen's and the house's (app/core/changes.py).
 	"/api/changes" ,
 	# Counts for the whole server, for a control key alone (feature metrics).
 	"/metrics" ,

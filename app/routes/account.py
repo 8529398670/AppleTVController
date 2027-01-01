@@ -112,7 +112,7 @@ class Me( Reply , kw_only=True ):
 	api_keys_enabled: Annotated[ bool , Meta( extra_json_schema={ "x-feature": "api_keys" } ) ]
 	mcp_enabled: Annotated[ bool , Meta( description="server.mcp: whether POST /mcp answers." , extra_json_schema={ "x-feature": "mcp" } ) ]
 	files_enabled: Annotated[ bool , Meta( description="files.enabled: whether the Files screen and routes are on." , extra_json_schema={ "x-feature": "files" } ) ]
-	devices_enabled: Annotated[ bool , Meta( description="Whether the house's devices are on, and are this instance's." , extra_json_schema={ "x-feature": "devices" } ) ]
+	devices_enabled: Annotated[ bool , Meta( description="Whether the house's devices are on. Every instance shares them." , extra_json_schema={ "x-feature": "devices" } ) ]
 	invite_links_enabled: Annotated[ bool , Meta( description="Whether invite links are on." , extra_json_schema={ "x-feature": "invite_links" } ) ]
 	webhooks_enabled: Annotated[ bool , Meta( description="webhooks.enabled: whether webhooks are sent." , extra_json_schema={ "x-feature": "webhooks" } ) ]
 	logs_enabled: Annotated[ bool , Meta( extra_json_schema={ "x-feature": "logs" } ) ]

@@ -19,7 +19,7 @@ docker/run.sh                 # rebuild and restart after a change
 scripts/run.sh                # or run it without Docker (its own, separate database)
 ```
 
-- Any signed-in user can use and change everything about the house. Viewers can only look.
+- Any signed-in user, in any instance, can use and change everything about the house. Viewers can only look.
 - The Remote screen lists what plays anywhere in the house, and follows it when nobody has
   touched the remote for a minute. It also opens a pasted link on a TV.
 - Back up `data/` and `config/secret.key` together. The pairing keys are in there, encrypted.

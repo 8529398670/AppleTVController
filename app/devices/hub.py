@@ -397,7 +397,7 @@ class Hub:
 	# -- whose devices -----------------------------------------------------
 
 	def scope( self ) -> str:
-		"""The instance the devices belong to, or "" when it is not there:
+		"""The instance the devices are kept in, or "" when it is not there:
 		devices.instance, or the first one."""
 		wanted = self.settings.get().devices.instance
 		active = [ row.iid for row in self.manager.active() ]
@@ -480,16 +480,14 @@ class Hub:
 
 	def tell( self , topic: str = TOPIC ) -> None:
 		if topic != TOPIC:
-			self.notifier.tell( self.scope() , topic )
+			self.notifier.tell_everyone( topic )
 			return
 		if self._telling is None and self.loop is not None:
 			self._telling = self.loop.call_later( TELL_SECONDS , self._told )
 
 	def _told( self ) -> None:
 		self._telling = None
-		scope = self.scope()
-		if scope:
-			self.notifier.tell( scope , TOPIC )
+		self.notifier.tell_everyone( TOPIC )
 
 	def later( self , write: Callable[ [ Store ] , object ] ) -> None:
 		"""Write to the devices' instance from the event loop, without waiting

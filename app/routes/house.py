@@ -14,14 +14,14 @@ from app.apidocs import PATH , QUERY , Reply , route
 from app.apidocs import Request as RequestType
 from app.core.db import BUCKET_AUTOMATIONS , BUCKET_DEVICES , BUCKET_HISTORY , BUCKET_SCENES , BUCKET_SCHEDULES , Record , Store
 from app.core.logs import KIND_ADMIN
-from app.core.security import actor_from , scope_from
+from app.core.security import actor_from
 from app.devices import runner
 from app.devices.driver import DeviceError
 from app.models import RestoreError , automations , house , schedules , steps , to_iso , utc_now
 from app.models.house import HouseError , StaleRecordError
 from app.routes.admin import OkReply
-from app.routes.devices import Action , Button , hub_of , refusal
-from app.routes.helpers import DateTime , Dir , Page , Paged , Refused , get_store , match_rows , restore_refusal , sorted_page
+from app.routes.devices import Action , Button , house_store , hub_of , refusal
+from app.routes.helpers import DateTime , Dir , Page , Paged , Refused , match_rows , restore_refusal , sorted_page
 from app.routes.logs import audit
 from app.routes.mcp_tools import devices_on
 
@@ -67,7 +67,7 @@ def _shown( record: Record ) -> list[ Step ]:
 
 
 def _tell( request: Request , topic: str ) -> None:
-	request.app.state.changes.tell( scope_from( request ) , topic )
+	request.app.state.changes.tell_everyone( topic )
 
 
 def _record_or_404( store: Store , bucket: str , record_id: str ) -> Record:
@@ -84,15 +84,14 @@ def _saved( record: Record | None ) -> Record:
 
 
 def _delete( request: Request , bucket: str , record_id: str ) -> OkReply:
-	_saved( house.delete( get_store( request ) , bucket , record_id , actor_from( request ).user.id ) )
+	_saved( house.delete( house_store( request ) , bucket , record_id , actor_from( request ).user.id ) )
 	_tell( request , bucket )
 	return OkReply( ok=True )
 
 
 def _restore( request: Request , bucket: str , record_id: str ) -> Record:
-	actor = actor_from( request )
 	try:
-		record = house.restore( get_store( request ) , bucket , record_id , actor.user.id , actor.is_admin )
+		record = house.restore( house_store( request ) , bucket , record_id )
 	except RestoreError as error:
 		raise restore_refusal( error ) from None
 	_tell( request , bucket )
@@ -135,7 +134,7 @@ class SceneList( Reply ):
 	mcp="scenes_list" , read_only=True , enabled=devices_on ,
 )
 def list_scenes( request: Request ) -> SceneList:
-	return SceneList( scenes=[ _scene( each ) for each in house.listed( get_store( request ) , BUCKET_SCENES ) ] )
+	return SceneList( scenes=[ _scene( each ) for each in house.listed( house_store( request ) , BUCKET_SCENES ) ] )
 
 
 class CreateScene( RequestType ):
@@ -157,7 +156,7 @@ def _scene_fields( store: Store , name: str , icon: str , device_id: str , wante
 	mcp="scene_create" , enabled=devices_on ,
 )
 def create_scene( request: Request , body: CreateScene ) -> Scene:
-	store = get_store( request )
+	store = house_store( request )
 	try:
 		fields = _scene_fields( store , body.name , body.icon , body.device_id , body.steps )
 		record = house.create( store , BUCKET_SCENES , { ** fields , "last_at": None , "last_result": "" } , actor_from( request ).user.id , MAX_SCENES )
@@ -185,7 +184,7 @@ class UpdateScene( ScenePath ):
 	mcp="scene_update" , enabled=devices_on ,
 )
 def update_scene( request: Request , body: UpdateScene ) -> Scene:
-	store = get_store( request )
+	store = house_store( request )
 	_record_or_404( store , BUCKET_SCENES , body.scene_id )
 	try:
 		fields = _scene_fields( store , body.name , body.icon , body.device_id , body.steps )
@@ -248,7 +247,7 @@ def _watch( request: Request , work: Any ) -> RunReply:
 	mcp="scene_run" , enabled=devices_on ,
 )
 def run_scene( request: Request , body: RunScene ) -> RunReply:
-	record = _record_or_404( get_store( request ) , BUCKET_SCENES , body.scene_id )
+	record = _record_or_404( house_store( request ) , BUCKET_SCENES , body.scene_id )
 	hub = hub_of( request )
 
 	async def work() -> str:
@@ -302,7 +301,7 @@ class ScheduleList( Reply ):
 	mcp="schedules_list" , read_only=True , enabled=devices_on ,
 )
 def list_schedules( request: Request ) -> ScheduleList:
-	return ScheduleList( schedules=[ _schedule( each ) for each in house.listed( get_store( request ) , BUCKET_SCHEDULES ) ] )
+	return ScheduleList( schedules=[ _schedule( each ) for each in house.listed( house_store( request ) , BUCKET_SCHEDULES ) ] )
 
 
 DAYS = Annotated[ list[ int ] , Meta( description="0 is Monday, 6 is Sunday." ) ]
@@ -329,7 +328,7 @@ class CreateSchedule( RequestType ):
 )
 def create_schedule( request: Request , body: CreateSchedule ) -> Schedule:
 	try:
-		record = schedules.create( get_store( request ) , { ** structs.asdict( body ) , "steps": _plain( body.steps ) } , actor_from( request ).user.id )
+		record = schedules.create( house_store( request ) , { ** structs.asdict( body ) , "steps": _plain( body.steps ) } , actor_from( request ).user.id )
 	except HouseError as error:
 		raise refusal( error ) from None
 	audit( request , KIND_ADMIN , "schedule created" , { "schedule_id": record[ "id" ] , "name": record[ "name" ] } )
@@ -358,7 +357,7 @@ class UpdateSchedule( SchedulePath ):
 	mcp="schedule_update" , enabled=devices_on ,
 )
 def update_schedule( request: Request , body: UpdateSchedule ) -> Schedule:
-	store = get_store( request )
+	store = house_store( request )
 	if _record_or_404( store , BUCKET_SCHEDULES , body.schedule_id )[ "sleep" ]:
 		raise Refused( 409 , "a sleep timer is set on the remote" )
 	try:
@@ -387,7 +386,7 @@ def delete_schedule( request: Request , body: SchedulePath ) -> OkReply:
 )
 def restore_schedule( request: Request , body: SchedulePath ) -> Schedule:
 	_restore( request , BUCKET_SCHEDULES , body.schedule_id )
-	store = get_store( request )
+	store = house_store( request )
 	schedules.refresh( store , body.schedule_id )
 	return _schedule( _record_or_404( store , BUCKET_SCHEDULES , body.schedule_id ) )
 
@@ -434,7 +433,7 @@ class AutomationList( Reply ):
 	mcp="automations_list" , read_only=True , enabled=devices_on ,
 )
 def list_automations( request: Request ) -> AutomationList:
-	return AutomationList( automations=[ _automation( each ) for each in house.listed( get_store( request ) , BUCKET_AUTOMATIONS ) ] )
+	return AutomationList( automations=[ _automation( each ) for each in house.listed( house_store( request ) , BUCKET_AUTOMATIONS ) ] )
 
 
 TRIGGER_DEVICE = Annotated[ str , Meta( description="Only on this device. Empty: on any." ) ]
@@ -467,7 +466,7 @@ class CreateAutomation( RequestType ):
 )
 def create_automation( request: Request , body: CreateAutomation ) -> Automation:
 	try:
-		record = automations.create( get_store( request ) , { ** structs.asdict( body ) , "steps": _plain( body.steps ) } , actor_from( request ).user.id )
+		record = automations.create( house_store( request ) , { ** structs.asdict( body ) , "steps": _plain( body.steps ) } , actor_from( request ).user.id )
 	except HouseError as error:
 		raise refusal( error ) from None
 	audit( request , KIND_ADMIN , "automation created" , { "automation_id": record[ "id" ] , "name": record[ "name" ] } )
@@ -500,7 +499,7 @@ class UpdateAutomation( AutomationPath ):
 	mcp="automation_update" , enabled=devices_on ,
 )
 def update_automation( request: Request , body: UpdateAutomation ) -> Automation:
-	store = get_store( request )
+	store = house_store( request )
 	_record_or_404( store , BUCKET_AUTOMATIONS , body.automation_id )
 	try:
 		record = automations.update( store , body.automation_id , { ** structs.asdict( body ) , "steps": _plain( body.steps ) } , body.version )
@@ -541,7 +540,7 @@ class RunAutomation( AutomationPath ):
 	mcp="automation_run" , enabled=devices_on ,
 )
 def run_automation( request: Request , body: RunAutomation ) -> RunReply:
-	record = _record_or_404( get_store( request ) , BUCKET_AUTOMATIONS , body.automation_id )
+	record = _record_or_404( house_store( request ) , BUCKET_AUTOMATIONS , body.automation_id )
 	hub = hub_of( request )
 	return _watch( request , lambda: hub.rules.fire( record , body.device_id ) )
 
@@ -591,7 +590,7 @@ class HistoryPage( Paged ):
 	mcp="history_list" , read_only=True , enabled=devices_on ,
 )
 def list_history( request: Request , body: ListHistory ) -> HistoryPage:
-	records = [ each for each in house.listed( get_store( request ) , BUCKET_HISTORY ) if body.device_id in ( "" , each[ "device_id" ] ) ]
+	records = [ each for each in house.listed( house_store( request ) , BUCKET_HISTORY ) if body.device_id in ( "" , each[ "device_id" ] ) ]
 	records = match_rows( records , body.q , "title" , "artist" , "series" , "app_name" )
 	records.sort( key=lambda each: each[ "started_at" ] , reverse=True )
 	cut = sorted_page( records , body.sort , body.dir , body )

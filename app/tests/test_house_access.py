@@ -3,23 +3,17 @@ nothing. And what an Apple TV is handed for a pasted link."""
 from __future__ import annotations
 
 import unittest
-from unittest import mock
 
 from app.devices.apple import tv_link
 from app.models import users
 from app.models.devices import clean_app
 from app.models.house import HouseError
-from app.routes import devices
 from app.tests.route_support import RoutesTestCase
 
 SCHEDULE = { "name": "Morning" , "time": "07:30" , "days": [ 0 , 2 ] , "zone": "UTC" , "enabled": False , "steps": [ { "type": "wait" , "seconds": 1 } ] }
 
 
 class HouseAccessTest( RoutesTestCase ):
-	def setUp( self ) -> None:
-		super().setUp()
-		self.enterContext( mock.patch.object( devices , "scope_from" , lambda request: devices.hub_of( request ).scope() ) )
-
 	def post( self , cookie: str , path: str , **body: object ) -> tuple[ int , dict ]:
 		return self.call( "POST" , path , cookie=cookie , body={ "csrf_token": self.csrf( cookie ) , **body } )
 
@@ -36,6 +30,28 @@ class HouseAccessTest( RoutesTestCase ):
 		self.assertEqual( self.post( self.user_cookie , "/api/devices/none/rename" , name="Den" )[ 0 ] , 404 )
 		self.assertEqual( self.post( viewer , "/api/devices/none/rename" , name="Den" )[ 0 ] , 403 )
 		self.assertEqual( self.post( viewer , "/api/schedules" , **SCHEDULE )[ 0 ] , 403 )
+
+	def test_every_instance_shares_the_house( self ) -> None:
+		_instance , store , canary = self.second_instance()
+		member = self.session( users.create_user( store , "Mo" , users.ROLE_USER ).id , store )
+		viewer = self.session( users.create_user( store , "Vi" , users.ROLE_VIEWER ).id , store )
+		made = self.post( self.owner_cookie , "/api/schedules" , **SCHEDULE )[ 1 ]
+		for cookie in ( member , viewer , self.control_cookie ):
+			self.assertTrue( self.call( "GET" , "/api/me" , cookie=cookie )[ 1 ][ "devices_enabled" ] )
+			for path in ( "devices" , "devices/found" , "scenes" , "automations" , "history" ):
+				self.assertEqual( self.call( "GET" , "/api/" + path , cookie=cookie )[ 0 ] , 200 , path )
+			self.assertEqual( [ each[ "id" ] for each in self.call( "GET" , "/api/schedules" , cookie=cookie )[ 1 ][ "schedules" ] ] , [ made[ "id" ] ] )
+		self.assertEqual( self.post( viewer , f"/api/schedules/{made['id']}/delete" )[ 0 ] , 403 )
+		# What one deletes another puts back, the owner's too.
+		self.assertEqual( self.post( self.owner_cookie , f"/api/schedules/{made['id']}/delete" )[ 0 ] , 200 )
+		self.assertEqual( self.post( member , f"/api/schedules/{made['id']}/restore" )[ 0 ] , 200 )
+		self.assertEqual( self.post( member , f"/api/schedules/{made['id']}/delete" )[ 0 ] , 200 )
+		self.assertEqual( self.call( "GET" , "/api/schedules" , cookie=self.owner_cookie )[ 1 ][ "schedules" ] , [] )
+		# Nothing else crosses over.
+		self.assertNotIn( canary , str( self.call( "GET" , "/api/admin/users" , cookie=self.owner_cookie )[ 1 ] ) )
+
+	def test_signed_out_there_are_no_devices( self ) -> None:
+		self.assertEqual( self.call( "GET" , "/api/devices" )[ 0 ] , 404 )
 
 
 class LinkTest( unittest.TestCase ):

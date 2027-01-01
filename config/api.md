@@ -6446,7 +6446,7 @@ One of these:
 | `contract` | integer | yes |  | Which version of the portal contract this app speaks: the Portal contract section of the webserver skills' SKILL.md. |
 | `csrf_token` | string | no |  | Browser sessions only. |
 | `description` | string | yes |  | app.description. Empty when there is none. |
-| `devices_enabled` | boolean | yes |  | Whether the house's devices are on, and are this instance's. |
+| `devices_enabled` | boolean | yes |  | Whether the house's devices are on. Every instance shares them. |
 | `display_name` | string | yes |  |  |
 | `files_enabled` | boolean | yes |  | files.enabled: whether the Files screen and routes are on. |
 | `has_password` | boolean | yes |  |  |

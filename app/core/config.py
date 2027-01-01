@@ -304,8 +304,8 @@ SECTIONS: dict[ str , type ] = {
 
 @dataclass( frozen=True )
 class DevicesConfig:
-	"""config.yaml's devices section. instance is the one instance whose
-	people control the devices; empty is the first one (app/devices/)."""
+	"""config.yaml's devices section. instance is the one the devices
+	are kept in, for everyone to share; empty is the first one (app/devices/)."""
 
 	enabled: bool = True
 	instance: str = ""
