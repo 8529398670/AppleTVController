@@ -4768,7 +4768,7 @@ The Apple TV's own setting, for every app that follows it. Where can has caption
 
 Captions on, off or automatic
 
-Changes the Apple TV's own setting, for every app that follows it. Where can has captions. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.
+Changes the Apple TV's own setting, and the captions of what plays now where its app allows it. Where can has captions. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.
 
 |  |  |
 |---|---|

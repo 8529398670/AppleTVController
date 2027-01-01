@@ -24,7 +24,7 @@ from pyatv.interface import AudioListener , BaseConfig , DeviceListener , Keyboa
 from pyatv.protocols.companion.api import MediaControlCommand
 from pyatv.protocols.mrp import messages , protobuf
 
-from app.devices import collection , discovery , prime
+from app.devices import caption_track , collection , discovery , prime
 from app.devices.driver import (
 	IDLE ,
 	KIND_APPLE_TV ,
@@ -241,6 +241,8 @@ class AppleConnection( Connection ):
 		self._playing: dict[ str , Any ] | None = None
 		self._changed , self._lost = changed , lost
 		self._sent: dict[ str , Any ] = {}
+		# The captions last seen on, for turning them on again.
+		self._caption: Any = None
 		self._ears = _Ears( self )
 		info = atv.device_info
 		self.info = { "system": str( info.operating_system.name ) , "version": info.version or "" , "model": info.raw_model or "" }
@@ -397,6 +399,45 @@ class AppleConnection( Connection ):
 
 	async def set_captions( self , setting: str ) -> None:
 		await self._captions( MediaControlCommand.SetCaptionSettings , { CAPTIONS_FIELD: CAPTIONS[ setting ] } )
+		if not await self._choose_captions( setting ):
+			raise DeviceError( "the TV's captions setting is changed, but what plays now did not follow: try again in a moment, or open it again" )
+
+	async def _choose_captions( self , setting: str ) -> bool:
+		"""The same for what plays now, which does not follow the setting once
+		it has started. False when it has captions and refused."""
+		try:
+			items = await self._queue( 1 , includeLanguageOptions=True )
+		except ( DeviceError , TimeoutError ):
+			# Nothing plays, or its app keeps its tracks to itself.
+			return True
+		if not items:
+			return True
+		now = caption_track.showing( items[ 0 ].currentLanguageOptions )
+		self._caption = now or self._caption
+		if setting == "auto":
+			# Refused by a player that has started, and no loss: the setting is made.
+			await self._send_caption( protobuf.CommandInfo_pb2.EnableLanguageOption , caption_track.automatic() )
+			return True
+		if setting == "off":
+			return now is None or await self._send_caption( protobuf.CommandInfo_pb2.DisableLanguageOption , now )
+		if now is not None:
+			# Asking for the one that is on is refused.
+			return True
+		# The list can still be the one from while the film loaded, whose names
+		# are refused: what was on before is then the one that works.
+		wanted = caption_track.best( items[ 0 ].availableLanguageOptions , items[ 0 ].currentLanguageOptions )
+		if wanted is None:
+			return True
+		for track in ( wanted , self._caption ):
+			if track is not None and await self._send_caption( protobuf.CommandInfo_pb2.EnableLanguageOption , track ):
+				return True
+		return False
+
+	async def _send_caption( self , command: int , track: Any ) -> bool:
+		request = messages.command( command )
+		protobuf.extract_inner( request ).options.languageOption = caption_track.archive( track )
+		answer = await _ask( asyncio.wait_for( self._players().protocol.send_and_receive( request ) , QUEUE_SECONDS ) )
+		return protobuf.extract_inner( answer ).handlerReturnStatus == protobuf.HandlerReturnStatus.Success
 
 	async def apps( self ) -> list[ dict[ str , str ] ]:
 		listed = await _ask( self.atv.apps.app_list() )
@@ -437,20 +478,26 @@ class AppleConnection( Connection ):
 		return None if found is None or not found.bytes else ( found.bytes , found.mimetype )
 
 	async def queue( self , count: int ) -> list[ dict[ str , str ] ]:
+		items = await self._queue( count + 1 )
+		rows = [ { "title": each.metadata.title , "artist": each.metadata.trackArtistName , "album": each.metadata.albumName } for each in items[ 1:count + 1 ] ]
+		return [ each for each in rows if each[ "title" ] ]
+
+	async def _queue( self , length: int , **wanted: bool ) -> list[ Any ]:
+		"""What plays now and what follows, as the TV describes them."""
 		players = self._read( self._players )
 		if players is None:
 			raise NotSupportedError()
 		request = messages.create( protobuf.PLAYBACK_QUEUE_REQUEST_MESSAGE )
 		asked = protobuf.extract_inner( request )
 		# 0 is what plays now.
-		asked.location , asked.length , asked.includeMetadata = 0 , count + 1 , True
+		asked.location , asked.length , asked.includeMetadata = 0 , length , True
+		for name , value in wanted.items():
+			setattr( asked , name , value )
 		answer = await _ask( asyncio.wait_for( players.protocol.send_and_receive( request ) , QUEUE_SECONDS ) )
 		try:
-			items = protobuf.extract_inner( answer ).playbackQueue.contentItems
+			return list( protobuf.extract_inner( answer ).playbackQueue.contentItems )
 		except Exception:  # noqa: BLE001 -- an app with no queue answers something else
 			return []
-		rows = [ { "title": each.metadata.title , "artist": each.metadata.trackArtistName , "album": each.metadata.albumName } for each in items[ 1:count + 1 ] ]
-		return [ each for each in rows if each[ "title" ] ]
 
 	async def close( self ) -> None:
 		tasks = self.atv.close()

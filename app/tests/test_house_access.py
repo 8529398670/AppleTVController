@@ -8,7 +8,9 @@ import unittest
 from types import SimpleNamespace
 from unittest import mock
 
-from app.devices import collection
+from pyatv.protocols.mrp import protobuf
+
+from app.devices import caption_track , collection
 from app.devices.apple import AppleConnection , tv_link
 from app.devices import page , prime , spotify , tcm , twitch
 from app.devices.driver import DeviceError , NotSupportedError
@@ -326,6 +328,8 @@ class CaptionsTest( unittest.IsolatedAsyncioTestCase ):
 	def connection( self , answer: dict ) -> tuple[ AppleConnection , mock.AsyncMock ]:
 		sent = mock.AsyncMock( return_value=answer )
 		found = AppleConnection.__new__( AppleConnection )
+		found._caption = None
+		found._queue = mock.AsyncMock( return_value=[] )
 		found.atv = SimpleNamespace( apps=SimpleNamespace( main_instance=SimpleNamespace( api=SimpleNamespace( mediacontrol_command=sent ) ) ) )
 		return found , sent
 
@@ -338,6 +342,50 @@ class CaptionsTest( unittest.IsolatedAsyncioTestCase ):
 				await connection.set_captions( setting )
 				self.assertEqual( sent.await_args.args[ 0 ].value , 13 )
 				self.assertEqual( sent.await_args.args[ 1 ] , { "_mcs": number } )
+
+	async def test_what_plays_follows( self ) -> None:
+		def track( name: str , tag: str = "" , *about: str ) -> protobuf.LanguageOption:
+			return protobuf.LanguageOption( type=1 , languageTag=tag , displayName=name , characteristics=about )
+
+		enable , disable = protobuf.CommandInfo_pb2.EnableLanguageOption , protobuf.CommandInfo_pb2.DisableLanguageOption
+		sound = protobuf.LanguageOption( type=0 , languageTag="en" )
+		plain , spoken , forced = track( "English" , "en-US" ) , track( "CC" , "" , caption_track.SPOKEN ) , track( "Forced" , "en" , caption_track.FORCED )
+		spanish , was = track( "CC" , "es" , caption_track.SPOKEN ) , track( "English" , "eng" )
+		for setting , offered , on , before , refused , sent in (
+			( "on" , [ forced , spanish , plain , spoken ] , None , None , () , [ ( enable , spoken ) ] ) ,
+			( "on" , [ forced , spanish , plain ] , None , None , () , [ ( enable , plain ) ] ) ,
+			( "on" , [ forced ] , None , None , () , [] ) ,
+			( "on" , [ spoken ] , was , None , () , [] ) ,
+			( "on" , [ spoken ] , None , was , ( "CC" , ) , [ ( enable , spoken ) , ( enable , was ) ] ) ,
+			( "off" , [ spoken ] , was , None , () , [ ( disable , was ) ] ) ,
+			( "off" , [ spoken ] , caption_track.automatic() , None , () , [] ) ,
+			( "auto" , [ spoken ] , was , None , ( "" , ) , [ ( enable , caption_track.automatic() ) ] ) ,
+		):
+			with self.subTest( setting=setting , on=on , before=before ):
+				connection , _sent = self.connection( {} )
+				item = protobuf.ContentItem( currentLanguageOptions=[ sound ] + ( [ on ] if on else [] ) )
+				item.availableLanguageOptions.add( languageOptions=offered )
+				connection._queue.return_value = [ item ]
+				connection._caption = before
+				connection._send_caption = mock.AsyncMock( side_effect=lambda _command , wanted: wanted.displayName not in refused )
+				await connection.set_captions( setting )
+				self.assertEqual( [ each.args for each in connection._send_caption.await_args_list ] , sent )
+				connection._send_caption.side_effect = None
+				connection._send_caption.return_value = False
+				if sent and setting != "auto":
+					with self.assertRaises( DeviceError ):
+						await connection.set_captions( setting )
+
+	def test_the_archive_apple_reads( self ) -> None:
+		track = protobuf.LanguageOption( type=1 , characteristics=[ "a.b" ] , displayName="CC" , identifier="--CC" )
+		made = plistlib.loads( caption_track.archive( track ) )
+		objects = made[ "$objects" ]
+		root = objects[ made[ "$top" ][ "root" ].data ]
+		self.assertEqual( objects[ root[ "$class" ].data ][ "$classname" ] , "MRLanguageOption" )
+		self.assertEqual( ( root[ "kMRLanguageOptionType" ] , objects[ root[ "kMRLanguageOptionDisplayName" ].data ] , objects[ root[ "kMRLanguageOptionLanguageTag" ].data ] ) , ( 1 , "CC" , "$null" ) )
+		self.assertEqual( [ objects[ each.data ] for each in objects[ root[ "KMRLanguageOptionCharacteristics" ].data ][ "NS.objects" ] ] , [ "a.b" ] )
+		# The bytes Apple's own code writes for the same track.
+		self.assertEqual( objects[ objects[ root[ "protobuf" ].data ][ "data" ].data ][ "NS.data" ].hex() , "08011a03612e62220243432a042d2d4343" )
 
 	async def test_an_answer_without_the_setting( self ) -> None:
 		for answer in ( {} , { "_c": {} } , { "_c": { "_mcs": 0 } } ):

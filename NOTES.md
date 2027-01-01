@@ -60,7 +60,20 @@ Tested 2026-12-31 on the Family Room Apple TV 4K (gen 3), tvOS 27.3, with pyatv 
 - Companion `_mcc` command 12 asks and 13 sets, with the setting as a number in `_mcs`, beside `_mcc`:
   1 automatic, 2 always on, 3 forced only (off), 4 switches between 2 and 3. 0 is refused.
   Tried on Family Room (tvOS 27.3), 2027-01-01. It answers with nothing playing too.
-- It is the TV's own setting, not the app's. An app that draws its own captions may not follow it.
+- It is the TV's own setting, and not enough by itself: with it on, a film already playing in Tubi showed no
+  captions and kept its track on `__AUTO__`.
+- **The track of what plays** is chosen with MRP commands `EnableLanguageOption` and `DisableLanguageOption`. The
+  tracks are in a playback queue request with `includeLanguageOptions`: `availableLanguageOptions`, type 1 for
+  captions. `languageOption` in the command's options has to be an `NSKeyedArchiver` archive of an
+  `MRLanguageOption`, as `MRLanguageOptionCreateExternalRepresentation` in `MediaRemote.framework` makes. The
+  plain protobuf bytes answer `CommandFailed`, and so does asking for a track that is already on.
+- **The list can be out of date.** While a film loads, Tubi's offers "CC" and "Transcribed". Later the real
+  track is "English" (`eng`), and the first two are refused, though the TV can go on listing them. The app keeps
+  the track it last saw on and tries that too.
+- On, off and automatic in the app (`app/devices/caption_track.py`) change both the setting and the track.
+  Captions seen on screen in Tubi on Family Room, 2027-01-01. `__AUTO__` is refused once a film plays, which
+  leaves its track as it was.
+- During Tubi's ads the film says it is paused, and Play does nothing until they end. OK closed the film.
 - pyatv names both commands and never sends them. The app sends them through pyatv's connection
   (`captions` in `app/devices/apple.py`). `probes/captions.py` does it by hand.
 - **Where the names came from:** macOS has Apple's own side of this protocol, so no traffic had to be

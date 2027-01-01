@@ -477,7 +477,7 @@ class SetCaptions( DevicePath ):
 @route(
 	"POST /api/devices/{device_id}/captions" , summary="Captions on, off or automatic" ,
 	tag="Devices" , feature="devices" , errors=( 409 , ) ,
-	description="Changes the Apple TV's own setting, for every app that follows it. Where can has captions. " + NEEDS ,
+	description="Changes the Apple TV's own setting, and the captions of what plays now where its app allows it. Where can has captions. " + NEEDS ,
 	mcp="device_set_captions" , enabled=devices_on ,
 )
 def set_captions( request: Request , body: SetCaptions ) -> OkReply:
