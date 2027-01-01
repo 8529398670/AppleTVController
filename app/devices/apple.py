@@ -10,6 +10,7 @@ What the probes taught us (NOTES.md) and this file holds to:
 from __future__ import annotations
 
 import asyncio
+import re
 from collections.abc import Awaitable
 from datetime import datetime , timezone
 from typing import Any
@@ -103,11 +104,14 @@ SPEAKER_CAN = frozenset( {
 })
 
 YOUTUBE_HOSTS = frozenset( { "youtube.com" , "www.youtube.com" , "m.youtube.com" , "music.youtube.com" } )
+HULU_HOSTS = frozenset( { "hulu.com" , "www.hulu.com" } )
+# /series/the-bear-05eb6a8e-...: the name is for people, the id is what counts.
+_HULU_TITLE = re.compile( r"/(series|movie|watch)/(?:[^/]*-)?([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})/?" )
 
 
 def tv_link( app: str ) -> str:
-	"""A YouTube link the way its Apple TV app takes it: that one answers only
-	to its own scheme, and refuses the web address people copy."""
+	"""A YouTube or Hulu link the way its Apple TV app takes it: those answer
+	only to their own schemes, and refuse the web address people copy."""
 	try:
 		parts = urlsplit( app )
 		host = ( parts.hostname or "" ).lower()
@@ -115,6 +119,9 @@ def tv_link( app: str ) -> str:
 		return app
 	if parts.scheme.lower() not in ( "http" , "https" ):
 		return app
+	if host in HULU_HOSTS:
+		title = _HULU_TITLE.fullmatch( parts.path )
+		return f"hulu://{title[ 1 ]}/{title[ 2 ]}" if title else app
 	query = f"&{parts.query}" if parts.query else ""
 	if host == "youtu.be" and parts.path.strip( "/" ):
 		return f"youtube://www.youtube.com/watch?v={parts.path.strip( '/' )}{query}"

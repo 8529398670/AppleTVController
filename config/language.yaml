@@ -1260,7 +1260,7 @@ remote:
   link_sound_same: "Sound as it is now"
   link_sound_all: "Every HomePod"
   link_sound_everywhere: "Every HomePod and TV"
-  link_help: "YouTube, Netflix, Disney+, Prime Video, Apple Music, Spotify, a Twitch channel, or any web address or app link that an app on the TV opens. The TV may ask first: press OK to open it. Send it once, or it asks twice. HomePods cannot open links themselves, so the TV plays it through them."
+  link_help: "YouTube, Netflix, Disney+, Prime Video, Hulu, Apple Music, Spotify, a Twitch channel, or any web address or app link that an app on the TV opens. The TV may ask first: press OK to open it. Send it once, or it asks twice. HomePods cannot open links themselves, so the TV plays it through them."
   link_submit: "Open"
 
 # The Now playing card on the Remote screen (static/js/now_playing.js).

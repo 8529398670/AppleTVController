@@ -254,6 +254,9 @@ class LinkTest( unittest.TestCase ):
 			( "https://music.apple.com/us/album/x/1?i=2" , "https://music.apple.com/us/album/x/1?i=2" ) ,
 			( "music.apple.com/us/album/x/1" , "https://music.apple.com/us/album/x/1" ) ,
 			( "spotify:track:1" , "spotify:track:1" ) ,
+			( "https://www.hulu.com/series/the-bear-05eb6a8e-90ed-4947-8c0b-e6536cbddd5f?x=1" , "hulu://series/05eb6a8e-90ed-4947-8c0b-e6536cbddd5f" ) ,
+			( "hulu.com/watch/05eb6a8e-90ed-4947-8c0b-e6536cbddd5f" , "hulu://watch/05eb6a8e-90ed-4947-8c0b-e6536cbddd5f" ) ,
+			( "https://www.hulu.com/hub/home" , "https://www.hulu.com/hub/home" ) ,
 			( "com.netflix.Netflix" , "com.netflix.Netflix" ) ,
 		):
 			with self.subTest( pasted ):

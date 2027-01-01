@@ -59,6 +59,12 @@ Tested 2026-12-31 on the Family Room Apple TV 4K (gen 3), tvOS 27.3, with pyatv 
   profiles are in a row: here 4, then "Link Profile" and "Add Profile".
 - Prime Video refuses `www.primevideo.com/detail/ID` and takes `app.primevideo.com/detail?gti=ID`.
   Its profiles are a vertical list. It reports that it plays (a preview too), but no title.
+- **Every new link pattern:** expect "Open or Cancel" the first time a scheme such as `hulu://` is
+  used on a TV, and press OK on it before anything else. Count that OK before the one for the
+  profile. Probably remembered after the first time, which is not confirmed.
+- The screensaver takes the first press. Wake the TV before counting presses.
+- Hulu refuses `https://www.hulu.com/series/ID` and takes `hulu://series/ID`, which opens the
+  title's page after its profiles (a vertical list).
 - The TV asks "Open or Cancel" for a link; OK opens it, Back cancels. Two links in a row stack two prompts.
 - A wrong PIN ends the pairing, so the app asks the TV for a new one.
 - **language.yaml:** a key named `on` or `off` has to be quoted, or YAML reads it as true or false.
