@@ -49,6 +49,10 @@ Tested 2026-12-31 on the Family Room Apple TV 4K (gen 3), tvOS 27.3, with pyatv 
 - Without AirPods, Family Room offers volume up and down but no exact volume, as above.
 - YouTube sends a title, channel and position, but no artwork. Its app refuses https links and
   takes `youtube://` ones, so the app rewrites them (`tv_link` in `app/devices/apple.py`).
+- Spotify's app refuses every link tried ("Open URL failed"), signed in or not, from Home or not:
+  `spotify:`, `spotify://`, `spotify:album:ID`, `spotify:?uri=spotify:album:ID&play=true` and the web
+  address. Its search page puts the kind that fits best right after All, and reorders the rest.
+  Typing a playlist's id or `spotify:playlist:ID` there does not find it.
 - The TV asks "Open or Cancel" for a link; OK opens it, Back cancels. Two links in a row stack two prompts.
 - A wrong PIN ends the pairing, so the app asks the TV for a new one.
 - **language.yaml:** a key named `on` or `off` has to be quoted, or YAML reads it as true or false.

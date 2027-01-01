@@ -8,7 +8,7 @@ import asyncio
 from typing import TYPE_CHECKING , Any
 
 from app.core.db import BUCKET_SCENES
-from app.devices import twitch
+from app.devices import spotify , twitch
 from app.devices.driver import IDLE , PLAYING , DeviceError , NotConnectedError , NotSupportedError
 from app.models import automations , house
 from app.models import webhooks as webhook_models
@@ -47,6 +47,8 @@ async def _ready( link: "Link" , ability: str ) -> None:
 def _seconds( step: Step ) -> float:
 	if step[ "type" ] == "app" and twitch.channel( step[ "app" ] ):
 		return READY_SECONDS + twitch.WATCH_SECONDS
+	if step[ "type" ] == "app" and spotify.item( step[ "app" ] ):
+		return READY_SECONDS + spotify.WATCH_SECONDS
 	return STEP_SECONDS + step.get( "fade" , 0 )
 
 
@@ -68,7 +70,7 @@ async def _step( hub: "Hub" , link: "Link" , step: Step ) -> None:
 		await link.set_speakers( step[ "speakers" ] )
 	elif kind == "app":
 		await _ready( link , "launch" )
-		if twitch.channel( step[ "app" ] ):
+		if twitch.channel( step[ "app" ] ) or spotify.item( step[ "app" ] ):
 			await link.launch( step[ "app" ] , [] )
 		else:
 			await hub.connection( link.id ).launch( step[ "app" ] )

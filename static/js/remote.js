@@ -356,12 +356,15 @@ const Remote = {
 				if ( !link ) { input.focus(); return; }
 				const id = Dom.get( "remote-link-device" ).value;
 				const channel = this.twitchChannel( link );
+				const spotify = this.isSpotify( link );
+				if ( spotify ) Dom.toast( House.fill( "remote.link_spotify" , { device: House.deviceName( id ) } ) , "ok" );
 				if ( channel ) Dom.toast( House.fill( "remote.link_twitch" , { channel: channel , device: House.deviceName( id ) } ) , "ok" );
 				try {
 					await Api.deviceDo( id , "launch" , { app: link , speakers: sound.value ? [ sound.value ] : [] , shuffle: Dom.get( "remote-link-shuffle" ).checked } );
 					input.value = "";
 					this.chooseLinkSound();
 					if ( channel ) { Dom.toast( House.fill( "remote.link_twitch_done" , { channel: channel , device: House.deviceName( id ) } ) , "ok" ); return; }
+					if ( spotify ) { Dom.toast( House.fill( "remote.link_spotify_done" , { device: House.deviceName( id ) } ) , "ok" ); return; }
 					const words = { device: House.deviceName( id ) , speakers: sound.selectedOptions[ 0 ].textContent };
 					Dom.toast( House.fill( sound.value ? "remote.link_sent_to" : "remote.link_sent" , words ) , "ok" );
 				} catch ( error ) { Dom.toast( Dom.worded( error ) , "error" ); }
@@ -433,6 +436,11 @@ const Remote = {
 	twitchChannel( link ) {
 		const found = /(?:^|[/.\s])twitch\.tv\/(\w{2,25})\/?(?:[?#\s]|$)/i.exec( link );
 		return found ? found[ 1 ] : "";
+	},
+
+	// For the words only, like twitchChannel: app/devices/spotify.py decides.
+	isSpotify( link ) {
+		return /(?:^spotify:|(?:open|play)\.spotify\.com\/).*(?:album|artist|episode|playlist|show|track)[:/]\w{22}/i.test( link );
 	},
 
 	// ---- what it shows ----

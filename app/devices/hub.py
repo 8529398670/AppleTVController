@@ -28,7 +28,7 @@ from urllib.parse import urlsplit
 from app.core import changes , config_live , instances , logs , webhooks
 from app.core.db import BUCKET_DEVICES , Record , Store
 from app.core.graceful import run_abandonable
-from app.devices import recorder , rules , twitch
+from app.devices import recorder , rules , spotify , twitch
 from app.devices.apple import AppleDriver
 from app.devices.discovery import Discovery
 from app.devices.driver import (
@@ -126,6 +126,14 @@ def opens_music( app: str ) -> bool:
 	except ValueError:
 		return False
 	return host in MUSIC_HOSTS and not MUSIC_PAGES.isdisjoint( parts.path.split( "/" ) )
+
+
+def walk_seconds( app: str ) -> float:
+	"""How long a link takes that is opened with the remote's buttons, and 0
+	for everything a TV opens itself."""
+	if twitch.channel( app ):
+		return twitch.WATCH_SECONDS
+	return spotify.WATCH_SECONDS if spotify.item( app ) else 0
 
 
 class Link:
@@ -247,19 +255,24 @@ class Link:
 		"""Open an app or a link, with its sound on those speakers from the
 		start. None given leaves the sound where it is."""
 		if self._walking:
-			raise NotSupportedError( "it is still opening a Twitch channel" )
-		channel = twitch.channel( app )
-		if channel:
+			raise NotSupportedError( "it is still opening another link" )
+		before = self._playing_from()
+		channel , item = twitch.channel( app ) , spotify.item( app )
+		if channel or item:
 			self._walking = True
 			try:
 				await self._wake_up()
 				if speakers:
 					await self.set_speakers( speakers )
-				await twitch.watch( self , channel )
+				if item:
+					await spotify.watch( self , *item )
+				else:
+					await twitch.watch( self , channel )
 			finally:
 				self._walking = False
+			if shuffle and item:
+				self.hub.spawn( self._shuffle_when_started( before ) )
 			return
-		before = self._playing_from()
 		if speakers:
 			await self._wake_up()
 			await self.set_speakers( speakers )

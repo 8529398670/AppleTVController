@@ -9,8 +9,8 @@ from unittest import mock
 
 from app.devices import collection
 from app.devices.apple import tv_link
-from app.devices import twitch
-from app.devices.driver import NotSupportedError
+from app.devices import spotify , twitch
+from app.devices.driver import DeviceError , NotSupportedError
 from app.devices.hub import Link , opens_music
 from app.core.db import BUCKET_DEVICES
 from app.models import house , users
@@ -129,6 +129,62 @@ class WholeHouseTest( unittest.IsolatedAsyncioTestCase ):
 					self.assertFalse( any( str( each ).startswith( "type" ) for each in done ) )
 			self.assertEqual( done[ :3 ] , [ "menu" , "home" , "tv.twitch" ] )
 			self.assertFalse( link._walking )
+
+	def test_what_is_a_spotify_link( self ) -> None:
+		spotify_id = "2lIZef4lzdvZkiiCzvPKj7"
+		for link , kind in (
+			( f"https://open.spotify.com/album/{spotify_id}?si=x" , "album" ) , ( f"https://open.spotify.com/intl-de/track/{spotify_id}" , "track" ) ,
+			( f"https://open.spotify.com/user/someone/playlist/{spotify_id}" , "playlist" ) , ( f"spotify:artist:{spotify_id}" , "artist" ) , ( f"spotify://show/{spotify_id}" , "show" ) ,
+		):
+			self.assertEqual( spotify.item( link ) , ( kind , spotify_id ) , link )
+		for link in ( "https://open.spotify.com/search" , "spotify:track:1" , "com.spotify.client" , f"https://notspotify.com/album/{spotify_id}" , f"https://open.spotify.com/album/{spotify_id}x" ):
+			self.assertIsNone( spotify.item( link ) , link )
+
+	def test_what_spotify_is_searched_for( self ) -> None:
+		pages = [ '{"title": "BRAT"}' , '<meta property="og:description" content="Charli xcx · Album · 2024"/>' ]
+		with mock.patch.object( spotify , "_get" , side_effect=pages ):
+			self.assertEqual( spotify.look_up( "album" , "x" ) , "BRAT Charli xcx" )
+		with mock.patch.object( spotify , "_get" , side_effect=[ '{"title": "Today"}' ] ):
+			self.assertEqual( spotify.look_up( "playlist" , "x" ) , "Today" )
+		with mock.patch.object( spotify , "_get" , side_effect=OSError ) , self.assertRaises( DeviceError ):
+			spotify.look_up( "album" , "x" )
+
+	async def test_a_spotify_link_is_searched_for( self ) -> None:
+		for opens in ( True , False ):
+			done: list[ str ] = []
+			link = Link.__new__( Link )
+			link.record , link.state = { "id": "tv" } , { "power": True , "can": [] , "playing": None , "app": None , "typing": False }
+
+			async def press( button: str , _action: str , done: list[ str ] = done , link: Link = link , opens: bool = opens ) -> None:
+				done.append( button )
+				if button == "select":
+					link.state[ "typing" ] = opens and done.count( "select" ) == 1
+					if done.count( "select" ) == 4:
+						link.state.update( app={ "id": spotify.APP } , playing={ "state": "playing" , "title": "360" , "artist": "Charli xcx" } )
+
+			connection = SimpleNamespace( press=press , launch=mock.AsyncMock( side_effect=done.append ) , write_text=mock.AsyncMock( side_effect=lambda text , _mode , done=done: done.append( "type " + text ) ) , text=mock.AsyncMock( return_value="BRAT Charli xcx" ) )
+			link.hub = SimpleNamespace( connection=lambda _id , connection=connection: connection )  # type: ignore[assignment]
+			with mock.patch.multiple( spotify , look_up=lambda *_item: "BRAT Charli xcx" , KEYBOARD_SECONDS=0 , RESULT_SECONDS=0 , PLAY_SECONDS=0.1 ) , mock.patch( "app.devices.spotify.asyncio.sleep" , mock.AsyncMock() ):
+				if opens:
+					await link.launch( "https://open.spotify.com/album/2lIZef4lzdvZkiiCzvPKj7" , [] )
+					typed = done.index( "type BRAT Charli xcx" )
+					self.assertEqual( done[ typed + 1: ] , [ "down" , *[ "left" ] * spotify.FILTERS , "right" , "select" , "down" , *[ "left" ] * 7 , "select" , "select" ] )
+				else:
+					with self.assertRaises( NotSupportedError ):
+						await link.launch( "https://open.spotify.com/album/2lIZef4lzdvZkiiCzvPKj7" , [] )
+					self.assertFalse( any( each.startswith( "type" ) for each in done ) )
+			self.assertEqual( done[ :15 ] , [ spotify.APP , *[ "up" ] * 5 , *[ "right" ] * 6 , "left" , "left" , "select" ] )
+			self.assertEqual( done.count( "menu" ) , 0 if opens else spotify.SEARCH_TRIES - 1 )
+			self.assertFalse( link._walking )
+
+	async def test_a_spotify_link_that_starts_nothing_says_so( self ) -> None:
+		link = Link.__new__( Link )
+		link.record = { "id": "tv" }
+		link.state = { "power": True , "can": [] , "app": { "id": spotify.APP } , "playing": { "state": "playing" , "title": "Old" , "artist": "Same" } , "typing": True }
+		connection = SimpleNamespace( press=mock.AsyncMock() , launch=mock.AsyncMock() , write_text=mock.AsyncMock() , text=mock.AsyncMock( return_value="x" ) )
+		link.hub = SimpleNamespace( connection=lambda _id: connection )  # type: ignore[assignment]
+		with mock.patch.multiple( spotify , look_up=lambda *_item: "x" , RESULT_SECONDS=0 , PLAY_SECONDS=0 ) , mock.patch( "app.devices.spotify.asyncio.sleep" , mock.AsyncMock() ) , self.assertRaises( NotSupportedError ):
+			await link.launch( "https://open.spotify.com/playlist/2lIZef4lzdvZkiiCzvPKj7" , [] )
 
 	async def test_shuffle_waits_for_the_new_list( self ) -> None:
 		done: list[ object ] = []

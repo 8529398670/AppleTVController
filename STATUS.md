@@ -31,6 +31,11 @@ scripts/run.sh                # or run it without Docker (its own, separate data
   meanwhile. It also works as an app step in a scene. The steps, and what to change when Twitch
   moves its menu, are at the top of `app/devices/twitch.py`. A stream's sound stays on its TV
   unless a sound was chosen, so music on the HomePods goes on.
+- A Spotify link (album, artist, track, playlist, show or episode) works the same way, because
+  Spotify's Apple TV app refuses every link too: its name is looked up on Spotify's public pages,
+  typed into Spotify's search, and the first result played. It takes about 40 to 50 seconds. The TV
+  cannot be given the exact id, so a playlist with a common name can turn out to be another one,
+  one named with only an emoji is not found, and a private playlist cannot be looked up. The steps are at the top of `app/devices/spotify.py`.
 - Back up `data/` and `config/secret.key` together. The pairing keys are in there, encrypted.
 - docker-autodeploy deploys every push. After a change to the `docker:` settings or
   `server.public_url`, it stops until `docker/run.sh --accept-docker-changes` is run once in
@@ -57,14 +62,16 @@ scripts/run.sh                # or run it without Docker (its own, separate data
   starts a station instead of the album
 - A second TV joining the music: about 0.7 s apart and no drift. Lyrics showed on both TVs once
   Music had played on Family Room; before that the one that joined showed album art
+- Spotify on Family Room: a playlist link and a track link, each searched for and played (2027-01-01)
 - Twitch on Family Room: searching for a channel and opening its stream (2027-01-01)
 
 ### Not tried on a real device yet
 
 - Panned sound of our own on a HomePod pair
 - Volume buttons on a TV without AirPods: accepted, but the TV does not say its level
-- Links for apps other than YouTube, Apple Music and Twitch (YouTube sends no artwork)
-- Twitch on Master Bedroom
+- Links for apps other than YouTube, Apple Music, Twitch and Spotify (YouTube sends no artwork)
+- Twitch and Spotify on Master Bedroom
+- Spotify links to an artist, a show or an episode
 - Double press and hold, screensaver, guide and channel buttons
 - Webhooks, and schedules on a real device
 
