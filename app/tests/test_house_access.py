@@ -2,6 +2,7 @@
 nothing. And what an Apple TV is handed for a pasted link."""
 from __future__ import annotations
 
+import json
 import plistlib
 import unittest
 from types import SimpleNamespace
@@ -9,7 +10,7 @@ from unittest import mock
 
 from app.devices import collection
 from app.devices.apple import tv_link
-from app.devices import page , prime , spotify , twitch
+from app.devices import page , prime , spotify , tcm , twitch
 from app.devices.driver import DeviceError , NotSupportedError
 from app.devices.hub import Link , opens_music
 from app.core.db import BUCKET_DEVICES
@@ -38,6 +39,41 @@ class HouseAccessTest( RoutesTestCase ):
 		self.assertEqual( self.post( self.user_cookie , "/api/devices/none/rename" , name="Den" )[ 0 ] , 404 )
 		self.assertEqual( self.post( viewer , "/api/devices/none/rename" , name="Den" )[ 0 ] , 403 )
 		self.assertEqual( self.post( viewer , "/api/schedules" , **SCHEDULE )[ 0 ] , 403 )
+
+	def test_the_films_on_tcm( self ) -> None:
+		def film( number: int , title: str , genre: str , end: str = "2099-01-01T00:00:00Z" ) -> dict:
+			return { "pageAlias": { "pagePath": f"/watchtcm/titles/{number}" } , "title": { "full": title } , "releaseYear": 1940 + number , "releaseDate": f"{1940 + number}-01-01" , "genres": [ genre ] , "offeringDates": { "startDate": f"2027-01-0{number}T00:00:00Z" , "endDate": end } }
+
+		made = [ film( 3 , "Zulu" , "War" ) , film( 2 , "adam's Rib" , "Comedy" ) , film( 1 , "Gone" , "War" , "2000-01-01T00:00:00Z" ) , {} ]
+		answer = mock.MagicMock()
+		answer.__enter__.return_value.read.return_value = json.dumps( { "data": { "search": made } } ).encode()
+		clock = mock.Mock( return_value=1000.0 )
+
+		def ids( query: str = "" ) -> list[ str ]:
+			status , said = self.call( "GET" , "/api/tcm/films" + query , cookie=self.user_cookie )
+			self.assertEqual( status , 200 , said )
+			self.assertEqual( said[ "total" ] , len( said[ "films" ] ) )
+			return [ each[ "id" ] for each in said[ "films" ] ]
+
+		with mock.patch.object( tcm , "FILMS" , tcm.Films() ) , mock.patch.object( tcm.time , "monotonic" , clock ) , mock.patch.object( tcm.urllib.request , "urlopen" , side_effect=OSError ) as asked:
+			self.assertEqual( self.call( "GET" , "/api/tcm/films" , cookie=self.user_cookie )[ 0 ] , 409 )
+			asked.side_effect = None
+			asked.return_value = answer
+			asked.reset_mock()
+			self.assertEqual( ids() , [ "3" , "2" ] )
+			self.assertEqual( ids( "?sort=a_to_z" ) , [ "2" , "3" ] )
+			self.assertEqual( ids( "?sort=old_to_new" ) , [ "2" , "3" ] )
+			self.assertEqual( ids( "?genre=comedy" ) , [ "2" ] )
+			self.assertEqual( ids( "?q=ZUL" ) , [ "3" ] )
+			self.assertEqual( asked.call_count , 1 )
+			# An hour on it asks again, and keeps what it had when nothing comes.
+			clock.return_value += tcm.KEEP_SECONDS
+			asked.side_effect = OSError
+			self.assertEqual( ids() , [ "3" , "2" ] )
+			self.assertEqual( ids() , [ "3" , "2" ] )
+			self.assertEqual( asked.call_count , 2 )
+			# Signed out, there is nothing here, as for every route of the house.
+			self.assertEqual( self.call( "GET" , "/api/tcm/films" )[ 0 ] , 404 )
 
 	def test_every_instance_shares_the_house( self ) -> None:
 		_instance , store , canary = self.second_instance()

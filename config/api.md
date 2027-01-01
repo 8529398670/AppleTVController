@@ -23,6 +23,7 @@ This file is generated: do not edit it. Change the docs next to the handlers and
 - [Instances](#instances)
 - [Scenes](#scenes)
 - [Schedules](#schedules)
+- [TCM](#tcm)
 - [Schemas](#schemas)
 
 ## Calling the API
@@ -6215,6 +6216,47 @@ One deleted in the last few minutes. What it missed meanwhile stays missed.
 **Reply 200**: Success
 
 [`Schedule`](#schedule).
+
+## TCM
+
+| Method | Path | Summary | Who may call |
+|---|---|---|---|
+| GET | [`/api/tcm/films`](#get-apitcmfilms) | The films on Watch TCM now | browser session or API key, anyone signed in |
+
+### GET /api/tcm/films
+
+The films on Watch TCM now
+
+The list changes all the time. It is kept for an hour, and the last one is given while TCM does not answer. Answers 409 when there is none yet.
+
+|  |  |
+|---|---|
+| Who may call | browser session or API key, anyone signed in |
+| MCP tool | [`tcm_films`](mcp.md#tcm_films) |
+| Errors | 400, 401, 404, 409, 429, 503 |
+
+**Parameters**
+
+| Name | In | Type | Required | Limits | Description |
+|---|---|---|---|---|---|
+| `q` | query | string | no |  | Keep films whose title contains this, in any case. |
+| `genre` | query | string | no |  | Keep films of this genre, in any case: Comedy, Noir, Western. |
+| `sort` | query | string | no | one of `recently_added`, `expiring_soon`, `new_to_old`, `old_to_new`, `a_to_z`, `z_to_a`; default `recently_added` | The same orders as the TCM app's menu, which opens with recently_added. |
+
+**Reply 200**: Success
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `films` | array of object | yes |  |  |
+| `films[].added_at` | string (date-time) | yes |  |  |
+| `films[].expires_at` | string (date-time) | yes |  | When TCM takes it down. |
+| `films[].genres` | array of string | yes |  |  |
+| `films[].id` | string | yes |  | TCM's id for it. |
+| `films[].title` | string | yes |  |  |
+| `films[].url` | string | yes |  | Its page on tcm.com. |
+| `films[].year` | integer or null | yes |  |  |
+| `total` | integer | yes |  |  |
+| `updated_at` | string (date-time) | yes |  | When TCM was last asked. Older than an hour when it is not answering. |
 
 ## Schemas
 

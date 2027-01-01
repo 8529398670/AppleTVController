@@ -68,8 +68,7 @@ Tested 2026-12-31 on the Family Room Apple TV 4K (gen 3), tvOS 27.3, with pyatv 
   no form tried opened a film, with the app closed first for `titles/ID`, `watchtcm/titles/ID` and `title/ID`.
   `https://www.tcm.com/watchtcm/films` lists the current films (156 on 2027-01-01), and its first ones
   are in the same order as on the TV, in rows that look five wide. tcm.com answers scripts with 403.
-  `https://wme-gep-graphql-prod.wme-digital.com/graphql` answers them, and has the TV schedule; whether
-  it has the film list is not known.
+  The service behind it does answer scripts: README.md has how to ask it, and the way to a film on the TV.
 - Tubi takes its web address as it is: `https://tubitv.com/movies/ID/name` opens the title's page.
 - Peacock takes `https://www.peacocktv.com/deeplink?deeplinkData=` and url-encoded JSON:
   `{"pvid":"ID","type":"PROGRAMME","action":"PLAY"}`. The ID ends the web address of a movie or an

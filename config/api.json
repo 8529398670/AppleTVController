@@ -22224,6 +22224,154 @@
       },
       "x-feature": "devices"
     },
+    "/api/tcm/films": {
+      "get": {
+        "description": "The list changes all the time. It is kept for an hour, and the last one is given while TCM does not answer. Answers 409 when there is none yet.",
+        "operationId": "get_api_tcm_films",
+        "parameters": [
+          {
+            "description": "Keep films whose title contains this, in any case.",
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Keep films of this genre, in any case: Comedy, Noir, Western.",
+            "in": "query",
+            "name": "genre",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The same orders as the TCM app's menu, which opens with recently_added.",
+            "in": "query",
+            "name": "sort",
+            "schema": {
+              "default": "recently_added",
+              "enum": [
+                "recently_added",
+                "expiring_soon",
+                "new_to_old",
+                "old_to_new",
+                "a_to_z",
+                "z_to_a"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "films": {
+                      "items": {
+                        "properties": {
+                          "added_at": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "expires_at": {
+                            "description": "When TCM takes it down.",
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "genres": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
+                          "id": {
+                            "description": "TCM's id for it.",
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "description": "Its page on tcm.com.",
+                            "type": "string"
+                          },
+                          "year": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "added_at",
+                          "expires_at",
+                          "genres",
+                          "id",
+                          "title",
+                          "url",
+                          "year"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "total": {
+                      "type": "integer"
+                    },
+                    "updated_at": {
+                      "description": "When TCM was last asked. Older than an hour when it is not answering.",
+                      "format": "date-time",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "films",
+                    "total",
+                    "updated_at"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "The films on Watch TCM now",
+        "tags": [
+          "TCM"
+        ]
+      },
+      "x-feature": "devices"
+    },
     "/api/team": {
       "get": {
         "description": "People with an active account, a page at a time: id and display name.",
@@ -22570,6 +22718,9 @@
     },
     {
       "name": "Schedules"
+    },
+    {
+      "name": "TCM"
     }
   ]
 }

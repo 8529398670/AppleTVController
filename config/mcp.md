@@ -128,6 +128,7 @@ Every tool POST /mcp offers. Written by scripts/api_docs.sh from the registered 
 | [`set_shortcuts`](#set_shortcuts) | [`POST /api/account/shortcuts`](api.md#post-apiaccountshortcuts) | any key | Change your keyboard shortcuts |
 | [`set_theme`](#set_theme) | [`POST /api/account/theme`](api.md#post-apiaccounttheme) | any key | Pick your theme |
 | [`set_themes`](#set_themes) | [`POST /api/account/themes`](api.md#post-apiaccountthemes) | any key | Replace your own themes |
+| [`tcm_films`](#tcm_films) | [`GET /api/tcm/films`](api.md#get-apitcmfilms) | any key | The films on Watch TCM now |
 | [`whoami`](#whoami) | [`GET /api/me`](api.md#get-apime) | any key | Who am I |
 
 ## admin_cancel_login_link
@@ -2302,6 +2303,24 @@ Replace your whole list of color themes (1 to 40) and pick the one you use. them
 | `themes[].overrides` | map of string | no |  | Worked-out colors replaced by name: text, accent, accentFg, accentText, second, secondFg, secondText, link, navLink, background, surface, nested, chrome, bar (the bar across the top), barText, info, infoBorder, border, rowOdd and rowEven (alternating table rows), and for each button variant V (Secondary, Success, Danger, Warning, Info, Light, Dark) btnV, btnVFg and btnVText. Leaving one out puts the readable color back. |
 | `themes[].second` | string | yes |  | Says where you are: active nav item, headings, info. |
 | `themes[].surface` | string | no |  | Cards. Left out: the mode's own. |
+
+## tcm_films
+
+The list changes all the time. It is kept for an hour, and the last one is given while TCM does not answer. Answers 409 when there is none yet.
+
+|  |  |
+|---|---|
+| Route | [`GET /api/tcm/films`](api.md#get-apitcmfilms) |
+| Read only | yes |
+| Destructive | no |
+
+**Arguments**
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `genre` | string | no |  | Keep films of this genre, in any case: Comedy, Noir, Western. |
+| `q` | string | no |  | Keep films whose title contains this, in any case. |
+| `sort` | string | no | one of `recently_added`, `expiring_soon`, `new_to_old`, `old_to_new`, `a_to_z`, `z_to_a`; default `recently_added` | The same orders as the TCM app's menu, which opens with recently_added. |
 
 ## whoami
 

@@ -5480,6 +5480,46 @@
         "destructiveHint": false,
         "openWorldHint": false,
         "readOnlyHint": true,
+        "title": "The films on Watch TCM now"
+      },
+      "description": "The list changes all the time. It is kept for an hour, and the last one is given while TCM does not answer. Answers 409 when there is none yet.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "genre": {
+            "description": "Keep films of this genre, in any case: Comedy, Noir, Western.",
+            "type": "string"
+          },
+          "q": {
+            "description": "Keep films whose title contains this, in any case.",
+            "type": "string"
+          },
+          "sort": {
+            "default": "recently_added",
+            "description": "The same orders as the TCM app's menu, which opens with recently_added.",
+            "enum": [
+              "recently_added",
+              "expiring_soon",
+              "new_to_old",
+              "old_to_new",
+              "a_to_z",
+              "z_to_a"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "tcm_films",
+      "route": "GET /api/tcm/films",
+      "title": "The films on Watch TCM now"
+    },
+    {
+      "adminOnly": false,
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true,
         "title": "Who am I"
       },
       "description": "The account this API key belongs to, the role it acts with (role -- never higher than the key's own scope), and the account's own role.",
