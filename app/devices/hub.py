@@ -71,6 +71,11 @@ FADE_TICK_SECONDS = 0.25
 OWN_SPEAKERS = "self"
 # Every HomePod on the network, where a list of speakers is asked for.
 ALL_HOMEPODS = "homepods"
+# The same, and every other Apple TV.
+EVERYWHERE = "everywhere"
+# How long a link asked to be shuffled has to start playing: the TV may want
+# an OK first.
+SHUFFLE_SECONDS = 90
 # A TV that was just switched on is given this long to take a link.
 WAKE_SECONDS = 10.0
 # Several changes arriving together are one nudge to the open pages.
@@ -186,39 +191,41 @@ class Link:
 		await self.hub.connection( self.id ).set_volume( level )
 
 	def speakers( self ) -> list[ dict[ str , Any ] ]:
-		"""What it can play through: itself, and every HomePod on the network,
-		a stereo pair being one."""
+		"""What it can play through: itself, every HomePod on the network, a
+		stereo pair being one, and the other Apple TVs, which then show what
+		plays."""
 		heard = self.hub.discovery
 		mine = heard.found.get( self.record[ "identifier" ] )
 		ids = { each[ "id" ].upper() for each in self.state[ "outputs" ] }
 		together = mine.playing_with if mine is not None else ""
 		rows: list[ dict[ str , Any ] ] = []
 		for each in heard.listed():
-			if each.kind != KIND_HOMEPOD or not each.present:
+			if not each.present or each.id == self.record[ "identifier" ]:
 				continue
 			halves = [ one for one in heard.found.values() if one.group_id == each.group_id ] if each.group_id else [ each ]
 			rows.append( {
-				"id": each.group_id or each.id , "name": each.group_name or each.name ,
+				"id": each.group_id or each.id , "name": each.group_name or each.name , "kind": each.kind ,
 				# The TV does not list them all; what they announce does.
 				"on": any( one.output_id in ids or ( together != "" and one.playing_with == together ) for one in halves ) ,
 				"outputs": [ one.output_id for one in halves if one.output_id ] ,
 			})
 		own = mine.output_id if mine is not None else ""
-		return [ { "id": OWN_SPEAKERS , "name": self.name , "on": own in ids or not any( each[ "on" ] for each in rows ) , "outputs": [ own ] if own else [] } , *rows ]
+		return [ { "id": OWN_SPEAKERS , "name": self.name , "kind": self.record[ "kind" ] , "on": own in ids or not any( each[ "on" ] for each in rows ) , "outputs": [ own ] if own else [] } , *rows ]
 
 	async def set_speakers( self , wanted: list[ str ] ) -> None:
 		rows = { each[ "id" ]: each for each in self.speakers() }
-		if ALL_HOMEPODS in wanted:
-			wanted = [ key for key , each in rows.items() if key != OWN_SPEAKERS and each[ "outputs" ] ]
+		if ALL_HOMEPODS in wanted or EVERYWHERE in wanted:
+			wanted = [ key for key , each in rows.items() if each[ "outputs" ] and ( EVERYWHERE in wanted or each[ "kind" ] == KIND_HOMEPOD ) ]
 			if not wanted:
 				raise NotSupportedError( "no HomePod is on the network right now" )
 		if not wanted or any( each not in rows or not rows[ each ][ "outputs" ] for each in wanted ):
 			raise NotSupportedError( "one of those speakers is not on the network right now" )
 		await self.hub.connection( self.id ).set_outputs( [ one for each in wanted for one in rows[ each ][ "outputs" ] ] )
 
-	async def launch( self , app: str , speakers: list[ str ] ) -> None:
+	async def launch( self , app: str , speakers: list[ str ] , shuffle: bool = False ) -> None:
 		"""Open an app or a link, with its sound on those speakers from the
 		start. None given leaves the sound where it is."""
+		before = self._playing_from()
 		if speakers:
 			if self.state[ "power" ] is False and "turn_on" in self.state[ "can" ]:
 				await self.hub.connection( self.id ).set_power( True )
@@ -227,6 +234,28 @@ class Link:
 					await asyncio.sleep( 0.2 )
 			await self.set_speakers( speakers )
 		await self.hub.connection( self.id ).launch( app )
+		if shuffle:
+			self.hub.spawn( self._shuffle_when_started( before ) )
+
+	def _playing_from( self ) -> tuple[ Any , ... ]:
+		playing = self.state[ "playing" ] or {}
+		return tuple( playing.get( key ) for key in ( "title" , "artist" , "collection" , "queue_total" ) )
+
+	async def _shuffle_when_started( self , before: tuple[ Any , ... ] ) -> None:
+		"""A link opens at its first song, and only what plays can be
+		shuffled: so then, and on to the next so the first is any of them."""
+		until = time.monotonic() + SHUFFLE_SECONDS
+		with suppress( DeviceError ):
+			while time.monotonic() < until:
+				await asyncio.sleep( 0.5 )
+				if self._playing_state() != PLAYING or self._playing_from() == before or "shuffle" not in self.state[ "can" ]:
+					continue
+				connection = self.hub.connection( self.id )
+				if not self.state[ "playing" ].get( "shuffle" ):
+					await connection.set_shuffle( True )
+					await asyncio.sleep( 1 )
+					await connection.press( "next" , "tap" )
+				return
 
 	# -- staying connected -------------------------------------------------
 

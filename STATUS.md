@@ -21,7 +21,8 @@ scripts/run.sh                # or run it without Docker (its own, separate data
 
 - Any signed-in user, in any instance, can use and change everything about the house. Viewers can only look.
 - The Remote screen lists what plays anywhere in the house, and follows it when nobody has
-  touched the remote for a minute. It also opens a pasted link on a TV, with the
+  touched the remote for a minute. It shows the playlist, album or station, the place in the
+  queue, and (from an Apple TV) the next songs. It also opens a pasted link on a TV, with the
   sound on every HomePod or one of them if wanted (a HomePod cannot open links itself).
 - Back up `data/` and `config/secret.key` together. The pairing keys are in there, encrypted.
 - docker-autodeploy deploys every push. After a change to the `docker:` settings or

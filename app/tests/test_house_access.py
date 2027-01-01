@@ -2,10 +2,12 @@
 nothing. And what an Apple TV is handed for a pasted link."""
 from __future__ import annotations
 
+import plistlib
 import unittest
 from types import SimpleNamespace
 from unittest import mock
 
+from app.devices import collection
 from app.devices.apple import tv_link
 from app.devices.hub import Link
 from app.models import users
@@ -59,16 +61,59 @@ class HouseAccessTest( RoutesTestCase ):
 
 class WholeHouseTest( unittest.IsolatedAsyncioTestCase ):
 	async def test_a_link_plays_on_every_homepod( self ) -> None:
-		rows = [ { "id": "self" , "outputs": [ "TV" ] } , { "id": "pair" , "outputs": [ "L" , "R" ] } , { "id": "bath" , "outputs": [ "B" ] } , { "id": "gone" , "outputs": [] } ]
+		rows = [
+			{ "id": "self" , "kind": "apple_tv" , "outputs": [ "TV" ] } , { "id": "pair" , "kind": "homepod" , "outputs": [ "L" , "R" ] } ,
+			{ "id": "den" , "kind": "apple_tv" , "outputs": [ "DEN" ] } , { "id": "gone" , "kind": "homepod" , "outputs": [] } ,
+		]
 		done: list[ object ] = []
 		connection = SimpleNamespace( set_outputs=mock.AsyncMock( side_effect=done.append ) , launch=mock.AsyncMock( side_effect=done.append ) )
 		link = Link.__new__( Link )
-		link.record , link.state = { "id": "tv" } , { "power": True , "can": [] }
+		link.record , link.state = { "id": "tv" } , { "power": True , "can": [] , "playing": None }
 		link.hub = SimpleNamespace( connection=lambda _id: connection )  # type: ignore[assignment]
 		with mock.patch.object( Link , "speakers" , lambda _self: rows ):
 			await link.launch( "x:y" , [ "homepods" ] )
+			await link.launch( "x:y" , [ "everywhere" ] )
 			await link.launch( "x:y" , [] )
-		self.assertEqual( done , [ [ "L" , "R" , "B" ] , "x:y" , "x:y" ] )
+		self.assertEqual( done , [ [ "L" , "R" ] , "x:y" , [ "TV" , "L" , "R" , "DEN" ] , "x:y" , "x:y" ] )
+
+	async def test_shuffle_waits_for_the_new_list( self ) -> None:
+		done: list[ object ] = []
+		connection = SimpleNamespace( set_shuffle=mock.AsyncMock( side_effect=done.append ) , press=mock.AsyncMock( side_effect=lambda *pressed: done.append( pressed ) ) )
+		link = Link.__new__( Link )
+		link.record , link.state = { "id": "tv" } , { "can": [ "shuffle" ] , "playing": { "state": "playing" , "title": "Old" , "shuffle": False } }
+		link.hub = SimpleNamespace( connection=lambda _id: connection )  # type: ignore[assignment]
+		waits = 0
+
+		async def sleep( _seconds: float ) -> None:
+			nonlocal waits
+			waits += 1
+			if waits == 3:
+				self.assertEqual( done , [] )
+				link.state[ "playing" ] = { "state": "playing" , "title": "New" , "shuffle": False }
+
+		with mock.patch( "app.devices.hub.asyncio.sleep" , sleep ):
+			await link._shuffle_when_started( link._playing_from() )
+		self.assertEqual( done , [ True , ( "next" , "tap" ) ] )
+
+
+class CollectionTest( unittest.TestCase ):
+	def archive( self , values: dict[ str , object ] ) -> bytes:
+		objects: list[ object ] = [ "$null" , {} ]
+		keys , kept = [] , []
+		for key , value in values.items():
+			keys.append( plistlib.UID( len( objects ) ) )
+			kept.append( plistlib.UID( len( objects ) + 1 ) )
+			objects += [ key , value ]
+		objects[ 1 ] = { "NS.keys": keys , "NS.objects": kept }
+		return plistlib.dumps( { "$top": { "root": plistlib.UID( 1 ) } , "$objects": objects } , fmt=plistlib.FMT_BINARY )
+
+	def test_the_playlist_and_the_place_in_it( self ) -> None:
+		source = self.archive( { collection.TYPE: collection.TYPE_PREFIX + "Playlist" , collection.TITLE: "Summer" } )
+		place = self.archive( { collection.TOTAL: 134 , collection.INDEX: 0 } )
+		read = collection.read( SimpleNamespace( collectionInfoData=source , nowPlayingInfoData=place ) )
+		self.assertEqual( read , { "collection": "Summer" , "collection_kind": "playlist" , "queue_index": 0 , "queue_total": 134 } )
+		for nothing in ( None , SimpleNamespace( collectionInfoData=b"" , nowPlayingInfoData=b"" ) , SimpleNamespace( collectionInfoData=b"junk" , nowPlayingInfoData=b"junk" ) ):
+			self.assertEqual( collection.read( nothing ) , collection.NOTHING )
 
 
 class LinkTest( unittest.TestCase ):

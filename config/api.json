@@ -474,7 +474,7 @@
             ]
           },
           "can": {
-            "description": "What works right now: button names, and set_volume, speakers, seek, turn_on, turn_off, apps, launch, type, artwork.",
+            "description": "What works right now: button names, and set_volume, speakers, shuffle, seek, turn_on, turn_off, apps, launch, type, artwork.",
             "items": {
               "type": "string"
             },
@@ -1835,6 +1835,21 @@
             "description": "Changes when the picture does.",
             "type": "string"
           },
+          "collection": {
+            "description": "The name of the playlist, album or station it is played from. Empty when the app does not say.",
+            "type": "string"
+          },
+          "collection_kind": {
+            "description": "What collection is, or empty.",
+            "enum": [
+              "playlist",
+              "album",
+              "station",
+              "artist",
+              ""
+            ],
+            "type": "string"
+          },
           "episode": {
             "type": [
               "integer",
@@ -1856,6 +1871,29 @@
             "format": "date-time",
             "type": "string"
           },
+          "queue_index": {
+            "description": "Its place in the queue, from 0.",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "queue_total": {
+            "description": "How many are in the queue.",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "repeat": {
+            "description": "Empty when it does not repeat.",
+            "enum": [
+              "one",
+              "all",
+              ""
+            ],
+            "type": "string"
+          },
           "season": {
             "type": [
               "integer",
@@ -1864,6 +1902,9 @@
           },
           "series": {
             "type": "string"
+          },
+          "shuffle": {
+            "type": "boolean"
           },
           "state": {
             "enum": [
@@ -1888,12 +1929,18 @@
           "album",
           "artist",
           "artwork_id",
+          "collection",
+          "collection_kind",
           "episode",
           "media",
           "position",
           "position_at",
+          "queue_index",
+          "queue_total",
+          "repeat",
           "season",
           "series",
+          "shuffle",
           "state",
           "title",
           "total"
@@ -1948,6 +1995,25 @@
           "bytes_before",
           "compressed",
           "deleted"
+        ],
+        "type": "object"
+      },
+      "Queued": {
+        "properties": {
+          "album": {
+            "type": "string"
+          },
+          "artist": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "album",
+          "artist",
+          "title"
         ],
         "type": "object"
       },
@@ -12551,8 +12617,12 @@
                     "description": "From GET /api/me. Browser sessions only.",
                     "type": "string"
                   },
+                  "shuffle": {
+                    "description": "Shuffle the playlist or album once it plays. Does nothing when the app cannot shuffle.",
+                    "type": "boolean"
+                  },
                   "speakers": {
-                    "description": "Play it through these: ids from GET /api/devices/{device_id}/speakers, or homepods for every HomePod in the house. Left out: wherever its sound goes now.",
+                    "description": "Play it through these: ids from GET /api/devices/{device_id}/speakers, homepods for every HomePod in the house, or everywhere for the other Apple TVs too. Left out: wherever its sound goes now.",
                     "items": {
                       "type": "string"
                     },
@@ -13120,6 +13190,77 @@
       },
       "x-feature": "devices"
     },
+    "/api/devices/{device_id}/queue": {
+      "get": {
+        "description": "The next songs, up to 20, without the one that plays now. Empty when the app keeps no queue. A HomePod playing for an Apple TV does not know it: ask the TV. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.",
+        "operationId": "get_api_devices_device_id_queue",
+        "parameters": [
+          {
+            "description": "The device's id, from GET /api/devices (devices_list over MCP).",
+            "in": "path",
+            "name": "device_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "queue": {
+                      "items": {
+                        "$ref": "#/components/schemas/Queued"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "queue"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "What plays next",
+        "tags": [
+          "Devices"
+        ]
+      },
+      "x-feature": "devices"
+    },
     "/api/devices/{device_id}/rename": {
       "post": {
         "description": "Here, not on the device itself.",
@@ -13391,6 +13532,100 @@
       },
       "x-feature": "devices"
     },
+    "/api/devices/{device_id}/shuffle": {
+      "post": {
+        "description": "For the playlist or album that plays, where can has shuffle. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.",
+        "operationId": "post_api_devices_device_id_shuffle",
+        "parameters": [
+          {
+            "description": "The device's id, from GET /api/devices (devices_list over MCP).",
+            "in": "path",
+            "name": "device_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "csrf_token": {
+                    "description": "From GET /api/me. Browser sessions only.",
+                    "type": "string"
+                  },
+                  "on": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "on"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Shuffle on or off",
+        "tags": [
+          "Devices"
+        ]
+      },
+      "x-feature": "devices"
+    },
     "/api/devices/{device_id}/sleep-timer": {
       "post": {
         "description": "An Apple TV goes to sleep, a HomePod stops playing, within half a minute of the time. One timer per device: a new one replaces it.",
@@ -13479,7 +13714,7 @@
     },
     "/api/devices/{device_id}/speakers": {
       "get": {
-        "description": "Its own sound, and the HomePods on the network. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.",
+        "description": "Its own sound, the HomePods on the network, and the other Apple TVs. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.",
         "operationId": "get_api_devices_device_id_speakers",
         "parameters": [
           {
@@ -13571,7 +13806,7 @@
                     "type": "string"
                   },
                   "speakers": {
-                    "description": "Their ids: these and nothing else. homepods stands for every HomePod in the house.",
+                    "description": "Their ids: these and nothing else. homepods stands for every HomePod in the house, everywhere for those and every Apple TV.",
                     "items": {
                       "type": "string"
                     },

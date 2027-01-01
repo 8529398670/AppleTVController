@@ -120,6 +120,9 @@ class Connection( ABC ):
 	async def seek( self , position: int ) -> None: ...
 
 	@abstractmethod
+	async def set_shuffle( self , on: bool ) -> None: ...
+
+	@abstractmethod
 	async def apps( self ) -> list[ dict[ str , str ] ]: ...
 
 	@abstractmethod
@@ -130,6 +133,11 @@ class Connection( ABC ):
 
 	@abstractmethod
 	async def write_text( self , text: str , mode: str ) -> None: ...
+
+	@abstractmethod
+	async def queue( self , count: int ) -> list[ dict[ str , str ] ]:
+		"""The next songs, each with title, artist and album. Empty when the
+		app has no queue or the device does not share it."""
 
 	@abstractmethod
 	async def artwork( self ) -> tuple[ bytes , str ] | None: ...

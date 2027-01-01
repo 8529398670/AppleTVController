@@ -344,7 +344,7 @@ const Remote = {
 				if ( !link ) { input.focus(); return; }
 				const id = Dom.get( "remote-link-device" ).value;
 				try {
-					await Api.deviceDo( id , "launch" , { app: link , speakers: sound.value ? [ sound.value ] : [] } );
+					await Api.deviceDo( id , "launch" , { app: link , speakers: sound.value ? [ sound.value ] : [] , shuffle: Dom.get( "remote-link-shuffle" ).checked } );
 					input.value = "";
 					const words = { device: House.deviceName( id ) , speakers: sound.selectedOptions[ 0 ].textContent };
 					Dom.toast( House.fill( sound.value ? "remote.link_sent_to" : "remote.link_sent" , words ) , "ok" );
@@ -375,13 +375,14 @@ const Remote = {
 		this.paintLinkSound();
 	},
 
-	// Where a link's sound goes: as it is, every HomePod, or one of them.
+	// Where a link's sound goes: as it is, every HomePod, the other TVs too,
+	// or one of them.
 	paintLinkSound() {
 		const picker = Dom.get( "remote-link-sound" );
-		const homepods = Object.entries( House.speakerNames ).filter( ( [ id ] ) => id !== "self" );
-		Dom.show( picker , homepods.length > 0 );
+		const others = Object.entries( House.speakerNames ).filter( ( [ id ] ) => id !== "self" );
+		Dom.show( picker , others.length > 0 );
 		const rows = [ [ "" , I18n.get( "remote.link_sound_same" ) ] ];
-		if ( homepods.length ) rows.push( [ "homepods" , I18n.get( "remote.link_sound_all" ) ] , ...homepods );
+		if ( others.length ) rows.push( [ "homepods" , I18n.get( "remote.link_sound_all" ) ] , [ "everywhere" , I18n.get( "remote.link_sound_everywhere" ) ] , ...others );
 		const options = rows.flat().join( "|" );
 		if ( picker.dataset.options === options ) return;
 		picker.dataset.options = options;

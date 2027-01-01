@@ -2931,8 +2931,12 @@
             "description": "The device's id, from GET /api/devices (devices_list over MCP).",
             "type": "string"
           },
+          "shuffle": {
+            "description": "Shuffle the playlist or album once it plays. Does nothing when the app cannot shuffle.",
+            "type": "boolean"
+          },
           "speakers": {
-            "description": "Play it through these: ids from GET /api/devices/{device_id}/speakers, or homepods for every HomePod in the house. Left out: wherever its sound goes now.",
+            "description": "Play it through these: ids from GET /api/devices/{device_id}/speakers, homepods for every HomePod in the house, or everywhere for the other Apple TVs too. Left out: wherever its sound goes now.",
             "items": {
               "type": "string"
             },
@@ -3113,6 +3117,32 @@
       "annotations": {
         "destructiveHint": false,
         "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "What plays next"
+      },
+      "description": "The next songs, up to 20, without the one that plays now. Empty when the app keeps no queue. A HomePod playing for an Apple TV does not know it: ask the TV. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "device_id": {
+            "description": "The device's id, from GET /api/devices (devices_list over MCP).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "device_id"
+        ],
+        "type": "object"
+      },
+      "name": "device_queue",
+      "route": "GET /api/devices/{device_id}/queue",
+      "title": "What plays next"
+    },
+    {
+      "adminOnly": false,
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
         "readOnlyHint": false,
         "title": "Rename a device"
       },
@@ -3275,6 +3305,36 @@
         "destructiveHint": false,
         "openWorldHint": false,
         "readOnlyHint": false,
+        "title": "Shuffle on or off"
+      },
+      "description": "For the playlist or album that plays, where can has shuffle. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "device_id": {
+            "description": "The device's id, from GET /api/devices (devices_list over MCP).",
+            "type": "string"
+          },
+          "on": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "device_id",
+          "on"
+        ],
+        "type": "object"
+      },
+      "name": "device_set_shuffle",
+      "route": "POST /api/devices/{device_id}/shuffle",
+      "title": "Shuffle on or off"
+    },
+    {
+      "adminOnly": false,
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
         "title": "Choose what an Apple TV plays through"
       },
       "description": "Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.",
@@ -3286,7 +3346,7 @@
             "type": "string"
           },
           "speakers": {
-            "description": "Their ids: these and nothing else. homepods stands for every HomePod in the house.",
+            "description": "Their ids: these and nothing else. homepods stands for every HomePod in the house, everywhere for those and every Apple TV.",
             "items": {
               "type": "string"
             },
@@ -3385,7 +3445,7 @@
         "readOnlyHint": false,
         "title": "What an Apple TV can play through"
       },
-      "description": "Its own sound, and the HomePods on the network. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.",
+      "description": "Its own sound, the HomePods on the network, and the other Apple TVs. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {

@@ -17,10 +17,11 @@ from urllib.parse import urlsplit
 
 import pyatv
 from pyatv import exceptions
-from pyatv.const import DeviceState , FeatureName , FeatureState , InputAction , KeyboardFocusState , MediaType , PowerState , Protocol
+from pyatv.const import DeviceState , FeatureName , FeatureState , InputAction , KeyboardFocusState , MediaType , PowerState , Protocol , RepeatState , ShuffleState
 from pyatv.interface import AudioListener , BaseConfig , DeviceListener , KeyboardListener , PowerListener , PushListener
+from pyatv.protocols.mrp import messages , protobuf
 
-from app.devices import discovery
+from app.devices import collection , discovery
 from app.devices.driver import (
 	IDLE ,
 	KIND_APPLE_TV ,
@@ -45,6 +46,7 @@ SCAN_TRIES = 3
 SCAN_SECONDS = 4
 CONNECT_SECONDS = 20
 CLOSE_SECONDS = 3
+QUEUE_SECONDS = 8
 # Both sides: with one left out, pyatv asks Apple for a height it refuses.
 ARTWORK_WIDTH = 600
 
@@ -91,12 +93,13 @@ ABILITIES: dict[ str , FeatureName ] = {
 	"type": FeatureName.TextSet ,
 	"artwork": FeatureName.Artwork ,
 	"speakers": FeatureName.SetOutputDevices ,
+	"shuffle": FeatureName.SetShuffle ,
 }
 
 # A HomePod answers to a remote's whole set, most of which means nothing on a
 # speaker: these are what it is asked to do.
 SPEAKER_CAN = frozenset( {
-	"play" , "pause" , "play_pause" , "stop" , "next" , "previous" , "skip_forward" , "skip_backward" , "volume_up" , "volume_down" , "set_volume" , "seek" , "artwork" ,
+	"play" , "pause" , "play_pause" , "stop" , "next" , "previous" , "skip_forward" , "skip_backward" , "volume_up" , "volume_down" , "set_volume" , "seek" , "artwork" , "shuffle" ,
 })
 
 YOUTUBE_HOSTS = frozenset( { "youtube.com" , "www.youtube.com" , "m.youtube.com" , "music.youtube.com" } )
@@ -275,7 +278,15 @@ class AppleConnection( Connection ):
 			"position": status.position ,
 			"position_at": datetime.now( timezone.utc ).isoformat() ,
 			"artwork_id": str( self._read( lambda: self.atv.metadata.artwork_id , "" ) or "" ) ,
+			"shuffle": status.shuffle in ( ShuffleState.Songs , ShuffleState.Albums ) ,
+			"repeat": { RepeatState.Track: "one" , RepeatState.All: "all" }.get( status.repeat , "" ) ,
+			** collection.read( self._read( lambda: self._players().playing.metadata ) ) ,
 		}
+
+	def _players( self ) -> Any:
+		"""pyatv's own record of what each app plays. It has no public way to
+		the queue, so this is the one place that reaches inside."""
+		return self.atv.metadata.main_instance.psm
 
 	def state( self ) -> dict[ str , Any ]:
 		app = self._read( lambda: self.atv.metadata.app )
@@ -340,6 +351,9 @@ class AppleConnection( Connection ):
 	async def seek( self , position: int ) -> None:
 		await _ask( self.atv.remote_control.set_position( position ) )
 
+	async def set_shuffle( self , on: bool ) -> None:
+		await _ask( self.atv.remote_control.set_shuffle( ShuffleState.Songs if on else ShuffleState.Off ) )
+
 	async def apps( self ) -> list[ dict[ str , str ] ]:
 		listed = await _ask( self.atv.apps.app_list() )
 		return sorted( ( { "id": each.identifier , "name": each.name or each.identifier } for each in listed ) , key=lambda each: each[ "name" ].lower() )
@@ -362,6 +376,22 @@ class AppleConnection( Connection ):
 	async def artwork( self ) -> tuple[ bytes , str ] | None:
 		found = await _ask( self.atv.metadata.artwork( width=ARTWORK_WIDTH , height=ARTWORK_WIDTH ) )
 		return None if found is None or not found.bytes else ( found.bytes , found.mimetype )
+
+	async def queue( self , count: int ) -> list[ dict[ str , str ] ]:
+		players = self._read( self._players )
+		if players is None:
+			raise NotSupportedError()
+		request = messages.create( protobuf.PLAYBACK_QUEUE_REQUEST_MESSAGE )
+		asked = protobuf.extract_inner( request )
+		# 0 is what plays now.
+		asked.location , asked.length , asked.includeMetadata = 0 , count + 1 , True
+		answer = await _ask( asyncio.wait_for( players.protocol.send_and_receive( request ) , QUEUE_SECONDS ) )
+		try:
+			items = protobuf.extract_inner( answer ).playbackQueue.contentItems
+		except Exception:  # noqa: BLE001 -- an app with no queue answers something else
+			return []
+		rows = [ { "title": each.metadata.title , "artist": each.metadata.trackArtistName , "album": each.metadata.albumName } for each in items[ 1:count + 1 ] ]
+		return [ each for each in rows if each[ "title" ] ]
 
 	async def close( self ) -> None:
 		tasks = self.atv.close()

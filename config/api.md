@@ -4547,9 +4547,11 @@ Does its steps whether or not it is switched on, and whatever its conditions say
 | POST | [`/api/devices/{device_id}/pair/finish`](#post-apidevicesdevice_idpairfinish) | Finish pairing with the PIN | browser session or API key, anyone signed in |
 | POST | [`/api/devices/{device_id}/power`](#post-apidevicesdevice_idpower) | Switch it on or off | browser session or API key, anyone signed in |
 | POST | [`/api/devices/{device_id}/press`](#post-apidevicesdevice_idpress) | Press a button | browser session or API key, anyone signed in |
+| GET | [`/api/devices/{device_id}/queue`](#get-apidevicesdevice_idqueue) | What plays next | browser session or API key, anyone signed in |
 | POST | [`/api/devices/{device_id}/rename`](#post-apidevicesdevice_idrename) | Rename a device | browser session or API key, anyone signed in |
 | POST | [`/api/devices/{device_id}/restore`](#post-apidevicesdevice_idrestore) | Put back a forgotten device | browser session or API key, anyone signed in |
 | POST | [`/api/devices/{device_id}/seek`](#post-apidevicesdevice_idseek) | Go to a moment in what is playing | browser session or API key, anyone signed in |
+| POST | [`/api/devices/{device_id}/shuffle`](#post-apidevicesdevice_idshuffle) | Shuffle on or off | browser session or API key, anyone signed in |
 | POST | [`/api/devices/{device_id}/sleep-timer`](#post-apidevicesdevice_idsleep-timer) | Switch it off in a while | browser session or API key, anyone signed in |
 | GET | [`/api/devices/{device_id}/speakers`](#get-apidevicesdevice_idspeakers) | What an Apple TV can play through | browser session or API key, anyone signed in |
 | POST | [`/api/devices/{device_id}/speakers`](#post-apidevicesdevice_idspeakers) | Choose what an Apple TV plays through | browser session or API key, anyone signed in |
@@ -4794,7 +4796,8 @@ Needs the companion pairing. Answers 409, with the reason, when the device is as
 |---|---|---|---|---|
 | `app` | string | yes |  | An app's id, from GET /api/devices/{device_id}/apps, or a link an app opens (https://www.youtube.com/watch?v=..., https://music.apple.com/..., or an app's own scheme). |
 | `csrf_token` | string | no |  | From GET /api/me. Browser sessions only. |
-| `speakers` | array of string | no |  | Play it through these: ids from GET /api/devices/{device_id}/speakers, or homepods for every HomePod in the house. Left out: wherever its sound goes now. |
+| `shuffle` | boolean | no |  | Shuffle the playlist or album once it plays. Does nothing when the app cannot shuffle. |
+| `speakers` | array of string | no |  | Play it through these: ids from GET /api/devices/{device_id}/speakers, homepods for every HomePod in the house, or everywhere for the other Apple TVs too. Left out: wherever its sound goes now. |
 
 **Reply 200**: Success
 
@@ -4955,6 +4958,30 @@ Answers 409, with the reason, when the device is asleep, out of reach or cannot 
 |---|---|---|---|---|
 | `ok` | boolean | yes |  |  |
 
+### GET /api/devices/{device_id}/queue
+
+What plays next
+
+The next songs, up to 20, without the one that plays now. Empty when the app keeps no queue. A HomePod playing for an Apple TV does not know it: ask the TV. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.
+
+|  |  |
+|---|---|
+| Who may call | browser session or API key, anyone signed in |
+| MCP tool | [`device_queue`](mcp.md#device_queue) |
+| Errors | 400, 401, 404, 409, 429, 503 |
+
+**Parameters**
+
+| Name | In | Type | Required | Limits | Description |
+|---|---|---|---|---|---|
+| `device_id` | path | string | yes |  | The device's id, from GET /api/devices (devices_list over MCP). |
+
+**Reply 200**: Success
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `queue` | array of [`Queued`](#queued) | yes |  |  |
+
 ### POST /api/devices/{device_id}/rename
 
 Rename a device
@@ -5044,6 +5071,37 @@ Answers 409, with the reason, when the device is asleep, out of reach or cannot 
 |---|---|---|---|---|
 | `ok` | boolean | yes |  |  |
 
+### POST /api/devices/{device_id}/shuffle
+
+Shuffle on or off
+
+For the playlist or album that plays, where can has shuffle. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.
+
+|  |  |
+|---|---|
+| Who may call | browser session or API key, anyone signed in |
+| MCP tool | [`device_set_shuffle`](mcp.md#device_set_shuffle) |
+| Errors | 400, 401, 403, 404, 409, 429, 503 |
+
+**Parameters**
+
+| Name | In | Type | Required | Limits | Description |
+|---|---|---|---|---|---|
+| `device_id` | path | string | yes |  | The device's id, from GET /api/devices (devices_list over MCP). |
+
+**Request body**
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `csrf_token` | string | no |  | From GET /api/me. Browser sessions only. |
+| `on` | boolean | yes |  |  |
+
+**Reply 200**: Success
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `ok` | boolean | yes |  |  |
+
 ### POST /api/devices/{device_id}/sleep-timer
 
 Switch it off in a while
@@ -5077,7 +5135,7 @@ An Apple TV goes to sleep, a HomePod stops playing, within half a minute of the 
 
 What an Apple TV can play through
 
-Its own sound, and the HomePods on the network. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.
+Its own sound, the HomePods on the network, and the other Apple TVs. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.
 
 |  |  |
 |---|---|
@@ -5120,7 +5178,7 @@ Answers 409, with the reason, when the device is asleep, out of reach or cannot 
 | Field | Type | Required | Limits | Description |
 |---|---|---|---|---|
 | `csrf_token` | string | no |  | From GET /api/me. Browser sessions only. |
-| `speakers` | array of string | yes |  | Their ids: these and nothing else. homepods stands for every HomePod in the house. |
+| `speakers` | array of string | yes |  | Their ids: these and nothing else. homepods stands for every HomePod in the house, everywhere for those and every Apple TV. |
 
 **Reply 200**: Success
 
@@ -6240,7 +6298,7 @@ The shapes the routes above refer to by name.
 |---|---|---|---|---|
 | `address` | string | yes |  |  |
 | `app` | [`App`](#app) or null | yes |  |  |
-| `can` | array of string | yes |  | What works right now: button names, and set_volume, speakers, seek, turn_on, turn_off, apps, launch, type, artwork. |
+| `can` | array of string | yes |  | What works right now: button names, and set_volume, speakers, shuffle, seek, turn_on, turn_off, apps, launch, type, artwork. |
 | `error` | string | yes |  |  |
 | `favorites` | array of [`App`](#app) | yes |  |  |
 | `group` | string | yes |  | Devices with the same one play the same sound together. Empty when it does not say. |
@@ -6569,12 +6627,18 @@ One of these:
 | `album` | string | yes |  |  |
 | `artist` | string | yes |  |  |
 | `artwork_id` | string | yes |  | Changes when the picture does. |
+| `collection` | string | yes |  | The name of the playlist, album or station it is played from. Empty when the app does not say. |
+| `collection_kind` | string | yes | one of `playlist`, `album`, `station`, `artist`, `` | What collection is, or empty. |
 | `episode` | integer or null | yes |  |  |
 | `media` | string | yes |  | video, music, tv, or empty when the app does not say. |
 | `position` | number or null | yes |  | Seconds in. |
 | `position_at` | string (date-time) | yes |  |  |
+| `queue_index` | integer or null | yes |  | Its place in the queue, from 0. |
+| `queue_total` | integer or null | yes |  | How many are in the queue. |
+| `repeat` | string | yes | one of `one`, `all`, `` | Empty when it does not repeat. |
 | `season` | integer or null | yes |  |  |
 | `series` | string | yes |  |  |
+| `shuffle` | boolean | yes |  |  |
 | `state` | string | yes | one of `playing`, `paused`, `idle` |  |
 | `title` | string | yes |  |  |
 | `total` | number or null | yes |  | Seconds in all. |
@@ -6596,6 +6660,14 @@ One of these:
 | `bytes_before` | integer | yes |  |  |
 | `compressed` | integer | yes |  |  |
 | `deleted` | integer | yes |  |  |
+
+### Queued
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `album` | string | yes |  |  |
+| `artist` | string | yes |  |  |
+| `title` | string | yes |  |  |
 
 ### Revoked
 

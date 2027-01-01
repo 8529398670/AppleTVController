@@ -37,6 +37,7 @@ NEEDS = "Answers 409, with the reason, when the device is asleep, out of reach o
 ARTWORK_TYPES = ( "image/jpeg" , "image/png" , "image/webp" )
 # What a seek may ask for: a day is longer than anything there is to play.
 POSITION_MAX = 24 * 60 * 60
+QUEUE_MAX = 20
 
 Button = Literal[
 	"up" , "down" , "left" , "right" , "select" , "menu" , "home" , "top_menu" , "play" , "pause" , "play_pause" , "stop" , "next" , "previous" ,
@@ -125,6 +126,12 @@ class Playing( Reply ):
 	position: Annotated[ float | None , Meta( description="Seconds in." ) ]
 	position_at: DateTime
 	artwork_id: Annotated[ str , Meta( description="Changes when the picture does." ) ]
+	collection: Annotated[ str , Meta( description="The name of the playlist, album or station it is played from. Empty when the app does not say." ) ]
+	collection_kind: Annotated[ Literal[ "playlist" , "album" , "station" , "artist" , "" ] , Meta( description="What collection is, or empty." ) ]
+	queue_index: Annotated[ int | None , Meta( description="Its place in the queue, from 0." ) ]
+	queue_total: Annotated[ int | None , Meta( description="How many are in the queue." ) ]
+	shuffle: bool
+	repeat: Annotated[ Literal[ "one" , "all" , "" ] , Meta( description="Empty when it does not repeat." ) ]
 
 
 class Device( Reply ):
@@ -151,7 +158,7 @@ class Device( Reply ):
 	group: Annotated[ str , Meta( description="Devices with the same one play the same sound together. Empty when it does not say." ) ]
 	app: AppName | None
 	typing: Annotated[ bool , Meta( description="A text field is open on the screen." ) ]
-	can: Annotated[ list[ str ] , Meta( description="What works right now: button names, and set_volume, speakers, seek, turn_on, turn_off, apps, launch, type, artwork." ) ]
+	can: Annotated[ list[ str ] , Meta( description="What works right now: button names, and set_volume, speakers, shuffle, seek, turn_on, turn_off, apps, launch, type, artwork." ) ]
 	favorites: list[ AppName ]
 	sleep_at: Annotated[ DateTime | None , Meta( description="When its sleep timer runs out." ) ]
 
@@ -259,6 +266,35 @@ def get_artwork( request: Request , body: GetArtwork ) -> Response:
 	return Response( found[ 0 ] , media_type=found[ 1 ] )
 
 
+class Queued( Reply ):
+	"""A song that is up next."""
+
+	api_name: ClassVar[ str ] = "Queued"
+	title: str
+	artist: str
+	album: str
+
+
+class QueueReply( Reply ):
+	queue: list[ Queued ]
+
+
+@route(
+	"GET /api/devices/{device_id}/queue" , summary="What plays next" ,
+	tag="Devices" , feature="devices" , errors=( 409 , ) ,
+	description="The next songs, up to 20, without the one that plays now. Empty when the app keeps no queue. A HomePod playing for an Apple TV does not know it: ask the TV. " + NEEDS ,
+	mcp="device_queue" , read_only=True , enabled=devices_on ,
+)
+def get_queue( request: Request , body: DevicePath ) -> QueueReply:
+	device_or_404( request , body.device_id )
+	hub = hub_of( request )
+	try:
+		found = hub.call( lambda: hub.connection( body.device_id ).queue( QUEUE_MAX ) )
+	except DeviceError as error:
+		raise refusal( error ) from None
+	return QueueReply( queue=[ Queued( ** each ) for each in found ] )
+
+
 # ---------------------------------------------------------------------------
 # the remote
 # ---------------------------------------------------------------------------
@@ -351,7 +387,7 @@ def _speakers( hub: Hub , device_id: str ) -> SpeakerList:
 
 @route(
 	"GET /api/devices/{device_id}/speakers" , summary="What an Apple TV can play through" ,
-	tag="Devices" , feature="devices" , errors=( 409 , ) , description="Its own sound, and the HomePods on the network. " + NEEDS ,
+	tag="Devices" , feature="devices" , errors=( 409 , ) , description="Its own sound, the HomePods on the network, and the other Apple TVs. " + NEEDS ,
 	mcp="device_speakers_list" , enabled=devices_on ,
 )
 def list_speakers( request: Request , body: DevicePath ) -> SpeakerList:
@@ -363,7 +399,7 @@ def list_speakers( request: Request , body: DevicePath ) -> SpeakerList:
 
 
 class SetSpeakers( DevicePath ):
-	speakers: Annotated[ list[ str ] , Meta( min_length=1 , max_length=16 , description="Their ids: these and nothing else. homepods stands for every HomePod in the house." , extra={ "error": "choose 1 to 16 speakers" } ) ]
+	speakers: Annotated[ list[ str ] , Meta( min_length=1 , max_length=16 , description="Their ids: these and nothing else. homepods stands for every HomePod in the house, everywhere for those and every Apple TV." , extra={ "error": "choose 1 to 16 speakers" } ) ]
 
 
 @route(
@@ -392,6 +428,20 @@ class SetPower( DevicePath ):
 )
 def set_power( request: Request , body: SetPower ) -> OkReply:
 	_do( request , body.device_id , lambda connection: connection.set_power( body.on ) )
+	return OkReply( ok=True )
+
+
+class SetShuffle( DevicePath ):
+	on: bool
+
+
+@route(
+	"POST /api/devices/{device_id}/shuffle" , summary="Shuffle on or off" ,
+	tag="Devices" , feature="devices" , errors=( 409 , ) , description="For the playlist or album that plays, where can has shuffle. " + NEEDS ,
+	mcp="device_set_shuffle" , enabled=devices_on ,
+)
+def set_shuffle( request: Request , body: SetShuffle ) -> OkReply:
+	_do( request , body.device_id , lambda connection: connection.set_shuffle( body.on ) )
 	return OkReply( ok=True )
 
 
@@ -438,7 +488,8 @@ def list_apps( request: Request , body: ListApps ) -> AppList:
 
 class Launch( DevicePath ):
 	app: Annotated[ str , Meta( description="An app's id, from GET /api/devices/{device_id}/apps, or a link an app opens (https://www.youtube.com/watch?v=..., https://music.apple.com/..., or an app's own scheme)." ) ]
-	speakers: Annotated[ list[ str ] , Meta( max_length=16 , description="Play it through these: ids from GET /api/devices/{device_id}/speakers, or homepods for every HomePod in the house. Left out: wherever its sound goes now." , extra={ "error": "choose at most 16 speakers" } ) ] = []
+	speakers: Annotated[ list[ str ] , Meta( max_length=16 , description="Play it through these: ids from GET /api/devices/{device_id}/speakers, homepods for every HomePod in the house, or everywhere for the other Apple TVs too. Left out: wherever its sound goes now." , extra={ "error": "choose at most 16 speakers" } ) ] = []
+	shuffle: Annotated[ bool , Meta( description="Shuffle the playlist or album once it plays. Does nothing when the app cannot shuffle." ) ] = False
 
 
 @route(
@@ -454,7 +505,7 @@ def launch( request: Request , body: Launch ) -> OkReply:
 	device_or_404( request , body.device_id )
 	hub = hub_of( request )
 	try:
-		hub.call( lambda: hub.link( body.device_id ).launch( app , body.speakers ) , SLOW_SECONDS )
+		hub.call( lambda: hub.link( body.device_id ).launch( app , body.speakers , body.shuffle ) , SLOW_SECONDS )
 	except DeviceError as error:
 		raise refusal( error ) from None
 	return OkReply( ok=True )

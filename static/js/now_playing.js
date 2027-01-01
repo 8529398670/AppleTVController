@@ -86,6 +86,7 @@ const NowPlaying = {
 			icon: Dom.el( "i" , { attrs: { "aria-hidden": "true" } } ),
 			title: Dom.el( "span" , { class: "now-playing-title" } ),
 			detail: Dom.el( "span" , { class: "now-playing-detail small text-body-secondary" } ),
+			source: Dom.el( "span" , { class: "now-playing-detail small" } ),
 			where: Dom.el( "span" , { class: "now-playing-detail small text-body-secondary" } ),
 			bar: Dom.el( "span" , { class: "now-playing-bar" } ),
 			toggleIcon: Dom.el( "i" , { attrs: { "aria-hidden": "true" } } ),
@@ -95,7 +96,7 @@ const NowPlaying = {
 		row.art.addEventListener( "error" , () => Dom.show( row.art , false ) );
 		row.choose = Dom.el( "button" , { class: "now-playing-choose" , attrs: { type: "button" } , on: { click: () => Remote.choose( id ) } , children: [
 			Dom.el( "span" , { class: "now-playing-art" , children: [ row.icon , row.art ] } ),
-			Dom.el( "span" , { class: "now-playing-words" , children: [ row.title , row.detail , row.where ] } ),
+			Dom.el( "span" , { class: "now-playing-words" , children: [ row.title , row.detail , row.source , row.where ] } ),
 		]});
 		row.toggle = Dom.el( "button" , { class: "btn btn-outline-secondary" , attrs: { type: "button" , "data-write": "" } , children: [ row.toggleIcon ] } );
 		Dom.onPress( row.toggle , async () => {
@@ -103,7 +104,21 @@ const NowPlaying = {
 				await Api.deviceDo( id , "press" , { button: "play_pause" , action: "tap" } );
 			} catch ( error ) { Dom.toast( Dom.worded( error ) , "error" ); }
 		});
-		row.element = Dom.el( "li" , { class: "now-playing-row app-nested" , attrs: { "data-key": "now-playing-" + id } , children: [ row.choose , row.toggle , row.bar ] } );
+		row.queue = Dom.el( "ol" , { class: "now-playing-queue small mb-0" , attrs: { id: "now-playing-queue-" + id } } );
+		row.queue.hidden = true;
+		row.more = Dom.el( "button" , { class: "btn btn-outline-secondary" , attrs: { type: "button" , "aria-expanded": "false" , "aria-controls": row.queue.id , "aria-label": I18n.get( "now_playing.up_next" ) , title: I18n.get( "now_playing.up_next" ) } , children: [
+			Dom.el( "i" , { class: "bi bi-music-note-list" , attrs: { "aria-hidden": "true" } } ),
+		]});
+		row.shuffle = Dom.el( "button" , { class: "btn btn-outline-secondary" , attrs: { type: "button" , "data-write": "" , "aria-label": I18n.get( "now_playing.shuffle" ) , title: I18n.get( "now_playing.shuffle" ) } , children: [
+			Dom.el( "i" , { class: "bi bi-shuffle" , attrs: { "aria-hidden": "true" } } ),
+		]});
+		Dom.onPress( row.shuffle , async () => {
+			try {
+				await Api.deviceDo( id , "shuffle" , { on: !row.device.playing.shuffle } );
+			} catch ( error ) { Dom.toast( Dom.worded( error ) , "error" ); }
+		});
+		row.more.addEventListener( "click" , () => this.openQueue( row , row.queue.hidden ) );
+		row.element = Dom.el( "li" , { class: "now-playing-row app-nested" , attrs: { "data-key": "now-playing-" + id } , children: [ row.choose , row.more , row.shuffle , row.toggle , row.queue , row.bar ] } );
 		return row;
 	},
 
@@ -116,6 +131,15 @@ const NowPlaying = {
 		row.device = device;
 		Dom.text( row.title , playing.title || app || device.name );
 		Dom.text( row.detail , Remote.subtitle( playing ) );
+		Dom.text( row.source , this.source( playing ) );
+		Dom.show( row.shuffle , device.can.includes( "shuffle" ) && ( playing.shuffle || playing.queue_total > 1 ) && App.currentUser.role !== "viewer" );
+		row.shuffle.classList.toggle( "active" , playing.shuffle );
+		row.shuffle.setAttribute( "aria-pressed" , String( playing.shuffle ) );
+		const more = playing.queue_total !== null && playing.queue_index + 1 < playing.queue_total && device.kind === "apple_tv";
+		Dom.show( row.more , more );
+		if ( !more ) this.openQueue( row , false );
+		// The next song is no longer next.
+		else if ( !row.queue.hidden && row.queueFor !== this.song( playing ) ) this.openQueue( row , true );
 		Dom.text( row.where , [ names , app , on ? "" : I18n.get( "remote.state_paused" ) ].filter( Boolean ).join( " · " ) );
 		row.icon.className = "bi bi-" + ( device.kind === "homepod" ? "speaker" : "tv" );
 		row.toggleIcon.className = "bi " + ( on ? "bi-pause-fill" : "bi-play-fill" );
@@ -130,6 +154,45 @@ const NowPlaying = {
 		Dom.show( row.art , false );
 		if ( path ) row.art.src = path;
 		else row.art.removeAttribute( "src" );
+	},
+
+	// "Playlist: Summer · 3 of 134 · Shuffled": what it is played from. An
+	// album's name is already in the line above.
+	source( playing ) {
+		const named = playing.collection && playing.collection !== playing.album;
+		const words = [ named ? House.fill( "now_playing.from_" + ( playing.collection_kind || "other" ) , { name: playing.collection } ) : "" ];
+		if ( playing.queue_total > 1 ) words.push( House.fill( "now_playing.place" , { number: playing.queue_index + 1 , total: playing.queue_total } ) );
+		if ( playing.shuffle ) words.push( I18n.get( "now_playing.shuffled" ) );
+		if ( playing.repeat ) words.push( I18n.get( "now_playing.repeat_" + playing.repeat ) );
+		return words.filter( Boolean ).join( " · " );
+	},
+
+	song( playing ) {
+		return [ playing.queue_index , playing.title , playing.artist , playing.collection , playing.shuffle ].join( "|" );
+	},
+
+	async openQueue( row , open ) {
+		Dom.show( row.queue , open );
+		row.more.setAttribute( "aria-expanded" , String( open ) );
+		if ( !open ) {
+			row.queueFor = "";
+			return;
+		}
+		const wanted = row.queueFor = this.song( row.device.playing );
+		const say = ( words ) => Dom.swap( row.queue , Dom.el( "li" , { class: "list-unstyled text-body-secondary" , text: words } ) );
+		if ( !row.queue.children.length ) say( I18n.get( "now_playing.queue_loading" ) );
+		try {
+			const found = ( await Api.deviceQueue( row.device.id ) ).queue;
+			if ( row.queueFor !== wanted ) return;
+			if ( !found.length ) {
+				say( I18n.get( "now_playing.queue_none" ) );
+				return;
+			}
+			Dom.swap( row.queue , ...found.map( ( each ) => Dom.el( "li" , { children: [
+				Dom.el( "span" , { text: each.title } ),
+				Dom.el( "span" , { class: "text-body-secondary" , text: each.artist ? " · " + each.artist : "" } ),
+			]}) ) );
+		} catch ( error ) { if ( row.queueFor === wanted ) say( Dom.worded( error ) ); }
 	},
 
 	// The bars move by themselves between two pieces of news.
