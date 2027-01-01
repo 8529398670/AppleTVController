@@ -9,7 +9,7 @@ from unittest import mock
 
 from app.devices import collection
 from app.devices.apple import tv_link
-from app.devices.hub import Link
+from app.devices.hub import Link , opens_music
 from app.core.db import BUCKET_DEVICES
 from app.models import house , users
 from app.models.devices import clean_app
@@ -83,6 +83,20 @@ class WholeHouseTest( unittest.IsolatedAsyncioTestCase ):
 			await link.launch( "x:y" , [ "everywhere" ] )
 			await link.launch( "x:y" , [] )
 		self.assertEqual( done , [ [ "L" , "R" ] , "x:y" , [ "TV" , "L" , "R" , "DEN" ] , "x:y" , "x:y" ] )
+
+	async def test_an_opened_album_is_started_once( self ) -> None:
+		self.assertTrue( opens_music( "https://music.apple.com/us/album/this-was/1450519020" ) )
+		self.assertFalse( opens_music( "https://music.apple.com/us/artist/jethro-tull/166122" ) )
+		self.assertFalse( opens_music( "https://www.youtube.com/playlist?list=x" ) )
+		for app , wanted in ( ( "com.apple.TVMusic" , [ ( "select" , "tap" ) ] ) , ( "com.google.ios.youtube" , [] ) ):
+			done: list[ object ] = []
+			connection = SimpleNamespace( press=mock.AsyncMock( side_effect=lambda *pressed: done.append( pressed ) ) )
+			link = Link.__new__( Link )
+			link.record , link.state = { "id": "tv" } , { "can": [ "select" ] , "playing": None , "app": { "id": app } }
+			link.hub = SimpleNamespace( connection=lambda _id: connection )  # type: ignore[assignment]
+			with mock.patch( "app.devices.hub.START_SECONDS" , 0 ):
+				await link._start_opened( link._playing_from() )
+			self.assertEqual( done , wanted )
 
 	async def test_shuffle_waits_for_the_new_list( self ) -> None:
 		done: list[ object ] = []

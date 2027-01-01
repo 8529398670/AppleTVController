@@ -515,6 +515,33 @@
 				<!-- js/devices.js -->
 				<section class="view view-wide" data-view="devices" data-path="/devices" id="devices-panel" hidden>
 					<p class="view-description" data-i18n="devices.description"></p>
+					<!-- The whole way through, for whoever links the house up. -->
+					<section class="card" id="setup-card">
+						<div class="card-body">
+							<h3 class="card-title" data-i18n="devices.setup_heading"></h3>
+							<p id="setup-state" class="card-text" role="status"></p>
+							<ol class="list-group mb-0">
+								<li class="list-group-item" id="setup-step-ready">
+									<div class="fw-semibold"><i id="setup-icon-ready" class="bi bi-circle" aria-hidden="true"></i> <span data-i18n="devices.setup_ready"></span></div>
+									<div class="text-body-secondary" data-i18n="devices.setup_ready_help"></div>
+								</li>
+								<li class="list-group-item" id="setup-step-add">
+									<div class="fw-semibold"><i id="setup-icon-add" class="bi bi-circle" aria-hidden="true"></i> <span data-i18n="devices.setup_add"></span></div>
+									<div class="text-body-secondary" data-i18n="devices.setup_add_help"></div>
+									<button id="setup-add" type="button" class="btn btn-sm btn-primary mt-2" data-i18n="devices.setup_add_button" hidden></button>
+								</li>
+								<li class="list-group-item" id="setup-step-pair">
+									<div class="fw-semibold"><i id="setup-icon-pair" class="bi bi-circle" aria-hidden="true"></i> <span data-i18n="devices.setup_pair"></span></div>
+									<div class="text-body-secondary" data-i18n="devices.setup_pair_help"></div>
+									<div id="setup-pair" class="d-flex flex-wrap gap-2 mt-2"></div>
+								</li>
+								<li class="list-group-item" id="setup-step-homepods">
+									<div class="fw-semibold"><i id="setup-icon-homepods" class="bi bi-circle" aria-hidden="true"></i> <span data-i18n="devices.setup_homepods"></span></div>
+									<div class="text-body-secondary" data-i18n="devices.setup_homepods_help"></div>
+								</li>
+							</ol>
+						</div>
+					</section>
 					<section class="card">
 						<div class="card-body">
 							<h3 class="card-title" data-i18n="devices.list_heading"></h3>
@@ -1547,6 +1574,14 @@
 				     each. See js/instances.js and spec 14-instances.md. -->
 				<section class="view view-wide" data-view="instances" data-path="/owner/instances" id="instances-panel" hidden>
 					<p class="view-description" data-i18n="instances.description"></p>
+
+					<section class="card">
+						<div class="card-body">
+							<h3 class="card-title" data-i18n="devices.setup_heading"></h3>
+							<p class="card-text" data-i18n="devices.setup_owner_note"></p>
+							<a class="btn btn-primary" href="/devices" data-i18n="devices.setup_open"></a>
+						</div>
+					</section>
 
 					<section class="card">
 						<div class="card-body">

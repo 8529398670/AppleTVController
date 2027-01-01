@@ -23,6 +23,7 @@ from contextlib import suppress
 from dataclasses import dataclass , field
 from datetime import datetime
 from typing import Any , Callable
+from urllib.parse import urlsplit
 
 from app.core import changes , config_live , instances , logs , webhooks
 from app.core.db import BUCKET_DEVICES , Record , Store
@@ -76,6 +77,13 @@ EVERYWHERE = "everywhere"
 # How long a link asked to be shuffled has to start playing: the TV may want
 # an OK first.
 SHUFFLE_SECONDS = 90
+# Music opens a link's page and waits there. After this long without playing it
+# is sent the OK that presses the page's own Play. The remote's play button
+# would start a station instead.
+START_SECONDS = 6.0
+MUSIC_APP = "com.apple.TVMusic"
+MUSIC_HOSTS = ( "music.apple.com" , "geo.music.apple.com" , "itunes.apple.com" )
+MUSIC_PAGES = frozenset( ( "album" , "playlist" , "song" ) )
 # A TV that was just switched on is given this long to take a link.
 WAKE_SECONDS = 10.0
 # Several changes arriving together are one nudge to the open pages.
@@ -108,6 +116,16 @@ class Event:
 
 def driver_for( kind: str ) -> Driver:
 	return next( driver for driver in DRIVERS if kind in driver.kinds )
+
+
+def opens_music( app: str ) -> bool:
+	"""An Apple Music page with a Play of its own: not an artist's, or an app."""
+	try:
+		parts = urlsplit( app )
+		host = ( parts.hostname or "" ).lower()
+	except ValueError:
+		return False
+	return host in MUSIC_HOSTS and not MUSIC_PAGES.isdisjoint( parts.path.split( "/" ) )
 
 
 class Link:
@@ -234,8 +252,21 @@ class Link:
 					await asyncio.sleep( 0.2 )
 			await self.set_speakers( speakers )
 		await self.hub.connection( self.id ).launch( app )
+		if opens_music( app ):
+			self.hub.spawn( self._start_opened( before ) )
 		if shuffle:
 			self.hub.spawn( self._shuffle_when_started( before ) )
+
+	async def _start_opened( self , before: tuple[ Any , ... ] ) -> None:
+		until = time.monotonic() + START_SECONDS
+		while time.monotonic() < until:
+			await asyncio.sleep( 0.5 )
+			if self._playing_state() == PLAYING and self._playing_from() != before:
+				return
+		if ( self.state[ "app" ] or {} ).get( "id" ) != MUSIC_APP or "select" not in self.state[ "can" ]:
+			return
+		with suppress( DeviceError ):
+			await self.hub.connection( self.id ).press( "select" , "tap" )
 
 	def _playing_from( self ) -> tuple[ Any , ... ]:
 		playing = self.state[ "playing" ] or {}

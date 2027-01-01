@@ -1472,6 +1472,22 @@ history:
 
 devices:
   description: "The Apple TVs and HomePods this app controls. Pairing needs you in front of the TV, to read the PIN it shows."
+  setup_heading: "Link your Apple TVs and HomePods"
+  setup_owner_note: "Add everything in the house and pair each Apple TV, one step at a time. Everyone who signs in can then use it."
+  setup_open: "Start linking"
+  # {step} is the first step below that is not done.
+  setup_next: "Next: {step}"
+  setup_done: "Everything found is linked. Come back here when you get a new one."
+  setup_ready: "Turn on your Apple TVs"
+  setup_ready_help: "Wake each one with its remote. They and the HomePods have to be on the same home network as this app."
+  setup_add: "Add what was found"
+  setup_add_help: "Everything heard on the network is listed below. Something missing? Wake it, then press Look again."
+  setup_add_button: "Add everything"
+  setup_pair: "Pair each Apple TV with its PIN"
+  setup_pair_help: "Be where you can see the TV. Press its button here, type the PIN the TV shows, then do the same with the second PIN. It is done once for each TV."
+  setup_pair_button: "Pair {name}"
+  setup_homepods: "Let the HomePods in"
+  setup_homepods_help: "They need no PIN. If one does not connect, open the Home app on an iPhone, go to Home Settings, then Speakers & TV, and allow anyone on the same network."
   list_heading: "Added"
   empty: "Nothing added yet. Pick one below."
   table_name: "Name"
@@ -1510,7 +1526,8 @@ devices:
   pin_heading_airplay: "Pair {name}"
   pin_heading_companion: "Pair apps and typing on {name}"
   pin_label: "PIN"
-  pin_help: "The digits on the TV now."
+  pin_help_airplay: "Type the digits showing on that TV now. A second PIN for apps and typing comes next, if it is needed."
+  pin_help_companion: "Type the new digits showing on that TV now. This one is for opening apps, links and typing."
   # {problem} is what the TV said.
   pin_again: "It did not work: {problem}. The TV shows a new PIN now."
   paired: "{name} is paired."

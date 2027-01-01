@@ -1,7 +1,10 @@
 // The Devices screen: what was found on the network, adding it,
 // and pairing it with the PIN the TV shows.
 const Devices = {
+	found: [],
+
 	async init() {
+		Dom.onPress( Dom.get( "setup-add" ) , () => this.addAll() );
 		Dom.onPress( Dom.get( "devices-look" ) , () => this.refreshFound() );
 		Dom.onPress( Dom.get( "devices-address" ) , () => this.addByAddress() );
 		Dom.get( "devices-import" ).addEventListener( "click" , () => Dom.get( "devices-import-file" ).click() );
@@ -30,6 +33,39 @@ const Devices = {
 
 	paint() {
 		House.fillTable( "devices-table" , House.devices.map( ( device ) => this.row( device ) ) );
+		this.paintSetup();
+	},
+
+	// What is still to do, in order, and the button that does it.
+	paintSetup() {
+		const waiting = this.found.filter( ( each ) => each.present );
+		const tvs = House.devices.filter( ( device ) => device.kind === "apple_tv" );
+		const unpaired = tvs.filter( ( device ) => device.unpaired.length > 0 );
+		const silent = House.devices.filter( ( device ) => device.kind === "homepod" && device.status !== "connected" );
+		const any = House.devices.length > 0;
+		const done = { ready: any || waiting.length > 0 , add: any && !waiting.length , pair: tvs.length > 0 && !unpaired.length , homepods: any && !silent.length };
+		Object.entries( done ).forEach( ( [ step , ok ] ) => { Dom.get( "setup-icon-" + step ).className = "bi " + ( ok ? "bi-check-circle-fill text-success" : "bi-circle" ); } );
+		Dom.show( Dom.get( "setup-add" ) , waiting.length > 0 );
+		Dom.swap( Dom.get( "setup-pair" ) , ...unpaired.map( ( device ) => House.button( House.fill( "devices.setup_pair_button" , { name: device.name } ) , "primary" , () => this.pairAll( device ) ) ) );
+		const next = Object.keys( done ).find( ( step ) => !done[ step ] );
+		Dom.text( Dom.get( "setup-state" ) , next ? House.fill( "devices.setup_next" , { step: I18n.get( "devices.setup_" + next ) } ) : I18n.get( "devices.setup_done" ) );
+	},
+
+	// One that cannot be added does not keep the others out.
+	async addAll() {
+		const problems = [];
+		for ( const device of this.found.filter( ( each ) => each.present ) ) {
+			try { await Api.addDevice( { found_id: device.id } ); } catch ( error ) { problems.push( device.name + ": " + Dom.worded( error ) ); }
+		}
+		await this.refreshBoth();
+		if ( problems.length ) App.showError( problems.join( " " ) );
+	},
+
+	// Both PINs, one after the other, leaving out what is paired already.
+	async pairAll( device ) {
+		for ( const protocol of [ "airplay" , "companion" ].filter( ( each ) => device.unpaired.includes( each ) ) ) {
+			if ( !await this.pair( device , protocol ) ) return;
+		}
 	},
 
 	row( device ) {
@@ -38,7 +74,8 @@ const Devices = {
 		const pairing = device.kind !== "apple_tv" ? [] : [ "airplay" , "companion" ].map( ( protocol ) => {
 			const missing = device.unpaired.includes( protocol );
 			if ( !missing && protocol === "companion" ) return null;
-			return House.button( I18n.get( missing ? "devices.pair_" + protocol : "devices.pair_again" ) , missing ? "primary" : "secondary" , () => this.pair( device , protocol ) );
+			if ( missing && protocol === "companion" && device.unpaired.includes( "airplay" ) ) return null;
+			return House.button( I18n.get( missing ? "devices.pair_" + protocol : "devices.pair_again" ) , missing ? "primary" : "secondary" , () => ( missing ? this.pairAll( device ) : this.pair( device , protocol ) ) );
 		}).filter( Boolean ).sort( ( one , other ) => other.classList.contains( "btn-outline-primary" ) - one.classList.contains( "btn-outline-primary" ) );
 		return Dom.el( "tr" , { attrs: { "data-key": "device-" + device.id } , children: [
 			Dom.el( "td" , { children: [ Dom.editable( device.name , { label: I18n.get( "devices.table_name" ) , maxLength: 60 , save: ( name ) => this.rename( device , name ) } ) ] } ),
@@ -81,7 +118,8 @@ const Devices = {
 	// ---- found on the network ----
 
 	async refreshFound() {
-		const found = ( await Api.foundDevices() ).found;
+		const found = this.found = ( await Api.foundDevices() ).found;
+		this.paintSetup();
 		House.fillTable( "found-table" , found.map( ( device ) => Dom.el( "tr" , { attrs: { "data-key": "found-" + device.id } , children: [
 			Dom.el( "td" , { text: device.name } ),
 			Dom.el( "td" , { text: this.kindText( device ) } ),
@@ -139,26 +177,27 @@ const Devices = {
 	},
 
 	// The TV shows a PIN once asked, and it is typed in here. Closing the
-	// dialog takes the PIN off the TV.
+	// dialog takes the PIN off the TV. Answers whether it was paired.
 	async pair( device , protocol ) {
 		try {
 			await Api.deviceDo( device.id , "pair" , { protocol: protocol } );
 		} catch ( error ) {
 			App.showError( error.message );
-			return;
+			return false;
 		}
 		const done = await Dom.form( {
 			title: House.fill( "devices.pin_heading_" + protocol , { name: device.name } ),
 			submit: I18n.get( "devices.pair_airplay" ),
-			fields: [ { name: "pin" , label: I18n.get( "devices.pin_label" ) , required: true , maxLength: 8 , help: I18n.get( "devices.pin_help" ) } ],
+			fields: [ { name: "pin" , label: I18n.get( "devices.pin_label" ) , required: true , maxLength: 8 , help: I18n.get( "devices.pin_help_" + protocol ) } ],
 			save: ( values ) => this.finishPair( device , protocol , values.pin ),
 		});
 		if ( !done ) {
 			// Already gone if the TV gave up first: nothing to tell.
 			try { await Api.deviceDo( device.id , "pair/cancel" ); } catch ( error ) { /* nothing was waiting */ }
-			return;
+			return false;
 		}
 		await this.refresh();
 		Dom.toast( House.fill( "devices.paired" , { name: device.name } ) , "ok" );
+		return true;
 	},
 };
