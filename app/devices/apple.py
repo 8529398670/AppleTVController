@@ -718,6 +718,9 @@ class AppleConnection( Connection ):
 		if self._fronted is None:
 			self._fronted = asyncio.Event()
 			api.listen_to( SHELF_EVENT , self._heard_front )
+			# It mostly comes unasked, but not always to a new connection.
+			with suppress( Exception ):
+				await asyncio.wait_for( api.subscribe_event( SHELF_EVENT ) , QUEUE_SECONDS )
 
 	async def _watch_scene( self ) -> None:
 		api = self.atv.apps.main_instance.api
