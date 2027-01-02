@@ -373,6 +373,19 @@
 							</div>
 						</div>
 
+						<section id="remote-siri-card" class="card" data-write hidden>
+							<div class="card-body">
+								<h3 class="card-title" data-i18n="remote.siri_heading"></h3>
+								<form id="remote-siri-form" class="d-flex gap-2" novalidate>
+									<label for="remote-siri-text" class="visually-hidden" data-i18n="remote.siri_label"></label>
+									<input id="remote-siri-text" class="form-control" type="text" maxlength="200" autocomplete="off" data-i18n-attr="placeholder:remote.siri_label" />
+									<button type="submit" class="btn btn-outline-secondary" data-i18n="remote.siri_ask"></button>
+									<button id="remote-siri-mic" type="button" class="btn btn-outline-secondary" aria-pressed="false" data-i18n-attr="aria-label:remote.siri_talk,title:remote.siri_talk" hidden><i class="bi bi-mic" aria-hidden="true"></i></button>
+								</form>
+								<p id="remote-siri-listening" class="form-text mb-0" role="status" data-i18n="remote.siri_listening" hidden></p>
+							</div>
+						</section>
+
 						<section id="remote-text-card" class="card" data-write hidden>
 							<div class="card-body">
 								<h3 class="card-title" data-i18n="remote.text_heading"></h3>
@@ -1821,6 +1834,7 @@
 	<script src="/js/live.js"></script>
 	<script src="/js/house.js"></script>
 	<script src="/js/now_playing.js"></script>
+	<script src="/js/siri.js"></script>
 	<script src="/js/remote.js"></script>
 	<script src="/js/scenes.js"></script>
 	<script src="/js/automations.js"></script>

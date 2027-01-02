@@ -8,6 +8,8 @@ A device that is asleep, unplugged or refuses answers 409 with what it said:
 the request was fine, the device was not up to it."""
 from __future__ import annotations
 
+import binascii
+from base64 import b64decode
 from contextlib import suppress
 from typing import Annotated , Any , ClassVar , Literal
 
@@ -20,10 +22,10 @@ from app.apidocs import Request as RequestType
 from app.core.db import BUCKET_DEVICES , BUCKET_SCHEDULES , BUCKET_USERS , Record , Store
 from app.core.logs import KIND_ADMIN
 from app.core.security import Guard , actor_from , binding_from , manager_from , scope_from
-from app.devices import apple
+from app.devices import apple , siri
 from app.devices.driver import Found , blank_state
 from app.devices.driver import DeviceError , NotConnectedError , NotSupportedError
-from app.devices.hub import OFFLINE , SLOW_SECONDS , Hub , Link , driver_for , walk_seconds
+from app.devices.hub import CALL_SECONDS , OFFLINE , SLOW_SECONDS , Hub , Link , driver_for , walk_seconds
 from app.models import RestoreError , automations , house , schedules
 from app.models import devices as models
 from app.models.house import HouseError , StaleRecordError
@@ -38,6 +40,9 @@ ARTWORK_TYPES = ( "image/jpeg" , "image/png" , "image/webp" )
 # What a seek may ask for: a day is longer than anything there is to play.
 POSITION_MAX = 24 * 60 * 60
 QUEUE_MAX = 20
+SIRI_TEXT_MAX = 200
+# In base64, 4 characters for 3 bytes.
+SIRI_SOUND_MAX = siri.RATE * 2 * siri.SECONDS_MAX // 3 * 4
 
 Button = Literal[
 	"up" , "down" , "left" , "right" , "select" , "menu" , "home" , "top_menu" , "play" , "pause" , "play_pause" , "stop" , "next" , "previous" ,
@@ -300,12 +305,12 @@ def get_queue( request: Request , body: DevicePath ) -> QueueReply:
 # ---------------------------------------------------------------------------
 
 
-def _do( request: Request , device_id: str , work: Any ) -> None:
+def _do( request: Request , device_id: str , work: Any , seconds: float = CALL_SECONDS ) -> None:
 	"""One command to one connected device."""
 	device_or_404( request , device_id )
 	hub = hub_of( request )
 	try:
-		hub.call( lambda: work( hub.connection( device_id ) ) )
+		hub.call( lambda: work( hub.connection( device_id ) ) , seconds )
 	except DeviceError as error:
 		raise refusal( error ) from None
 
@@ -497,6 +502,32 @@ class SetNoiseControl( DevicePath ):
 )
 def set_noise_control( request: Request , body: SetNoiseControl ) -> OkReply:
 	_do( request , body.device_id , lambda connection: connection.set_noise_control( body.mode ) )
+	return OkReply( ok=True )
+
+
+class AskSiri( DevicePath ):
+	text: Annotated[ str , Meta( max_length=SIRI_TEXT_MAX , description="What to say, in English, such as: Play Yesterday by The Beatles. The server speaks it." , extra={ "error": f"text must be at most {SIRI_TEXT_MAX} characters" } ) ] = ""
+	sound: Annotated[ str , Meta( max_length=SIRI_SOUND_MAX , description="In place of text, a recording: 16-bit little-endian mono samples at 16000 a second, in base64, 15 seconds at most." , extra={ "error": "sound must be at most 15 seconds" } ) ] = ""
+
+
+@route(
+	"POST /api/devices/{device_id}/siri" , summary="Ask the Siri of an Apple TV" ,
+	tag="Devices" , feature="devices" , errors=( 409 , ) ,
+	description="Answers once it is said. What Siri makes of it is on the TV's screen and does not come back. The recording is not kept. " + NEEDS ,
+	mcp="device_ask_siri" , enabled=devices_on ,
+)
+def ask_siri( request: Request , body: AskSiri ) -> OkReply:
+	if bool( body.text.strip() ) == bool( body.sound ):
+		raise Refused( 400 , "give either text or sound" )
+	device_or_404( request , body.device_id )
+	try:
+		samples = b64decode( body.sound , validate=True ) if body.sound else siri.speak( body.text )
+		packets = siri.encode( samples[ :siri.RATE * 2 * siri.SECONDS_MAX ] )
+	except binascii.Error:
+		raise Refused( 400 , "sound must be base64" ) from None
+	except DeviceError as error:
+		raise refusal( error ) from None
+	_do( request , body.device_id , lambda connection: connection.ask_siri( packets ) , CALL_SECONDS + siri.SECONDS_MAX )
 	return OkReply( ok=True )
 
 

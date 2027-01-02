@@ -133,6 +133,10 @@ class Connection( ABC ):
 		"""For the headphones connected to it."""
 		raise NotSupportedError()
 
+	async def ask_siri( self , packets: list[ bytes ] ) -> None:
+		"""Say this sound to its Siri, in the packets app/devices/siri.py makes."""
+		raise NotSupportedError()
+
 	@abstractmethod
 	async def apps( self ) -> list[ dict[ str , str ] ]: ...
 

@@ -13989,6 +13989,104 @@
       },
       "x-feature": "devices"
     },
+    "/api/devices/{device_id}/siri": {
+      "post": {
+        "description": "Answers once it is said. What Siri makes of it is on the TV's screen and does not come back. The recording is not kept. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.",
+        "operationId": "post_api_devices_device_id_siri",
+        "parameters": [
+          {
+            "description": "The device's id, from GET /api/devices (devices_list over MCP).",
+            "in": "path",
+            "name": "device_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "csrf_token": {
+                    "description": "From GET /api/me. Browser sessions only.",
+                    "type": "string"
+                  },
+                  "sound": {
+                    "description": "In place of text, a recording: 16-bit little-endian mono samples at 16000 a second, in base64, 15 seconds at most.",
+                    "maxLength": 640000,
+                    "type": "string"
+                  },
+                  "text": {
+                    "description": "What to say, in English, such as: Play Yesterday by The Beatles. The server speaks it.",
+                    "maxLength": 200,
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Ask the Siri of an Apple TV",
+        "tags": [
+          "Devices"
+        ]
+      },
+      "x-feature": "devices"
+    },
     "/api/devices/{device_id}/sleep-timer": {
       "post": {
         "description": "An Apple TV goes to sleep, a HomePod stops playing, within half a minute of the time. One timer per device: a new one replaces it.",

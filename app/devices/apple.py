@@ -24,7 +24,7 @@ from pyatv.interface import AudioListener , BaseConfig , DeviceListener , Keyboa
 from pyatv.protocols.companion.api import MediaControlCommand
 from pyatv.protocols.mrp import messages , protobuf
 
-from app.devices import caption_track , collection , discovery , noise_control , prime
+from app.devices import caption_track , collection , discovery , noise_control , prime , siri
 from app.devices.driver import (
 	IDLE ,
 	KIND_APPLE_TV ,
@@ -111,6 +111,9 @@ CAPTIONS_FIELD = "_mcs"
 
 # The mute key of a USB keyboard: HID's consumer page, and its usage there.
 MUTE_KEY = ( 0x0C , 0xE2 )
+# The microphone button of Apple's remote, the same way.
+SIRI_KEY = ( 0x0C , 0x04 )
+SIRI_SECONDS = 4
 
 # A HomePod answers to a remote's whole set, most of which means nothing on a
 # speaker: these are what it is asked to do.
@@ -248,6 +251,9 @@ class AppleConnection( Connection ):
 		self._sent: dict[ str , Any ] = {}
 		# The captions last seen on, for turning them on again.
 		self._caption: Any = None
+		# The TV saying that it records, and the microphone offered to it.
+		self._recording: asyncio.Queue[ bool ] | None = None
+		self._siri = asyncio.Lock()
 		self._ears = _Ears( self )
 		info = atv.device_info
 		self.info = { "system": str( info.operating_system.name ) , "version": info.version or "" , "model": info.raw_model or "" }
@@ -334,6 +340,8 @@ class AppleConnection( Connection ):
 		if noise_control.headphones( heard ):
 			can.append( "noise_control" )
 		speaker = self.target.kind == KIND_HOMEPOD
+		if "up" in can:
+			can.append( "siri" )
 		if speaker:
 			can = [ name for name in can if name in SPEAKER_CAN ]
 		volume = self.volume
@@ -378,6 +386,42 @@ class AppleConnection( Connection ):
 			raise NotSupportedError()
 		for down in ( True , False ):
 			await _ask( players.protocol.send( messages.send_hid_event( *MUTE_KEY , down ) ) )
+
+	async def ask_siri( self , packets: list[ bytes ] ) -> None:
+		"""Hold the microphone button and say this, as fast as it is spoken."""
+		players = None if self.target.kind == KIND_HOMEPOD else self._read( self._players )
+		if players is None:
+			raise NotSupportedError()
+		protocol = players.protocol
+		async with self._siri:
+			if self._recording is None:
+				heard: asyncio.Queue[ bool ] = asyncio.Queue()
+				protocol.listen_to( protobuf.SET_RECORDING_STATE_MESSAGE , lambda message: heard.put_nowait( protobuf.extract_inner( message ).state == protobuf.SetRecordingStateMessage.Recording ) )
+				answer = await _ask( asyncio.wait_for( protocol.send_and_receive( siri.microphone() ) , QUEUE_SECONDS ) )
+				if protobuf.extract_inner( answer ).errorCode:
+					raise DeviceError( "the TV did not take the microphone" )
+				self._recording = heard
+			recording = self._recording
+			while not recording.empty():
+				recording.get_nowait()
+			await _ask( protocol.send( messages.send_hid_event( *SIRI_KEY , True ) ) )
+			try:
+				try:
+					listening = await asyncio.wait_for( recording.get() , SIRI_SECONDS )
+				except TimeoutError:
+					listening = False
+				if not listening:
+					raise DeviceError( "Siri did not start listening: is it on in the TV's settings?" )
+				loop = asyncio.get_running_loop()
+				began = loop.time()
+				for number , packet in enumerate( packets ):
+					if not recording.empty():
+						# It has heard enough.
+						break
+					await _ask( protocol.send( siri.sound( packet , number ) ) )
+					await asyncio.sleep( max( 0 , began + ( number + 1 ) * siri.FRAME_SECONDS - loop.time() ) )
+			finally:
+				await _ask( protocol.send( messages.send_hid_event( *SIRI_KEY , False ) ) )
 
 	async def _step_volume( self , step: int ) -> None:
 		"""A HomePod takes its volume buttons and does nothing with them."""

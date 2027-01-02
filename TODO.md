@@ -44,7 +44,8 @@ done (2027-01-01): see "Captions" in [NOTES.md](NOTES.md), which also says how t
 | Playback speed | MRP `ChangePlaybackRate`. Tubi offers only 8 to 96 times, both ways. 1.5 is still to be tried while something plays |
 | Next episode | MRP `NextInContext`, which Tubi offers. Untried: to be tried in a series, as it leaves what plays |
 | AirPods battery | MRP `batteryLevel`. Not sent when looked for (NOTES.md) |
-| Siri | The TV accepts a microphone (MRP 28). Companion button 10 did not make it listen. Next: Companion `_siriStart`, `_siA` and `_siriStop`, see "Where Apple's own code is" in [NOTES.md](NOTES.md) |
+| What Siri can do | Works for songs, and it answers about reduce loud sounds. It does not close apps. To be tried with someone at the screen: enhance dialogue, captions, volume, skipping, opening apps. Then as a step in scenes |
+| Close all apps | Home twice and swipes up were sent once without an error. To be seen on the screen, then a button |
 | Page up | Companion button 18, `PageUp`. Page down, 19, is used by pyatv |
 | Anything else | Listed from Apple's own code: see "MRP messages pyatv never sends" in [NOTES.md](NOTES.md) |
 

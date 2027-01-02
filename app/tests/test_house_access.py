@@ -2,15 +2,17 @@
 nothing. And what an Apple TV is handed for a pasted link."""
 from __future__ import annotations
 
+import asyncio
 import json
 import plistlib
 import unittest
 from types import SimpleNamespace
+from typing import Any
 from unittest import mock
 
-from pyatv.protocols.mrp import protobuf
+from pyatv.protocols.mrp import messages , protobuf
 
-from app.devices import caption_track , collection , noise_control
+from app.devices import caption_track , collection , noise_control , siri
 from app.devices.apple import AppleConnection , tv_link
 from app.devices import page , prime , spotify , tcm , twitch
 from app.devices.driver import DeviceError , NotSupportedError
@@ -453,6 +455,68 @@ class MuteTest( unittest.IsolatedAsyncioTestCase ):
 			with self.subTest( kind ) , self.assertRaises( NotSupportedError ):
 				await connection.press( "mute" , action )
 			sent.assert_not_awaited()
+
+
+class SiriTest( unittest.IsolatedAsyncioTestCase ):
+	def connection( self , says: list[ int ] , kind: str = "apple_tv" ) -> tuple[ AppleConnection , list[ Any ] ]:
+		"""A TV that answers its microphone button with these recording states."""
+		sent: list[ Any ] = []
+		heard: list[ Any ] = []
+
+		async def send( message: Any ) -> None:
+			sent.append( message )
+			if message.type == protobuf.SEND_HID_EVENT_MESSAGE and len( self.keys( sent ) ) == 1:
+				for state in says:
+					heard[ 0 ]( protobuf.ProtocolMessage.FromString( bytes( [ 8 , 30 , 0x9A , 2 , 2 , 8 , state ] ) ) )
+
+		found = AppleConnection.__new__( AppleConnection )
+		found.target = SimpleNamespace( kind=kind )
+		found._recording , found._siri = None , asyncio.Lock()
+		answer = mock.AsyncMock( return_value=messages.create( protobuf.REGISTER_VOICE_INPUT_DEVICE_RESPONSE_MESSAGE ) )
+		found._players = lambda: SimpleNamespace( protocol=SimpleNamespace( send=send , send_and_receive=answer , listen_to=lambda _type , call: heard.append( call ) ) )
+		return found , sent
+
+	def keys( self , sent: list[ Any ] ) -> list[ Any ]:
+		return [ each for each in sent if each.type == protobuf.SEND_HID_EVENT_MESSAGE ]
+
+	async def test_it_is_said_between_the_key_going_down_and_up( self ) -> None:
+		connection , sent = self.connection( [ 1 ] )
+		await connection.ask_siri( [ b"one" , b"two" ] )
+		self.assertEqual( [ each.type for each in sent ] , [ protobuf.SEND_HID_EVENT_MESSAGE , protobuf.SEND_VOICE_INPUT_MESSAGE , protobuf.SEND_VOICE_INPUT_MESSAGE , protobuf.SEND_HID_EVENT_MESSAGE ] )
+		blocks = [ protobuf.extract_inner( each ).dataBlock for each in sent[ 1:3 ] ]
+		self.assertEqual( [ each.buffer.contents for each in blocks ] , [ b"one" , b"two" ] )
+		self.assertEqual( [ each.time.timestamp for each in blocks ] , [ 0 , 320 ] )
+		self.assertIn( bytes.fromhex( "000c00040001" ) , protobuf.extract_inner( sent[ 0 ] ).hidEventData )
+		self.assertIn( bytes.fromhex( "000c00040000" ) , protobuf.extract_inner( sent[ 3 ] ).hidEventData )
+
+	async def test_the_key_goes_up_when_it_does_not_listen( self ) -> None:
+		with mock.patch( "app.devices.apple.SIRI_SECONDS" , 0.01 ):
+			for says in ( [] , [ 2 ] ):
+				connection , sent = self.connection( says )
+				with self.subTest( says ) , self.assertRaisesRegex( DeviceError , "did not start listening" ):
+					await connection.ask_siri( [ b"one" ] )
+				self.assertEqual( [ each.type for each in sent ] , [ protobuf.SEND_HID_EVENT_MESSAGE ] * 2 )
+
+	async def test_it_stops_when_the_tv_has_heard_enough( self ) -> None:
+		connection , sent = self.connection( [ 1 , 2 ] )
+		await connection.ask_siri( [ b"one" ] * 5 )
+		self.assertEqual( len( sent ) , 2 )
+
+	async def test_not_on_a_homepod( self ) -> None:
+		connection , sent = self.connection( [ 1 ] , "homepod" )
+		with self.assertRaises( NotSupportedError ):
+			await connection.ask_siri( [ b"one" ] )
+		self.assertEqual( sent , [] )
+
+	def test_the_sound_of_the_words( self ) -> None:
+		wav = b"RIFF\0\0\0\0WAVEfmt \x10\0\0\0\x01\0\x01\0" + ( 32000 ).to_bytes( 4 , "little" ) + b"\0" * 8 + b"data\0\xf0\xff\x7f" + b"\x10\0" * 32000
+		with mock.patch( "app.devices.siri.subprocess.run" , return_value=SimpleNamespace( stdout=wav ) ) as run:
+			samples = siri.speak( "-x hello" )
+		self.assertNotIn( "-x hello" , run.call_args.args[ 0 ] )
+		self.assertAlmostEqual( len( samples ) / 2 / siri.RATE , 1.9 , places=2 )
+		self.assertEqual( samples[ 20000:20002 ] , b"\x10\0" )
+		with mock.patch( "app.devices.siri.subprocess.run" , side_effect=FileNotFoundError ) , self.assertRaises( NotSupportedError ):
+			siri.speak( "hello" )
 
 
 class LinkTest( unittest.TestCase ):

@@ -38,6 +38,7 @@ const Remote = {
 		});
 		this.sleepMenu();
 		this.noiseMenu();
+		Siri.init();
 		Dom.get( "remote-speakers" ).addEventListener( "show.bs.dropdown" , () => this.openSpeakers() );
 		Dom.get( "remote-captions" ).addEventListener( "show.bs.dropdown" , () => this.openCaptions() );
 		Changes.watch( "devices" , { screen: "remote" , refresh: () => this.refresh() } );
@@ -623,6 +624,7 @@ const Remote = {
 		const volume = Dom.get( "remote-volume" );
 		const exact = device.can.includes( "set_volume" );
 		Dom.show( Dom.get( "remote-captions" ) , device.kind === "apple_tv" && device.can.includes( "captions" ) && App.currentUser.role !== "viewer" );
+		Dom.show( Dom.get( "remote-siri-card" ) , device.kind === "apple_tv" && device.can.includes( "siri" ) && App.currentUser.role !== "viewer" );
 		Dom.show( Dom.get( "remote-noise" ) , device.kind === "apple_tv" && device.can.includes( "noise_control" ) && App.currentUser.role !== "viewer" );
 		Dom.show( Dom.get( "remote-speakers" ) , device.kind === "apple_tv" && device.can.includes( "speakers" ) && App.currentUser.role !== "viewer" );
 		volume.disabled = !exact || App.currentUser.role === "viewer";

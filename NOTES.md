@@ -114,11 +114,7 @@ Tested 2026-12-31 on the Family Room Apple TV 4K (gen 3), tvOS 27.3, with pyatv 
   same "Endpoint volume control" error (36). GetVolumeMuted (126) with any of the IDs gets no answer.
 - **SetConversationDetectionEnabled (130)** is refused with the AirPods' ID, the TV's and none: "Could not find the given
   outputDevice" (39), though the TV says it supports it and takes the same AirPods' ID for the listening mode.
-- **Voice:** `RegisterVoiceInputDevice` (28, in pyatv and never sent) is accepted with a device ID and no error. The format
-  is a property list with the `AVFormatIDKey` family of keys, binary or XML. Opus at 16 and 48 kHz and plain PCM were all
-  accepted, so acceptance may not mean that the format was checked. `GetVoiceInputDevices` (26) gets no answer. Holding
-  Companion button 10 for 4 seconds after that brought no `SetRecordingState` (30), so no sound was sent. The TV was
-  showing a question or the Home Screen about then.
+- **Voice** works: see "Siri" below.
 - With AirPods on, the TV's own entry said `supportsConversationDetection` and `supportsHeadTrackedSpatialAudio`.
   The AirPods' mode and battery were still not in it.
 - **Commands an app offers** are in its `supportedCommands`. Tubi offers `ChangePlaybackRate`, `NextInContext` and
@@ -141,10 +137,33 @@ traffic. Seen on macOS 15.8.4; it can differ in other versions.
 
 - **How to read it:** `dyld_info -disassemble /System/Library/PrivateFrameworks/Rapport.framework/Rapport > out.txt`, then look
   for the class. Text constants are missing from that output: `probes/mediaremote/constants.m` adds them.
-- **Siri, from `RPSiriSession`, and not tried on a TV:** the request `_siriStart` begins, the event `_siA` carries each piece
-  of sound, and the request `_siriStop` ends. `_siA` holds three things: the sound's bytes, a number for its loudness, and a
-  list with the size and the start of each packet. Their key names were not read.
-- **Still to read there:** those key names, and the sound format, in `voiceControllerSetupAndReturnError:`.
+- **Siri, from `RPSiriSession`:** the iPhone holds Companion button 10 and sends the request `_siriStart`. The event `_siA` then
+  carries each packet of Opus: 1 is the sound's bytes, 2 a number for its loudness, 3 a list with 4, the packet's size, and 5,
+  its start. The request `_siriStop` ends it, and the TV's `_siriEndpoint` says to stop. All of it was accepted from us on
+  Family Room without an error, and Siri did nothing that could be measured. The app uses MRP instead, which works.
+
+## Siri
+Spoken to over MRP (`app/devices/siri.py`, and `ask_siri` in `app/devices/apple.py`). Family Room, tvOS 27.3, 2027-01-01.
+
+- **How:** offer a microphone with `RegisterVoiceInputDevice` (28), once per connection. Press the microphone button with
+  `SendHIDEvent`, page 0x0C, usage 0x04. The TV sends `SetRecordingState` (30), 1 for recording. Send the sound in
+  `SendVoiceInput` (31), a packet each 20 ms, then let the button go. Usages 0x221 and 0xCF, and Companion's button 10, do
+  not make it record.
+- **The sound** is Opus, 16 kHz, mono, 320 samples to a packet. The format is a property list of the `AVFormatIDKey` family.
+  Plain PCM is accepted as a format, and the TV closes the connection when it is sent.
+- **Understood:** "Play Bohemian Rhapsody by Queen", "Play Yesterday by The Beatles" and "Play Here Comes the Sun by The
+  Beatles" each played that song. The first was the voice of macOS, and the others espeak-ng's
+  British one. With its American voice, which the app uses, "Play Penny Lane by The Beatles" played too.
+- "Turn on reduce loud sounds" was answered on the screen with "Reduce Loud Sounds is already turned on."
+- **Sent, with no change that the app could read:** volume to 35 percent, and closed captions on and off with nothing playing.
+  What Siri answers is only on the screen.
+- **Siri does not close apps.** "Close all apps" was answered with "To close an app, double press the TV button on the Siri
+  remote. Then, swipe up on the app you want to close." "Close the Music app", in the British voice, was heard as "Luna music
+  app".
+- Closing them by remote instead: Home twice, then swipes up through Companion's touch pad. Sent once, 12 swipes, without an
+  error. Whether any app closed was not seen: the TV does not report it.
+- A request about 5 seconds after another was once refused: the TV did not record.
+- The microphone button of the page needs HTTPS.
 
 ## HomePods as a TV's speakers
 - **Joining:** `atv.audio.set_output_devices( ids )` on the Apple TV, with each HomePod's `psi` from its

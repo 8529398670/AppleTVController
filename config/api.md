@@ -4557,6 +4557,7 @@ Does its steps whether or not it is switched on, and whatever its conditions say
 | POST | [`/api/devices/{device_id}/restore`](#post-apidevicesdevice_idrestore) | Put back a forgotten device | browser session or API key, anyone signed in |
 | POST | [`/api/devices/{device_id}/seek`](#post-apidevicesdevice_idseek) | Go to a moment in what is playing | browser session or API key, anyone signed in |
 | POST | [`/api/devices/{device_id}/shuffle`](#post-apidevicesdevice_idshuffle) | Shuffle on or off | browser session or API key, anyone signed in |
+| POST | [`/api/devices/{device_id}/siri`](#post-apidevicesdevice_idsiri) | Ask the Siri of an Apple TV | browser session or API key, anyone signed in |
 | POST | [`/api/devices/{device_id}/sleep-timer`](#post-apidevicesdevice_idsleep-timer) | Switch it off in a while | browser session or API key, anyone signed in |
 | GET | [`/api/devices/{device_id}/speakers`](#get-apidevicesdevice_idspeakers) | What an Apple TV can play through | browser session or API key, anyone signed in |
 | POST | [`/api/devices/{device_id}/speakers`](#post-apidevicesdevice_idspeakers) | Choose what an Apple TV plays through | browser session or API key, anyone signed in |
@@ -5209,6 +5210,38 @@ For the playlist or album that plays, where can has shuffle. Answers 409, with t
 |---|---|---|---|---|
 | `csrf_token` | string | no |  | From GET /api/me. Browser sessions only. |
 | `on` | boolean | yes |  |  |
+
+**Reply 200**: Success
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `ok` | boolean | yes |  |  |
+
+### POST /api/devices/{device_id}/siri
+
+Ask the Siri of an Apple TV
+
+Answers once it is said. What Siri makes of it is on the TV's screen and does not come back. The recording is not kept. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.
+
+|  |  |
+|---|---|
+| Who may call | browser session or API key, anyone signed in |
+| MCP tool | [`device_ask_siri`](mcp.md#device_ask_siri) |
+| Errors | 400, 401, 403, 404, 409, 429, 503 |
+
+**Parameters**
+
+| Name | In | Type | Required | Limits | Description |
+|---|---|---|---|---|---|
+| `device_id` | path | string | yes |  | The device's id, from GET /api/devices (devices_list over MCP). |
+
+**Request body**
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `csrf_token` | string | no |  | From GET /api/me. Browser sessions only. |
+| `sound` | string | no | at most 640000 characters | In place of text, a recording: 16-bit little-endian mono samples at 16000 a second, in base64, 15 seconds at most. |
+| `text` | string | no | at most 200 characters | What to say, in English, such as: Play Yesterday by The Beatles. The server speaks it. |
 
 **Reply 200**: Success
 

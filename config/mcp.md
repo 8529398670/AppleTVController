@@ -67,6 +67,7 @@ Every tool POST /mcp offers. Written by scripts/api_docs.sh from the registered 
 | [`create_my_login_link`](#create_my_login_link) | [`POST /api/account/login-link`](api.md#post-apiaccountlogin-link) | any key | A login link for yourself |
 | [`device_add`](#device_add) | [`POST /api/devices`](api.md#post-apidevices) | any key | Add a device |
 | [`device_apps`](#device_apps) | [`GET /api/devices/{device_id}/apps`](api.md#get-apidevicesdevice_idapps) | any key | The apps on an Apple TV |
+| [`device_ask_siri`](#device_ask_siri) | [`POST /api/devices/{device_id}/siri`](api.md#post-apidevicesdevice_idsiri) | any key | Ask the Siri of an Apple TV |
 | [`device_captions`](#device_captions) | [`GET /api/devices/{device_id}/captions`](api.md#get-apidevicesdevice_idcaptions) | any key | Whether captions show |
 | [`device_forget`](#device_forget) | [`POST /api/devices/{device_id}/delete`](api.md#post-apidevicesdevice_iddelete) | any key | Forget a device |
 | [`device_get`](#device_get) | [`GET /api/devices/{device_id}`](api.md#get-apidevicesdevice_id) | any key | One device |
@@ -1189,6 +1190,24 @@ Needs the companion pairing. The list is kept, so it is there while the device s
 |---|---|---|---|---|
 | `device_id` | string | yes |  | The device's id, from GET /api/devices (devices_list over MCP). |
 | `refresh` | boolean | no |  | Ask the device again rather than answer with the list it gave last. |
+
+## device_ask_siri
+
+Answers once it is said. What Siri makes of it is on the TV's screen and does not come back. The recording is not kept. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.
+
+|  |  |
+|---|---|
+| Route | [`POST /api/devices/{device_id}/siri`](api.md#post-apidevicesdevice_idsiri) |
+| Read only | no |
+| Destructive | no |
+
+**Arguments**
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `device_id` | string | yes |  | The device's id, from GET /api/devices (devices_list over MCP). |
+| `sound` | string | no | at most 640000 characters | In place of text, a recording: 16-bit little-endian mono samples at 16000 a second, in base64, 15 seconds at most. |
+| `text` | string | no | at most 200 characters | What to say, in English, such as: Play Yesterday by The Beatles. The server speaks it. |
 
 ## device_captions
 
