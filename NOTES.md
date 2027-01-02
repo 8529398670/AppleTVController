@@ -324,6 +324,11 @@ Family Room, 2027-01-01, with AirPods Pro 3 that had left the TV:
   switched off. The app's own "Headphones start quiet" was off there and had never run, and the app could not connect
   headphones then. What did it is not known: the app logged no headphones coming or going. It does now
   ("headphones connected", "headphones left", "headphones fetched by the app").
+- **The same at 7291 with Claire's iPad, 2027-01-02:** its own automation takes her AirPods back. The app connected them to Family Room at
+  16:39:44 UTC, and by 16:40:30 they were off it again, back on the iPad. "Headphones start quiet" ran once more, recorded at 16:40:37, so they had
+  come to the TV a second time for some seconds. The app did not ask for that: "Bring them back" was off. Whether the TV or the iPad did it is not
+  known. After that they stayed on the iPad, and there was no loop.
+- So they can go both ways without the app being paired with the iPad: the TV takes them by address, and the iPad's automation fetches them.
 
 ## HomePods as a TV's speakers
 - **Joining:** `atv.audio.set_output_devices( ids )` on the Apple TV, with each HomePod's `psi` from its

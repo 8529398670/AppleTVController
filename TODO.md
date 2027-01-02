@@ -39,7 +39,7 @@ done (2027-01-01): see "Captions" in [NOTES.md](NOTES.md), which also says how t
 
 | Wanted | Lead |
 |---|---|
-| Sending AirPods back to an iPad | The TV can take them and let them go (built). The iPad is not paired with the app, so it has to fetch them itself. To try at 6105: a Shortcut on the iPad that sets its playback destination to the AirPods, and how it could be started from here |
+| Sending AirPods back to an iPad | The TV can take them and let them go (built). The iPad is not paired with the app, so it has to fetch them itself. An automation on the iPad does, seen at 7291 2027-01-02 (NOTES.md). To do: a way to start it from here, on demand |
 | Conversation awareness | MRP `SetConversationDetectionEnabled` (130). Refused with every output ID tried |
 | AirPods and an iPad that wants them too | At 6105, planned for 2027-01-02, with the iPad and the AirPods Pro 3 there. "Headphones start quiet" is off there: switch it on for the test. 1. As it is, and read the log. 2. The TV's automatic pairing of AirPods off: does it stop, and does connecting by address still work? 3. "Bring them back" on: does it give up after 3. Taking AirPods from an iPad by address works (Family Room, 2027-01-01) |
 | A TV without a server in its house | Built: Add by address takes a Tailscale address ("Through Tailscale" in NOTES.md). Still to try: from outside the house, a whole pairing, and a night asleep |

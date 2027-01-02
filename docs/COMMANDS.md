@@ -37,7 +37,7 @@ Sent as `_send_command( name , fields )` on the connection for apps and typing. 
 | `PublishPresenceEvent` | Not tried | Tells the TV who is near |
 | `FetchMediaControlStatus` | Works | Answers `MediaControlFlags`, what can be controlled now: 1 play, 2 pause, 4 next, 8 previous, 16 fast forward, 32 rewind, 256 volume, 512 and 1024 skip (pyatv's list). 256 with nothing playing, which is the volume alone, 463 in Peacock and 1843 in Apple's player (Family Room, 2027-01-02) |
 
-The TV sends by itself: `TopShelfItems` (the app in front, in the app), `_iMC` (media), and the keyboard opening.
+The TV sends by itself: `TopShelfItems` (the app in front, in the app, which registers for it as it once did not come to a new connection), `_iMC` (media), and the keyboard opening.
 
 To those who register for it (`subscribe_event`), it also sends `NowPlayingInfo` (in the app: the people and songs of a title, see
 "Who and what is in a scene" in [NOTES.md](../NOTES.md)), `SupportedActions` (only `GuideSupportedKey`) and `MediaControlStatus`.
