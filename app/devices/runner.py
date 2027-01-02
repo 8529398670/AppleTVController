@@ -8,7 +8,7 @@ import asyncio
 from typing import TYPE_CHECKING , Any
 
 from app.core.db import BUCKET_SCENES
-from app.devices import spotify , tcm , twitch
+from app.devices import siri , spotify , tcm , twitch
 from app.devices.driver import IDLE , PLAYING , DeviceError , NotConnectedError , NotSupportedError
 from app.models import automations , house
 from app.models import headphones as models
@@ -24,12 +24,15 @@ OK = "ok"
 READY_SECONDS = 8.0
 STEP_SECONDS = 15
 GAP_SECONDS = 0.25
+# Siri answers on the screen first, and a press meanwhile goes to that answer.
+SIRI_ANSWER_SECONDS = 5
 
 # What each step is going to be heard doing (Link.expect).
 ECHOES: dict[ str , tuple[ str , ... ] ] = {
 	"app": ( automations.APP_OPENED , automations.STARTED , automations.PAUSED , automations.STOPPED , automations.POWER_ON ) ,
 	"power": ( automations.POWER_ON , automations.POWER_OFF , automations.PAUSED , automations.STOPPED , automations.APP_OPENED ) ,
 	"press": ( automations.STARTED , automations.PAUSED , automations.STOPPED , automations.APP_OPENED , automations.POWER_ON ) ,
+	"siri": ( automations.APP_OPENED , automations.STARTED , automations.PAUSED , automations.STOPPED , automations.POWER_ON , automations.POWER_OFF ) ,
 }
 
 _turns: dict[ str , asyncio.Lock ] = {}
@@ -52,6 +55,8 @@ def _seconds( step: Step ) -> float:
 		return READY_SECONDS + spotify.WATCH_SECONDS
 	if step[ "type" ] == "app" and tcm.film_id( step[ "app" ] ):
 		return READY_SECONDS + tcm.WATCH_SECONDS
+	if step[ "type" ] == "siri":
+		return READY_SECONDS + STEP_SECONDS + siri.SECONDS_MAX + SIRI_ANSWER_SECONDS
 	return STEP_SECONDS + step.get( "fade" , 0 )
 
 
@@ -84,6 +89,13 @@ async def _step( hub: "Hub" , link: "Link" , step: Step ) -> None:
 			return
 		await _ready( link , "turn_on" if step[ "on" ] else "turn_off" )
 		await hub.connection( link.id ).set_power( step[ "on" ] )
+	elif kind == "siri":
+		await _ready( link , "siri" )
+		packets = await asyncio.to_thread( lambda: siri.encode( siri.speak( step[ "text" ] )[ :siri.RATE * 2 * siri.SECONDS_MAX ] ) )
+		# Making the sound took a moment too.
+		link.expect( *ECHOES[ kind ] )
+		await hub.connection( link.id ).ask_siri( packets , step[ "text" ] )
+		await asyncio.sleep( SIRI_ANSWER_SECONDS )
 
 
 async def _flatten( hub: "Hub" , steps: list[ Step ] , device_id: str ) -> list[ Step ]:

@@ -1024,7 +1024,8 @@ Steps that name no device are done on the one that set it off. What an automatio
 | `steps[].scene_id` | string | no |  | scene: whose steps to do. Not inside a scene. |
 | `steps[].seconds` | number | no |  | wait: up to 120 in all. |
 | `steps[].speakers` | array of string | no |  | speakers: what the Apple TV plays through, by the ids from GET /api/devices/{device_id}/speakers. |
-| `steps[].type` | string | yes | one of `press`, `app`, `volume`, `speakers`, `power`, `wait`, `scene`, `webhook` |  |
+| `steps[].text` | string | no |  | siri: what to ask the Apple TV's Siri, such as: Play Yesterday by The Beatles. |
+| `steps[].type` | string | yes | one of `press`, `app`, `volume`, `speakers`, `power`, `siri`, `wait`, `scene`, `webhook` |  |
 | `trigger` | string | yes | one of `headphones_connected`, `headphones_disconnected`, `playing_started`, `playing_paused`, `playing_stopped`, `app_opened`, `power_on`, `power_off` |  |
 | `zone` | string | yes |  | An IANA time zone, like America/New_York. |
 
@@ -1112,7 +1113,8 @@ Everything about it is replaced by what you send.
 | `steps[].scene_id` | string | no |  | scene: whose steps to do. Not inside a scene. |
 | `steps[].seconds` | number | no |  | wait: up to 120 in all. |
 | `steps[].speakers` | array of string | no |  | speakers: what the Apple TV plays through, by the ids from GET /api/devices/{device_id}/speakers. |
-| `steps[].type` | string | yes | one of `press`, `app`, `volume`, `speakers`, `power`, `wait`, `scene`, `webhook` |  |
+| `steps[].text` | string | no |  | siri: what to ask the Apple TV's Siri, such as: Play Yesterday by The Beatles. |
+| `steps[].type` | string | yes | one of `press`, `app`, `volume`, `speakers`, `power`, `siri`, `wait`, `scene`, `webhook` |  |
 | `trigger` | string | yes | one of `headphones_connected`, `headphones_disconnected`, `playing_started`, `playing_paused`, `playing_stopped`, `app_opened`, `power_on`, `power_off` |  |
 | `version` | integer or null | no |  | The version you were looking at: a 409 when somebody changed it since. Left out, the edit goes through. |
 | `zone` | string | yes |  | An IANA time zone, like America/New_York. |
@@ -2214,7 +2216,8 @@ A button for several steps: open an app, set the volume, wait, press.
 | `steps[].scene_id` | string | no |  | scene: whose steps to do. Not inside a scene. |
 | `steps[].seconds` | number | no |  | wait: up to 120 in all. |
 | `steps[].speakers` | array of string | no |  | speakers: what the Apple TV plays through, by the ids from GET /api/devices/{device_id}/speakers. |
-| `steps[].type` | string | yes | one of `press`, `app`, `volume`, `speakers`, `power`, `wait`, `scene`, `webhook` |  |
+| `steps[].text` | string | no |  | siri: what to ask the Apple TV's Siri, such as: Play Yesterday by The Beatles. |
+| `steps[].type` | string | yes | one of `press`, `app`, `volume`, `speakers`, `power`, `siri`, `wait`, `scene`, `webhook` |  |
 
 ## scene_delete
 
@@ -2295,7 +2298,8 @@ Everything about it is replaced by what you send.
 | `steps[].scene_id` | string | no |  | scene: whose steps to do. Not inside a scene. |
 | `steps[].seconds` | number | no |  | wait: up to 120 in all. |
 | `steps[].speakers` | array of string | no |  | speakers: what the Apple TV plays through, by the ids from GET /api/devices/{device_id}/speakers. |
-| `steps[].type` | string | yes | one of `press`, `app`, `volume`, `speakers`, `power`, `wait`, `scene`, `webhook` |  |
+| `steps[].text` | string | no |  | siri: what to ask the Apple TV's Siri, such as: Play Yesterday by The Beatles. |
+| `steps[].type` | string | yes | one of `press`, `app`, `volume`, `speakers`, `power`, `siri`, `wait`, `scene`, `webhook` |  |
 | `version` | integer or null | no |  | The version you were looking at: a 409 when somebody changed it since. Left out, the edit goes through. |
 
 ## scenes_list
@@ -2343,7 +2347,8 @@ Weekly, with days and time, or once, with at. It starts within half a minute of 
 | `steps[].scene_id` | string | no |  | scene: whose steps to do. Not inside a scene. |
 | `steps[].seconds` | number | no |  | wait: up to 120 in all. |
 | `steps[].speakers` | array of string | no |  | speakers: what the Apple TV plays through, by the ids from GET /api/devices/{device_id}/speakers. |
-| `steps[].type` | string | yes | one of `press`, `app`, `volume`, `speakers`, `power`, `wait`, `scene`, `webhook` |  |
+| `steps[].text` | string | no |  | siri: what to ask the Apple TV's Siri, such as: Play Yesterday by The Beatles. |
+| `steps[].type` | string | yes | one of `press`, `app`, `volume`, `speakers`, `power`, `siri`, `wait`, `scene`, `webhook` |  |
 | `time` | string | no |  | Like 21:30, as a clock in zone shows it. |
 | `zone` | string | yes |  | An IANA time zone, like America/New_York. |
 
@@ -2410,7 +2415,8 @@ Everything about it is replaced by what you send.
 | `steps[].scene_id` | string | no |  | scene: whose steps to do. Not inside a scene. |
 | `steps[].seconds` | number | no |  | wait: up to 120 in all. |
 | `steps[].speakers` | array of string | no |  | speakers: what the Apple TV plays through, by the ids from GET /api/devices/{device_id}/speakers. |
-| `steps[].type` | string | yes | one of `press`, `app`, `volume`, `speakers`, `power`, `wait`, `scene`, `webhook` |  |
+| `steps[].text` | string | no |  | siri: what to ask the Apple TV's Siri, such as: Play Yesterday by The Beatles. |
+| `steps[].type` | string | yes | one of `press`, `app`, `volume`, `speakers`, `power`, `siri`, `wait`, `scene`, `webhook` |  |
 | `time` | string | no |  | Like 21:30, as a clock in zone shows it. |
 | `version` | integer or null | no |  | The version you were looking at: a 409 when somebody changed it since. Left out, the edit goes through. |
 | `zone` | string | yes |  | An IANA time zone, like America/New_York. |

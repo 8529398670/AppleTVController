@@ -168,7 +168,8 @@ Spoken to over MRP (`app/devices/siri.py`, and `ask_siri` in `app/devices/apple.
   remote. Then, swipe up on the app you want to close." "Close the Music app", in the British voice, was heard as "Luna music
   app".
 - Closing them by remote instead works: see "Closing every app" below.
-- A request about 5 seconds after another was once refused: the TV did not record.
+- A request about 5 seconds after another was once refused: the TV did not record. Typed, four in a row worked with 3 to 5 s between
+  them: open Photos, play a song, "Pause", "Play".
 - **Without AirPods** it works the same: "Play Here Comes the Sun by The Beatles" played with only the TV's own output. The
   microphone is the one the app offers, and no headphones are part of it.
 - **Opens apps:** "Open Photos", "Open the App Store" and "Go to the home screen" each brought that to the front, by the name in

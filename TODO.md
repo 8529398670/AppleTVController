@@ -46,7 +46,7 @@ done (2027-01-01): see "Captions" in [NOTES.md](NOTES.md), which also says how t
 | AirPods and an iPad that wants them too | At 6105, planned for 2027-01-02, with the iPad and the AirPods Pro 3 there. "Headphones start quiet" is off there: switch it on for the test. 1. As it is, and read the log. 2. The TV's automatic pairing of AirPods off: does it stop, and does connecting by address still work? 3. "Bring them back" on: does it give up after 3. Taking AirPods from an iPad by address works (Family Room, 2027-01-01) |
 | The DeepLink app | Use it from this app when it is installed: launch it, wait, then send the link. It would play video addresses, which no app here takes. See [docs/tv/DeepLink.md](docs/tv/DeepLink.md) |
 | AirPods battery | MRP `batteryLevel`. Not sent when looked for (NOTES.md) |
-| What Siri can do | Plays songs and opens apps. To be tried while something plays: skipping by a time, from the beginning, "What did she say?", captions. Then as a step in scenes |
+| What Siri can do | Plays songs and opens apps. To be tried while something plays: skipping by a time, from the beginning, "What did she say?", captions |
 | Up Next | `FetchUpNextInfoEvent` works. To be shown with a button that plays each one |
 | Switching profile | The TV's profiles can be read. Switching is untried |
 | Light or dark, reduce loud sounds | The switches are accepted. To be seen or heard at the TV |

@@ -30,6 +30,8 @@ BITRATE = 24000
 SECONDS_MAX = 15
 SPEAK_SECONDS = 10
 WORDS_A_MINUTE = 150
+# What one may ask at once, typed.
+TEXT_MAX = 200
 # Left alone, it speaks British English.
 VOICE = "en-us"
 # Silence around the words, so that the first and the last are heard whole.

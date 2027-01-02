@@ -13,7 +13,7 @@ from unittest import mock
 from pyatv.const import KeyboardFocusState
 from pyatv.protocols.mrp import messages , protobuf
 
-from app.devices import caption_track , collection , noise_control , siri
+from app.devices import caption_track , collection , noise_control , runner , siri
 from app.devices.apple import HOME_APP , AppleConnection , front_app , tv_link
 from app.devices import page , prime , spotify , tcm , twitch
 from app.devices.driver import DeviceError , NotSupportedError
@@ -38,6 +38,12 @@ class HouseAccessTest( RoutesTestCase ):
 		self.assertIn( status , ( 200 , 201 ) , made )
 		self.assertEqual( self.post( self.user_cookie , f"/api/schedules/{made['id']}/delete" )[ 0 ] , 200 )
 		self.assertEqual( self.post( self.user_cookie , f"/api/schedules/{made['id']}/restore" )[ 0 ] , 200 )
+
+	def test_a_step_that_asks_siri( self ) -> None:
+		status , made = self.post( self.user_cookie , "/api/scenes" , name="Music" , icon="film" , steps=[ { "type": "siri" , "text": "  Play   Yesterday " } ] )
+		self.assertEqual( ( status , made.get( "steps" ) ) , ( 200 , [ { "type": "siri" , "text": "Play Yesterday" } ] ) , made )
+		for step in ( { "type": "siri" } , { "type": "siri" , "text": " " } , { "type": "siri" , "text": "a" * 201 } ):
+			self.assertEqual( self.post( self.user_cookie , "/api/scenes" , name="Music" , icon="film" , steps=[ step ] )[ 0 ] , 400 , step )
 
 	def test_a_user_reaches_the_devices_and_a_viewer_changes_nothing( self ) -> None:
 		viewer = self.session( users.create_user( self.store , "Vi" , users.ROLE_VIEWER ).id )
@@ -803,6 +809,32 @@ class SiriTest( unittest.IsolatedAsyncioTestCase ):
 		self.assertEqual( samples[ 20000:20002 ] , b"\x10\0" )
 		with mock.patch( "app.devices.siri.subprocess.run" , side_effect=FileNotFoundError ) , self.assertRaises( NotSupportedError ):
 			siri.speak( "hello" )
+
+
+class SiriStepTest( unittest.IsolatedAsyncioTestCase ):
+	def setUp( self ) -> None:
+		for name , value in ( ( "runner.SIRI_ANSWER_SECONDS" , 0 ) , ( "runner.GAP_SECONDS" , 0 ) , ( "runner.READY_SECONDS" , 0 ) , ( "siri.speak" , lambda text: text.encode() ) , ( "siri.encode" , lambda samples: [ samples ] ) ):
+			patch = mock.patch( f"app.devices.{name}" , value )
+			patch.start()
+			self.addCleanup( patch.stop )
+		self.connection = mock.AsyncMock()
+		self.link = SimpleNamespace( id="tv" , name="Den" , connection=self.connection , state={ "can": [ "siri" ] } , expect=mock.Mock() )
+		self.hub = SimpleNamespace( links={ "tv": self.link } , connection=lambda _id: self.connection )
+
+	async def run_it( self ) -> str:
+		return await runner.run( self.hub , "Music" , [ { "type": "siri" , "text": "Play Yesterday" } ] , "tv" )
+
+	async def test_it_asks_and_expects_what_follows( self ) -> None:
+		self.assertEqual( await self.run_it() , runner.OK )
+		self.connection.ask_siri.assert_awaited_once_with( [ b"Play Yesterday" ] , "Play Yesterday" )
+		self.assertIn( automations.STARTED , self.link.expect.call_args.args )
+
+	async def test_what_went_wrong_is_told( self ) -> None:
+		self.connection.ask_siri.side_effect = DeviceError( "not now" )
+		self.assertEqual( await self.run_it() , "step 1: not now" )
+		self.link.state = { "can": [] }
+		self.assertTrue( ( await self.run_it() ).startswith( "step 1: " ) )
+		self.connection.ask_siri.assert_awaited_once()
 
 
 class LinkTest( unittest.TestCase ):

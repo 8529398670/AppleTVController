@@ -8,6 +8,7 @@ or the one that set the automation off. What each type carries:
 	volume   level, 0 to 100, and fade: seconds to get there
 	speakers speakers: what an Apple TV plays through
 	power    on
+	siri     text: what to ask the Siri of an Apple TV
 	wait     seconds
 	scene    scene_id: another scene's steps (not inside a scene)
 	webhook  message: sent as the automation.fired event
@@ -17,7 +18,7 @@ from __future__ import annotations
 from typing import Any
 
 from app.core.db import BUCKET_DEVICES , BUCKET_SCENES , Store
-from app.devices import apple
+from app.devices import apple , siri
 from app.models import house
 from app.models.devices import clean_app
 from app.models.house import HouseError
@@ -27,7 +28,7 @@ MAX_WAIT_SECONDS = 120
 MESSAGE_MAX = 200
 MAX_FADE_SECONDS = 60
 MAX_SPEAKERS = 16
-TYPES = ( "press" , "app" , "volume" , "speakers" , "power" , "wait" , "scene" , "webhook" )
+TYPES = ( "press" , "app" , "volume" , "speakers" , "power" , "siri" , "wait" , "scene" , "webhook" )
 Step = dict[ str , Any ]
 
 
@@ -74,6 +75,10 @@ def check( store: Store , steps: list[ Step ] , scenes: bool ) -> list[ Step ]:
 			kept[ "speakers" ] = list( wanted )
 		elif kind == "power":
 			kept[ "on" ] = _need( step , "on" , bool , where )
+		elif kind == "siri":
+			kept[ "text" ] = " ".join( _need( step , "text" , str , where ).split() )
+			if not 1 <= len( kept[ "text" ] ) <= siri.TEXT_MAX:
+				raise HouseError( f"{where}: text must be 1 to {siri.TEXT_MAX} characters" )
 		elif kind == "wait":
 			kept[ "seconds" ] = _need( step , "seconds" , ( int , float ) , where )
 			if not 0 < kept[ "seconds" ] <= MAX_WAIT_SECONDS:

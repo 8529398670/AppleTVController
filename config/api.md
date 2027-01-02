@@ -7262,7 +7262,8 @@ One of these:
 | `scene_id` | string | no |  | scene: whose steps to do. Not inside a scene. |
 | `seconds` | number | no |  | wait: up to 120 in all. |
 | `speakers` | array of string | no |  | speakers: what the Apple TV plays through, by the ids from GET /api/devices/{device_id}/speakers. |
-| `type` | string | yes | one of `press`, `app`, `volume`, `speakers`, `power`, `wait`, `scene`, `webhook` |  |
+| `text` | string | no |  | siri: what to ask the Apple TV's Siri, such as: Play Yesterday by The Beatles. |
+| `type` | string | yes | one of `press`, `app`, `volume`, `speakers`, `power`, `siri`, `wait`, `scene`, `webhook` |  |
 
 ### Theme
 

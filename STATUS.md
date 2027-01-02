@@ -62,6 +62,7 @@ scripts/run.sh                # or run it without Docker (its own, separate data
 - Siri of an Apple TV can be asked for something, typed or spoken, on the Remote screen, in the API and in MCP. With Type to
   Siri on in the TV's settings the words are typed there; otherwise the server speaks them. Both played songs on Family Room. The
   page's microphone button is not tried with a real voice, and the TV takes none while Type to Siri is on.
+- Asking Siri is also a step in scenes, schedules and automations. The step after it waits 5 seconds, for Siri to answer.
 - Every app on an Apple TV can be closed at once, from the Apps card, the API and MCP. It stops by itself when none is left.
 - What is particular to each TV app is in [docs/tv](docs/tv/README.md), one page for each.
 - Back up `data/` and `config/secret.key` together. The pairing keys are in there, encrypted.

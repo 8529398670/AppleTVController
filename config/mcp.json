@@ -2375,6 +2375,10 @@
                   },
                   "type": "array"
                 },
+                "text": {
+                  "description": "siri: what to ask the Apple TV's Siri, such as: Play Yesterday by The Beatles.",
+                  "type": "string"
+                },
                 "type": {
                   "enum": [
                     "press",
@@ -2382,6 +2386,7 @@
                     "volume",
                     "speakers",
                     "power",
+                    "siri",
                     "wait",
                     "scene",
                     "webhook"
@@ -2642,6 +2647,10 @@
                   },
                   "type": "array"
                 },
+                "text": {
+                  "description": "siri: what to ask the Apple TV's Siri, such as: Play Yesterday by The Beatles.",
+                  "type": "string"
+                },
                 "type": {
                   "enum": [
                     "press",
@@ -2649,6 +2658,7 @@
                     "volume",
                     "speakers",
                     "power",
+                    "siri",
                     "wait",
                     "scene",
                     "webhook"
@@ -4884,6 +4894,10 @@
                   },
                   "type": "array"
                 },
+                "text": {
+                  "description": "siri: what to ask the Apple TV's Siri, such as: Play Yesterday by The Beatles.",
+                  "type": "string"
+                },
                 "type": {
                   "enum": [
                     "press",
@@ -4891,6 +4905,7 @@
                     "volume",
                     "speakers",
                     "power",
+                    "siri",
                     "wait",
                     "scene",
                     "webhook"
@@ -5122,6 +5137,10 @@
                   },
                   "type": "array"
                 },
+                "text": {
+                  "description": "siri: what to ask the Apple TV's Siri, such as: Play Yesterday by The Beatles.",
+                  "type": "string"
+                },
                 "type": {
                   "enum": [
                     "press",
@@ -5129,6 +5148,7 @@
                     "volume",
                     "speakers",
                     "power",
+                    "siri",
                     "wait",
                     "scene",
                     "webhook"
@@ -5293,6 +5313,10 @@
                   },
                   "type": "array"
                 },
+                "text": {
+                  "description": "siri: what to ask the Apple TV's Siri, such as: Play Yesterday by The Beatles.",
+                  "type": "string"
+                },
                 "type": {
                   "enum": [
                     "press",
@@ -5300,6 +5324,7 @@
                     "volume",
                     "speakers",
                     "power",
+                    "siri",
                     "wait",
                     "scene",
                     "webhook"
@@ -5503,6 +5528,10 @@
                   },
                   "type": "array"
                 },
+                "text": {
+                  "description": "siri: what to ask the Apple TV's Siri, such as: Play Yesterday by The Beatles.",
+                  "type": "string"
+                },
                 "type": {
                   "enum": [
                     "press",
@@ -5510,6 +5539,7 @@
                     "volume",
                     "speakers",
                     "power",
+                    "siri",
                     "wait",
                     "scene",
                     "webhook"

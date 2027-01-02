@@ -41,7 +41,7 @@ ARTWORK_TYPES = ( "image/jpeg" , "image/png" , "image/webp" )
 # What a seek may ask for: a day is longer than anything there is to play.
 POSITION_MAX = 24 * 60 * 60
 QUEUE_MAX = 20
-SIRI_TEXT_MAX = 200
+SIRI_TEXT_MAX = siri.TEXT_MAX
 # In base64, 4 characters for 3 bytes.
 SIRI_SOUND_MAX = siri.RATE * 2 * siri.SECONDS_MAX // 3 * 4
 

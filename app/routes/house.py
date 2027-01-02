@@ -41,7 +41,7 @@ class Step( Reply , kw_only=True , forbid_unknown_fields=True ):
 	"""One thing to do. Which fields it needs depends on its type."""
 
 	api_name: ClassVar[ str ] = "Step"
-	type: Literal[ "press" , "app" , "volume" , "speakers" , "power" , "wait" , "scene" , "webhook" ]
+	type: Literal[ "press" , "app" , "volume" , "speakers" , "power" , "siri" , "wait" , "scene" , "webhook" ]
 	device_id: Annotated[ str , Meta( description="The device to do it on. Left out: the one the scene is run on, or the one that set the automation off." ) ] | UnsetType = UNSET
 	button: Annotated[ Button , Meta( description="press: which one." ) ] | UnsetType = UNSET
 	action: Annotated[ Action , Meta( description="press: default tap." ) ] | UnsetType = UNSET
@@ -50,6 +50,7 @@ class Step( Reply , kw_only=True , forbid_unknown_fields=True ):
 	fade: Annotated[ float , Meta( description="volume: seconds to get there, up to 60. Left out: at once." ) ] | UnsetType = UNSET
 	speakers: Annotated[ list[ str ] , Meta( description="speakers: what the Apple TV plays through, by the ids from GET /api/devices/{device_id}/speakers." ) ] | UnsetType = UNSET
 	on: Annotated[ bool , Meta( description="power: on or off." ) ] | UnsetType = UNSET
+	text: Annotated[ str , Meta( description="siri: what to ask the Apple TV's Siri, such as: Play Yesterday by The Beatles." ) ] | UnsetType = UNSET
 	seconds: Annotated[ float , Meta( description="wait: up to 120 in all." ) ] | UnsetType = UNSET
 	scene_id: Annotated[ str , Meta( description="scene: whose steps to do. Not inside a scene." ) ] | UnsetType = UNSET
 	message: Annotated[ str , Meta( description="webhook: sent with the automation.fired event. Not inside a scene." ) ] | UnsetType = UNSET
