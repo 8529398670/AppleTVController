@@ -164,7 +164,7 @@ class Device( Reply ):
 	group: Annotated[ str , Meta( description="Devices with the same one play the same sound together. Empty when it does not say." ) ]
 	app: AppName | None
 	typing: Annotated[ bool , Meta( description="A text field is open on the screen." ) ]
-	can: Annotated[ list[ str ] , Meta( description="What works right now: button names, and set_volume, speakers, shuffle, captions, noise_control, seek, turn_on, turn_off, apps, launch, up_next, type, artwork." ) ]
+	can: Annotated[ list[ str ] , Meta( description="What works right now: button names, and set_volume, speakers, shuffle, captions, reduce_loud_sounds, noise_control, seek, turn_on, turn_off, apps, launch, up_next, type, artwork." ) ]
 	favorites: list[ AppName ]
 	disney_profile: Annotated[ int , Meta( description="Which profile, counted from the left, is chosen when Disney+ asks who is watching after a link. 0 leaves that to a person." ) ]
 	sleep_at: Annotated[ DateTime | None , Meta( description="When its sleep timer runs out." ) ]
@@ -564,6 +564,21 @@ class SetCaptions( DevicePath ):
 )
 def set_captions( request: Request , body: SetCaptions ) -> OkReply:
 	_do( request , body.device_id , lambda connection: connection.set_captions( body.setting ) )
+	return OkReply( ok=True )
+
+
+class SetReduceLoudSounds( DevicePath ):
+	on: bool
+
+
+@route(
+	"POST /api/devices/{device_id}/reduce-loud-sounds" , summary="Reduce Loud Sounds on or off" ,
+	tag="Devices" , feature="devices" , errors=( 409 , ) ,
+	description="The Apple TV's own setting. Apps with a player of their own may not follow it. Where can has reduce_loud_sounds. The TV never says whether it is on, so there is no way to ask. " + NEEDS ,
+	mcp="device_set_reduce_loud_sounds" , enabled=devices_on ,
+)
+def set_reduce_loud_sounds( request: Request , body: SetReduceLoudSounds ) -> OkReply:
+	_do( request , body.device_id , lambda connection: connection.set_reduce_loud_sounds( body.on ) )
 	return OkReply( ok=True )
 
 

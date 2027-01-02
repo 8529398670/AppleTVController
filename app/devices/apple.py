@@ -103,6 +103,7 @@ ABILITIES: dict[ str , FeatureName ] = {
 	"shuffle": FeatureName.SetShuffle ,
 	# Needs the same connection as the list of apps, and no more than that.
 	"captions": FeatureName.AppList ,
+	"reduce_loud_sounds": FeatureName.AppList ,
 }
 
 # The TV's caption setting in the numbers of its Companion protocol, which pyatv
@@ -110,6 +111,12 @@ ABILITIES: dict[ str , FeatureName ] = {
 # forces, such as for another language. 4 switches between on and off.
 CAPTIONS = { "auto": 1 , "on": 2 , "off": 3 }
 CAPTIONS_FIELD = "_mcs"
+
+# Reduce Loud Sounds over Companion. The field is spelled as Apple spells it:
+# without it the TV accepts the request and does nothing.
+LOUD_SOUNDS , LOUD_SOUNDS_FIELD = "ToggleReduceLoudSounds" , "ReduceLoundSoundsEnabled"
+# Between the two it is sent, as it was when that was seen to work.
+LOUD_SOUNDS_SECONDS = 0.5
 
 # The mute key of a USB keyboard: HID's consumer page, and its usage there.
 MUTE_KEY = ( 0x0C , 0xE2 )
@@ -573,6 +580,17 @@ class AppleConnection( Connection ):
 		protobuf.extract_inner( request ).options.languageOption = caption_track.archive( track )
 		answer = await _ask( asyncio.wait_for( self._players().protocol.send_and_receive( request ) , QUEUE_SECONDS ) )
 		return protobuf.extract_inner( answer ).handlerReturnStatus == protobuf.HandlerReturnStatus.Success
+
+	async def set_reduce_loud_sounds( self , on: bool ) -> None:
+		api = self._read( lambda: self.atv.apps.main_instance.api )
+		if api is None:
+			raise NotSupportedError()
+		# The same value twice is ignored, even when the setting was changed on
+		# the TV in between. So the other one goes first.
+		for index , value in enumerate( ( not on , on ) ):
+			if index:
+				await asyncio.sleep( LOUD_SOUNDS_SECONDS )
+			await _ask( asyncio.wait_for( api._send_command( LOUD_SOUNDS , { LOUD_SOUNDS_FIELD: value } ) , QUEUE_SECONDS ) )
 
 	async def set_noise_control( self , mode: str ) -> None:
 		players = self._read( self._players )

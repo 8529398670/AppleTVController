@@ -129,6 +129,9 @@ class Connection( ABC ):
 	async def set_captions( self , setting: str ) -> None:
 		raise NotSupportedError()
 
+	async def set_reduce_loud_sounds( self , on: bool ) -> None:
+		raise NotSupportedError()
+
 	async def set_noise_control( self , mode: str ) -> None:
 		"""For the headphones connected to it."""
 		raise NotSupportedError()

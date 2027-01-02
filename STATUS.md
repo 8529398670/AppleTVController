@@ -57,6 +57,8 @@ scripts/run.sh                # or run it without Docker (its own, separate data
 - Captions can be set to on, off or automatic, on the Remote screen of an Apple TV, in the API and in MCP.
   It changes the TV's setting and the film that plays. Seen on screen in Tubi only; other apps are not tried.
   pyatv cannot do this: see "Captions" in [NOTES.md](NOTES.md).
+- Reduce Loud Sounds can be turned on and off on the Remote screen of an Apple TV, in the API and in MCP. The TV never says whether it
+  is on, so neither is marked. Seen in Apple's TV app on Family Room; apps with a player of their own are not tried.
 - AirPods noise control (Noise Cancellation, Transparency, Automatic, Off) is on the Remote screen while AirPods are
   connected to that Apple TV, in the API and in MCP. The TV never says which mode is on, so none is marked.
 - Mute is a button on the Remote screen of an Apple TV, the M key, a step in scenes, and `mute` in the API and in MCP.

@@ -25,7 +25,7 @@ Sent as `_send_command( name , fields )` on the connection for apps and typing. 
 | `FetchSiriStatus` | Works | Whether Siri is there, and the TV's abilities |
 | `FetchSiriRemoteInfo` | Works | The paired remote: serial number, firmware, whether it is connected |
 | `FetchSupportedActionsEvent` , `FetchCurrentNowPlayingInfoEvent` | Works | Empty while nothing played. To be asked again during a film |
-| `ToggleReduceLoudSounds` | Accepted | Empty answer. Whether it switches has not been seen |
+| `ToggleReduceLoudSounds` | In the app | Takes `ReduceLoundSoundsEnabled`, true or false, spelled that way. Empty answer either way. See "Sound options" |
 | `ToggleSystemAppearance` | Accepted | Light or dark. Empty answer, not seen |
 | `AddToUpNextEvent` | Not tried | Takes `IdentifierKey` |
 | `RemoveFromUpNextEvent` | Not tried | Changes the account's list, so ask first |
@@ -230,11 +230,20 @@ Reduce Loud Sounds and Enhance Dialogue (Enhance, Enhance More), in the audio me
 
 | Way | Reduce Loud Sounds | Enhance Dialogue |
 |---|---|---|
-| Companion | `ToggleReduceLoudSounds`, accepted, not seen to switch | No name found |
+| Companion | **Works**: `ToggleReduceLoudSounds` with `ReduceLoundSoundsEnabled` true or false | No name found |
 | MRP | No name found | Command 147: no answer from Apple's player |
-| Siri | "Already turned on" was its answer once, so it can | Not tried. tvOS has the actions `com.apple.TVPAudioVideoSettings.enableEnhanceDialog`, `disableEnhanceDialog` and `setEnhanceDialogueLevel` |
+| Siri | Works: "Turn on reduce loud sounds" | "Turn on enhance dialogue": "I don't have the answer for that". tvOS has the actions `com.apple.TVPAudioVideoSettings.enableEnhanceDialog`, `disableEnhanceDialog` and `setEnhanceDialogueLevel` |
 | Buttons, in the player's menu | Not tried | Not tried |
 
+- Without `ReduceLoundSoundsEnabled` the request is accepted and nothing changes.
+- Seen on Family Room (tvOS 27.3), 2027-01-02, with Pirates playing: after false, Siri said "OK, I turned on Reduce Loud Sounds". After
+  false and then true, with no Siri, the player's menu showed it on, where it had been off.
+- The same value twice was ignored after Siri had changed the setting in between: Siri said "already turned on". So the app sends the
+  opposite first, and the wanted one half a second later.
+- The TV never says whether it is on: no event follows, and `SupportedActions` has only `GuideSupportedKey`.
+- The TV's own Settings has Enhance Dialogue too, with the levels Off, Enhance, Enhance More and Isolate, in the tvOS 26.5 simulator's code.
+- The TV's Settings app opens pages from links such as `prefs:root=ACCESSIBILITY`, and has a page named `com.apple.TVSettings.AudioVideo`.
+  Whether such a link works from outside, and the name for that page, are not tried.
 - The level is a setting of the TV itself in Apple's code (`AVGlobalUserSettings`, `enhanceDialogueLevel`).
 - Some apps have a player of their own, with options of their own. Those need the buttons, app by app.
 - To test: Pirates of the Caribbean: The Curse of the Black Pearl, in Apple's app, has all of them.

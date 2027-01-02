@@ -209,7 +209,8 @@ Named in `TVRemoteCore.framework`, and sent as `_send_command( name , fields )`.
 | `FetchSiriStatus` | Whether Siri is there, with the room and the TV's own abilities |
 | `FetchSiriRemoteInfo` | The remote that is paired: serial number, firmware, whether it is connected |
 | `FetchSupportedActionsEvent` , `FetchCurrentNowPlayingInfoEvent` | Answered, empty while nothing played |
-| `ToggleSystemAppearance` , `ToggleReduceLoudSounds` | Accepted with an empty answer, four times each, and no event followed. What they did is not confirmed |
+| `ToggleReduceLoudSounds` | Switches Reduce Loud Sounds, with the field `ReduceLoundSoundsEnabled`, Apple's spelling. Empty answer. See "Sound options" in [docs/COMMANDS.md](docs/COMMANDS.md) |
+| `ToggleSystemAppearance` | Accepted with an empty answer, four times, and no event followed. What it did is not confirmed. It may need a field too: `SystemAppearanceLight` is named beside it |
 
 Named there and not sent: `AddToUpNextEvent`, `RemoveFromUpNextEvent`, `MarkAsWatchedEvent`, `PlayMediaEvent` (the first takes
 `IdentifierKey`), `SwitchUserAccountEvent`, `SwitchActiveUserAccountEvent` (`SwitchAccountID`), `ToggleCaptions` and

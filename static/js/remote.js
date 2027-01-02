@@ -38,6 +38,7 @@ const Remote = {
 			return this.send( "power" , { on: !this.isOn( device ) } );
 		});
 		this.sleepMenu();
+		this.loudMenu();
 		this.noiseMenu();
 		Siri.init();
 		Dom.get( "remote-speakers" ).addEventListener( "show.bs.dropdown" , () => this.openSpeakers() );
@@ -219,6 +220,18 @@ const Remote = {
 					on: { click: () => this.send( "captions" , { setting: setting } ) } ,
 				} ) ] } ) ) );
 		} catch ( error ) { note( Dom.worded( error ) ); }
+	},
+
+	// ---- Reduce Loud Sounds ----
+
+	// Neither is marked as on: the TV never says which one is.
+	loudMenu() {
+		Dom.swap( Dom.get( "remote-loud-menu" ) , ...[ "on" , "off" ].map( ( setting ) => Dom.el( "li" , { children: [
+			Dom.el( "button" , { class: "dropdown-item" , text: I18n.get( "remote.loud_" + setting ) , attrs: { type: "button" } , on: { click: () => this.loud( setting ) } } ) ] } ) ) );
+	},
+
+	async loud( setting ) {
+		if ( await this.send( "reduce-loud-sounds" , { on: setting === "on" } ) ) Dom.toast( House.fill( "remote.loud_sent" , { setting: I18n.get( "remote.loud_" + setting ) } ) , "ok" );
 	},
 
 	// ---- AirPods noise control ----
@@ -635,6 +648,7 @@ const Remote = {
 		const exact = device.can.includes( "set_volume" );
 		Dom.show( Dom.get( "remote-captions" ) , device.kind === "apple_tv" && device.can.includes( "captions" ) && App.currentUser.role !== "viewer" );
 		Dom.show( Dom.get( "remote-siri-card" ) , device.kind === "apple_tv" && device.can.includes( "siri" ) && App.currentUser.role !== "viewer" );
+		Dom.show( Dom.get( "remote-loud" ) , device.kind === "apple_tv" && device.can.includes( "reduce_loud_sounds" ) && App.currentUser.role !== "viewer" );
 		Dom.show( Dom.get( "remote-noise" ) , device.kind === "apple_tv" && device.can.includes( "noise_control" ) && App.currentUser.role !== "viewer" );
 		Dom.show( Dom.get( "remote-speakers" ) , device.kind === "apple_tv" && device.can.includes( "speakers" ) && App.currentUser.role !== "viewer" );
 		volume.disabled = !exact || App.currentUser.role === "viewer";

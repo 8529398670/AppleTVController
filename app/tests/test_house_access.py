@@ -438,6 +438,23 @@ class CaptionsTest( unittest.IsolatedAsyncioTestCase ):
 			await connection.captions()
 
 
+class ReduceLoudSoundsTest( unittest.IsolatedAsyncioTestCase ):
+	async def test_the_other_one_goes_first( self ) -> None:
+		for on in ( True , False ):
+			with self.subTest( on ) , mock.patch( "app.devices.apple.LOUD_SOUNDS_SECONDS" , 0 ):
+				sent = mock.AsyncMock( return_value={ "_c": {} } )
+				connection = AppleConnection.__new__( AppleConnection )
+				connection.atv = SimpleNamespace( apps=SimpleNamespace( main_instance=SimpleNamespace( api=SimpleNamespace( _send_command=sent ) ) ) )
+				await connection.set_reduce_loud_sounds( on )
+				self.assertEqual( [ each.args for each in sent.await_args_list ] , [ ( "ToggleReduceLoudSounds" , { "ReduceLoundSoundsEnabled": value } ) for value in ( not on , on ) ] )
+
+	async def test_without_the_companion_pairing( self ) -> None:
+		connection = AppleConnection.__new__( AppleConnection )
+		connection.atv = SimpleNamespace()
+		with self.assertRaises( NotSupportedError ):
+			await connection.set_reduce_loud_sounds( True )
+
+
 class NoiseControlTest( unittest.IsolatedAsyncioTestCase ):
 	PODS , TV , SPEAKER = "34:0E:22:00:00:01" , "0B49DB8C-0000-4000-8000-000000000000" , "A06E1C6A-0000-4000-8000-000000000000"
 

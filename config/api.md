@@ -4556,6 +4556,7 @@ Does its steps whether or not it is switched on, and whatever its conditions say
 | POST | [`/api/devices/{device_id}/power`](#post-apidevicesdevice_idpower) | Switch it on or off | browser session or API key, anyone signed in |
 | POST | [`/api/devices/{device_id}/press`](#post-apidevicesdevice_idpress) | Press a button | browser session or API key, anyone signed in |
 | GET | [`/api/devices/{device_id}/queue`](#get-apidevicesdevice_idqueue) | What plays next | browser session or API key, anyone signed in |
+| POST | [`/api/devices/{device_id}/reduce-loud-sounds`](#post-apidevicesdevice_idreduce-loud-sounds) | Reduce Loud Sounds on or off | browser session or API key, anyone signed in |
 | POST | [`/api/devices/{device_id}/rename`](#post-apidevicesdevice_idrename) | Rename a device | browser session or API key, anyone signed in |
 | POST | [`/api/devices/{device_id}/restore`](#post-apidevicesdevice_idrestore) | Put back a forgotten device | browser session or API key, anyone signed in |
 | POST | [`/api/devices/{device_id}/seek`](#post-apidevicesdevice_idseek) | Go to a moment in what is playing | browser session or API key, anyone signed in |
@@ -5160,6 +5161,37 @@ The next songs, up to 20, without the one that plays now. Empty when the app kee
 | Field | Type | Required | Limits | Description |
 |---|---|---|---|---|
 | `queue` | array of [`Queued`](#queued) | yes |  |  |
+
+### POST /api/devices/{device_id}/reduce-loud-sounds
+
+Reduce Loud Sounds on or off
+
+The Apple TV's own setting. Apps with a player of their own may not follow it. Where can has reduce_loud_sounds. The TV never says whether it is on, so there is no way to ask. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.
+
+|  |  |
+|---|---|
+| Who may call | browser session or API key, anyone signed in |
+| MCP tool | [`device_set_reduce_loud_sounds`](mcp.md#device_set_reduce_loud_sounds) |
+| Errors | 400, 401, 403, 404, 409, 429, 503 |
+
+**Parameters**
+
+| Name | In | Type | Required | Limits | Description |
+|---|---|---|---|---|---|
+| `device_id` | path | string | yes |  | The device's id, from GET /api/devices (devices_list over MCP). |
+
+**Request body**
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `csrf_token` | string | no |  | From GET /api/me. Browser sessions only. |
+| `on` | boolean | yes |  |  |
+
+**Reply 200**: Success
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `ok` | boolean | yes |  |  |
 
 ### POST /api/devices/{device_id}/rename
 
@@ -6808,7 +6840,7 @@ The shapes the routes above refer to by name.
 |---|---|---|---|---|
 | `address` | string | yes |  |  |
 | `app` | [`App`](#app) or null | yes |  |  |
-| `can` | array of string | yes |  | What works right now: button names, and set_volume, speakers, shuffle, captions, noise_control, seek, turn_on, turn_off, apps, launch, up_next, type, artwork. |
+| `can` | array of string | yes |  | What works right now: button names, and set_volume, speakers, shuffle, captions, reduce_loud_sounds, noise_control, seek, turn_on, turn_off, apps, launch, up_next, type, artwork. |
 | `disney_profile` | integer | yes |  | Which profile, counted from the left, is chosen when Disney+ asks who is watching after a link. 0 leaves that to a person. |
 | `error` | string | yes |  |  |
 | `favorites` | array of [`App`](#app) | yes |  |  |
