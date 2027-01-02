@@ -43,7 +43,7 @@ done (2027-01-01): see "Captions" in [NOTES.md](NOTES.md), which also says how t
 | Conversation awareness | MRP `SetConversationDetectionEnabled` (130). Refused with every output ID tried |
 | Playback speed | MRP `ChangePlaybackRate`. Tubi offers only 8 to 96 times, both ways. 1.5 is still to be tried while something plays |
 | Next episode | MRP `NextInContext`, which Tubi offers. Untried: to be tried in a series, as it leaves what plays |
-| AirPods and an iPad that wants them too | With the TV's automatic pairing of AirPods switched off: does the tug-of-war stop, and does connecting by address still work? Then with "Bring them back" on, at 6105. See "Connecting AirPods to a TV" in NOTES.md |
+| AirPods and an iPad that wants them too | At 6105, planned for 2027-01-02, with the iPad and the AirPods Pro 3 there. "Headphones start quiet" is off there: switch it on for the test. 1. As it is, and read the log. 2. The TV's automatic pairing of AirPods off: does it stop, and does connecting by address still work? 3. "Bring them back" on: does it give up after 3. Taking AirPods from an iPad by address works (Family Room, 2027-01-01) |
 | AirPods battery | MRP `batteryLevel`. Not sent when looked for (NOTES.md) |
 | What Siri can do | Plays songs and opens apps. To be tried while something plays: skipping by a time, from the beginning, "What did she say?", captions. Then as a step in scenes |
 | Up Next | `FetchUpNextInfoEvent` works. To be shown with a button that plays each one |
