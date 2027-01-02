@@ -253,8 +253,9 @@ Reduce Loud Sounds and Enhance Dialogue (Enhance, Enhance More), in the audio me
 - YouTube has Stable Volume and Voice Boost, one at a time. What is set stays for every video until it is changed. Not built. See
   [docs/tv/YouTube.md](tv/YouTube.md).
 - Enhance Dialogue with the buttons, while a film plays in Apple's TV app: up, right, OK, OK opens its list, on the level that is set. Up 3
-  times is the top, Enhance More; 1 down is Enhance, 2 down is Off. Then OK, and Back once to close the menu. At 0.8 seconds a press all
+  times is the top, Enhance More, and 1 down from there is Enhance. Down 3 times is the bottom, Off. Then OK, and Back once to close the menu. At 0.8 seconds a press all
   three were seen to work on Family Room, 2027-01-02. The app does this in `app/devices/enhance.py`.
+- The same presses work in Tubi: Enhance More and Off were seen to, with Black Hawk Down, 2027-01-02. Not during an ad, which has no Enhance Dialogue.
 - A film without Enhance Dialogue has another menu, where the same presses choose something else. The TV does not say which kind plays.
 - To test: Pirates of the Caribbean: The Curse of the Black Pearl, in Apple's app, has all of them.
 

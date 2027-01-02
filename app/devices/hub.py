@@ -344,7 +344,7 @@ class Link:
 			raise DeviceError( "buttons are already being pressed on it for something else" )
 		connection = self.hub.connection( self.id )
 		if not self._can_enhance():
-			raise NotSupportedError( "Enhance Dialogue can be set while a film plays in Apple's TV app" )
+			raise NotSupportedError( "Enhance Dialogue can be set while a film plays in Apple's TV app or Tubi" )
 		rest = self._touched_at + enhance.HIDDEN_SECONDS - time.monotonic()
 		self.touched()
 		mine = self._touched

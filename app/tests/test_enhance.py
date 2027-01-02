@@ -8,10 +8,10 @@ from app.devices import enhance
 from app.devices.driver import DeviceError , NotSupportedError
 from app.devices.hub import Link
 
-OPEN = [ "up" , "right" , "select" , "select" , "up" , "up" , "up" ]
+OPEN = [ "up" , "right" , "select" , "select" ]
 
 
-def state( app: str = enhance.APP , playing: str = "playing" , media: str = "video" ) -> dict[ str , Any ]:
+def state( app: str = "com.apple.TVWatchList" , playing: str = "playing" , media: str = "video" ) -> dict[ str , Any ]:
 	return { "app": { "id": app , "name": "" } , "playing": { "state": playing , "media": media } }
 
 
@@ -38,11 +38,16 @@ class EnhanceTest( unittest.IsolatedAsyncioTestCase ):
 		return link , pressed
 
 	async def test_the_presses( self ) -> None:
-		for level , downs in ( ( "enhance_more" , 0 ) , ( "enhance" , 1 ) , ( "off" , 2 ) ):
+		for level , moves in ( ( "enhance_more" , [ "up" , "up" , "up" ] ) , ( "enhance" , [ "up" , "up" , "up" , "down" ] ) , ( "off" , [ "down" , "down" , "down" ] ) ):
 			with self.subTest( level ):
 				link , pressed = self.link()
 				await link.enhance_dialogue( level )
-				self.assertEqual( pressed , OPEN + [ "down" ] * downs + [ "select" , "menu" ] )
+				self.assertEqual( pressed , OPEN + moves + [ "select" , "menu" ] )
+
+	def test_the_apps( self ) -> None:
+		for app , wanted in ( ( "com.apple.TVWatchList" , True ) , ( "com.adrise.tubitv" , True ) , ( "com.tcm.tcm" , False ) ):
+			now = state( app )
+			self.assertEqual( enhance.possible( now[ "app" ] , now[ "playing" ] ) , wanted , app )
 
 	async def test_it_stops( self ) -> None:
 		for what , then in (

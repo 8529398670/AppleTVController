@@ -4897,7 +4897,7 @@ A closed Disney+ asks who is watching before it plays a link. With a profile set
 
 Set Enhance Dialogue
 
-Presses the remote's buttons through the sound menu of Apple's TV app, as there is no command for it: the answer comes after about 10 seconds, or 16 right after another press, and nothing else should press buttons on that TV meanwhile. Where can has enhance_dialogue, which is while a film or show plays in that app. Use it only for one that has Enhance Dialogue in its sound menu, which the TV does not say: with any other, the presses choose something else there. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.
+Presses the remote's buttons through the sound menu of Apple's player, as there is no command for it: the answer comes after about 10 seconds, or 16 right after another press, and nothing else should press buttons on that TV meanwhile. Where can has enhance_dialogue, which is while a film or show plays in Apple's TV app or Tubi. Use it only for one that has Enhance Dialogue in its sound menu, which the TV does not say: with any other, or during an ad, the presses choose something else there. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.
 
 |  |  |
 |---|---|
