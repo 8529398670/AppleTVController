@@ -674,6 +674,7 @@ class CloseAllTest( unittest.IsolatedAsyncioTestCase ):
 		found = AppleConnection.__new__( AppleConnection )
 		found.target = SimpleNamespace( kind="apple_tv" )
 		found._front , found._fronted , found._closing = "" , None , asyncio.Lock()
+		found.heard = lambda: None
 		api = SimpleNamespace( listen_to=lambda _name , call: heard.append( call ) )
 		found.atv = SimpleNamespace( apps=SimpleNamespace( main_instance=SimpleNamespace( api=api ) ) , touch=SimpleNamespace( swipe=swipe ) )
 		found.press = press

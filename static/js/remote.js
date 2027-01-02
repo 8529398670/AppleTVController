@@ -6,6 +6,8 @@ const Remote = {
 	soundKey: "remote-link-sound",
 	// How long a press has to last to hold the button on the TV.
 	holdMs: 600,
+	// What a press of fast forward goes through.
+	SCAN_SPEEDS: [ 8 , 24 , 48 , 96 ],
 	// How far a finger has to go across the pad to be a swipe.
 	swipePx: 40,
 	SLEEP_MINUTES: [ 15 , 30 , 45 , 60 , 90 , 120 ],
@@ -33,6 +35,7 @@ const Remote = {
 		this.wireLink();
 		NowPlaying.init();
 		UpNext.init();
+		SceneInfo.init();
 		Dom.onPress( Dom.get( "remote-power" ) , () => {
 			const device = this.device();
 			return this.send( "power" , { on: !this.isOn( device ) } );
@@ -44,6 +47,10 @@ const Remote = {
 		Siri.init();
 		Dom.get( "remote-speakers" ).addEventListener( "show.bs.dropdown" , () => this.openSpeakers() );
 		Dom.get( "remote-captions" ).addEventListener( "show.bs.dropdown" , () => this.openCaptions() );
+		Dom.get( "remote-audio" ).addEventListener( "show.bs.dropdown" , () => this.openAudio() );
+		Dom.onPress( Dom.get( "remote-rewind" ) , () => this.scan( -1 ) );
+		Dom.onPress( Dom.get( "remote-forward" ) , () => this.scan( 1 ) );
+		Dom.onPress( Dom.get( "remote-speed" ) , () => this.send( "scan" , { speed: 1 } ) );
 		Changes.watch( "devices" , { screen: "remote" , refresh: () => this.refresh() } );
 		Changes.watch( "scenes" , { screen: "remote" , refresh: () => Scenes.refresh() } );
 		// The bar moves by itself between two pieces of news.
@@ -221,6 +228,47 @@ const Remote = {
 					on: { click: () => this.send( "captions" , { setting: setting } ) } ,
 				} ) ] } ) ) );
 		} catch ( error ) { note( Dom.worded( error ) ); }
+	},
+
+	// ---- the language it is heard in ----
+
+	async openAudio() {
+		const menu = Dom.get( "remote-audio-menu" );
+		const id = this.chosen;
+		const note = ( text ) => Dom.swap( menu , Dom.el( "li" , { class: "dropdown-item-text small" , text: text } ) );
+		note( I18n.get( "remote.captions_loading" ) );
+		try {
+			const languages = ( await Api.deviceAudioLanguages( id ) ).languages;
+			if ( id !== this.chosen ) return;
+			if ( languages.length < 2 ) {
+				note( I18n.get( "remote.audio_one" ) );
+				return;
+			}
+			Dom.swap( menu , ...languages.map( ( each ) => Dom.el( "li" , { children: [
+				Dom.el( "button" , {
+					class: "dropdown-item" + ( each.on ? " active" : "" ) ,
+					text: each.name ,
+					attrs: { type: "button" , "aria-pressed": String( each.on ) } ,
+					on: { click: () => this.send( "audio-language" , { id: each.id } ) } ,
+				} ) ] } ) ) );
+		} catch ( error ) { note( Dom.worded( error ) ); }
+	},
+
+	// ---- fast forward and rewind ----
+
+	// Each press goes faster, up to the fastest. The other way starts anew.
+	scan( way ) {
+		const device = this.device();
+		const now = ( device.playing ? device.playing.speed : 1 ) * way;
+		const speed = now > 1 ? this.SCAN_SPEEDS.find( ( each ) => each > now ) || this.SCAN_SPEEDS.at( -1 ) : this.SCAN_SPEEDS[ 0 ];
+		return this.send( "scan" , { speed: speed * way } );
+	},
+
+	paintScan( device ) {
+		Dom.show( Dom.get( "remote-scan" ) , device.can.includes( "scan" ) && App.currentUser.role !== "viewer" );
+		const speed = device.playing ? device.playing.speed : 1;
+		Dom.text( Dom.get( "remote-speed" ) , speed === 1 ? I18n.get( "remote.speed_normal" ) : House.fill( speed < 0 ? "remote.speed_back" : "remote.speed_forward" , { speed: Math.abs( speed ) } ) );
+		Dom.get( "remote-speed" ).disabled = speed === 1;
 	},
 
 	// ---- Reduce Loud Sounds ----
@@ -585,6 +633,7 @@ const Remote = {
 		this.paintApps( device , tv );
 		this.paintLink();
 		UpNext.paint( device );
+		SceneInfo.paint( device );
 	},
 
 	paintPicker() {
@@ -623,6 +672,11 @@ const Remote = {
 		Dom.text( Dom.get( "remote-subtitle" ) , playing ? this.subtitle( playing ) : "" );
 		Dom.get( "remote-play-icon" ).className = "bi " + ( playing && playing.state === "playing" ? "bi-pause-fill" : "bi-play-fill" );
 		Dom.get( "remote-art-icon" ).className = "bi bi-" + ( device.kind === "homepod" ? "speaker" : "tv" );
+		// Only when that is not the app named above.
+		const front = connected && device.front && !( playing && device.app && device.app.id === device.front.id ) ? device.front.name : "";
+		Dom.show( Dom.get( "remote-front" ) , Boolean( front ) );
+		Dom.text( Dom.get( "remote-front" ) , front ? House.fill( "remote.front" , { app: front } ) : "" );
+		this.paintScan( device );
 		this.paintArt( device , playing );
 		this.tick();
 	},
@@ -654,12 +708,13 @@ const Remote = {
 	// Where it is now: where it was, and the time since while it plays.
 	position( playing ) {
 		const since = playing.state === "playing" && playing.position_at ? ( Date.now() - new Date( playing.position_at ).getTime() ) / 1000 : 0;
-		return Math.min( playing.total || Infinity , playing.position + Math.max( 0 , since ) );
+		return Math.min( playing.total || Infinity , Math.max( 0 , playing.position + Math.max( 0 , since ) * ( playing.speed || 1 ) ) );
 	},
 
 	tick() {
 		if ( !this.showing() ) return;
 		NowPlaying.tick();
+		SceneInfo.tick();
 		if ( this.seeking ) return;
 		const device = this.device();
 		const playing = device && device.playing;
@@ -686,6 +741,7 @@ const Remote = {
 		const volume = Dom.get( "remote-volume" );
 		const exact = device.can.includes( "set_volume" );
 		Dom.show( Dom.get( "remote-captions" ) , device.kind === "apple_tv" && device.can.includes( "captions" ) && App.currentUser.role !== "viewer" );
+		Dom.show( Dom.get( "remote-audio" ) , device.kind === "apple_tv" && device.can.includes( "audio_language" ) && App.currentUser.role !== "viewer" );
 		Dom.show( Dom.get( "remote-siri-card" ) , device.kind === "apple_tv" && device.can.includes( "siri" ) && App.currentUser.role !== "viewer" );
 		Dom.show( Dom.get( "remote-loud" ) , device.kind === "apple_tv" && device.can.includes( "reduce_loud_sounds" ) && App.currentUser.role !== "viewer" );
 		this.enhanceMenu( this.enhanceNames( device ) );

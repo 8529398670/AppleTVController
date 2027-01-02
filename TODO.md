@@ -39,7 +39,7 @@ done (2027-01-01): see "Captions" in [NOTES.md](NOTES.md), which also says how t
 
 | Wanted | Lead |
 |---|---|
-| Choosing the audio or subtitle language | Needs a title with more than one language, while it plays. MRP `availableLanguageOptions`, `EnableLanguageOption`, `DisableLanguageOption` |
+| Sending AirPods back to an iPad | The TV can take them and let them go (built). The iPad is not paired with the app, so it has to fetch them itself. To try at 6105: a Shortcut on the iPad that sets its playback destination to the AirPods, and how it could be started from here |
 | Conversation awareness | MRP `SetConversationDetectionEnabled` (130). Refused with every output ID tried |
 | AirPods and an iPad that wants them too | At 6105, planned for 2027-01-02, with the iPad and the AirPods Pro 3 there. "Headphones start quiet" is off there: switch it on for the test. 1. As it is, and read the log. 2. The TV's automatic pairing of AirPods off: does it stop, and does connecting by address still work? 3. "Bring them back" on: does it give up after 3. Taking AirPods from an iPad by address works (Family Room, 2027-01-01) |
 | A TV without a server in its house | Built: Add by address takes a Tailscale address ("Through Tailscale" in NOTES.md). Still to try: from outside the house, a whole pairing, and a night asleep |
@@ -69,25 +69,27 @@ The names and numbers are in [docs/COMMANDS.md](docs/COMMANDS.md).
 
 **2. While a series or film plays**
 
-- [ ] Next and previous episode: commands 34 and 35, offered by Tubi and Apple's player. They leave what plays
-- [ ] Speed: `ChangePlaybackRate` (20) with 1.5. Tubi offers only 8 to 96 times, both ways, and 1.5 changed nothing on a paused film
-- [ ] Fast forward and rewind, begin and end (9 to 12), for holding a button. Next and previous chapter (25, 26)
-- [ ] Audio language, with a title that has more than one (`EnableLanguageOption`)
-- [ ] `FetchMediaControlStatus`, `FetchSupportedActionsEvent` and `FetchCurrentNowPlayingInfoEvent` again: the first says what can be
-      controlled, and the others answered nothing, with nothing playing
+Tried 2027-01-02 in Apple's TV app and Peacock.
+
+- [ ] Next and previous episode (34, 35): no answer in Apple's player, refused by Peacock, and asking Siri changed nothing. Left: Tubi with a
+      series, and seeing what Siri says
+- [x] Speed: 8, 24, 48 and 96 times, both ways. In the app. 1.5 is not possible
+- [x] Fast forward and rewind, begin and end: work in Apple's player. Chapters do nothing
+- [x] Audio language. In the app
+- [x] What can be controlled: 256 is the volume alone. `NowPlayingInfo` has to be registered for, and gives the people and songs
 
 **3. The remote and the TV**
 
-- [ ] Finding a lost remote: Companion `ToggleFindingMode` with `FindingModeEnabledKey`. The TV says whether Find My can find its remote
-- [ ] The app in front, on the Remote screen and in automations. `TopShelfItems` names it at any time, also when nothing plays. Needs
-      nobody at the TV
+- [ ] Finding a lost remote: Companion `ToggleFindingMode` with `FindingModeEnabledKey`. The TV says whether Find My can find its remote. It says yes to on and off. What it does is to be seen
+- [x] The app in front, on the Remote screen and in automations (`TopShelfItems`)
 - [ ] The paired remote's firmware and whether it is connected, on the TV's page (`FetchSiriRemoteInfo` works)
-- [ ] Opening a page of the TV's Settings by link, first `prefs:root=VOLUME`, then `WirelessAudioSync` and `ScreenSaver`.
+- [ ] Opening a page of the TV's Settings by link. `App-prefs:root=VOLUME` opens Settings, and `prefs:` is refused. Which page shows is to be
+      seen, then `WirelessAudioSync` and `ScreenSaver`.
       The level Isolate of Enhance Dialogue
       might be set there
 
 - [ ] A game controller from the app, for games (`_gcStart`, `_hidGC`). Its values are to be worked out first
-- [ ] Actors and songs of the scene that plays, if the request for them is found
+- [x] Actors and songs of the scene that plays. In the app, for titles that Apple has them for
 
 **4. Music**
 

@@ -19,10 +19,13 @@ HEADPHONES_OFF = "headphones_disconnected"
 STARTED = "playing_started"
 PAUSED = "playing_paused"
 STOPPED = "playing_stopped"
+# Another app plays, and another is on the screen: the second is heard without
+# anything playing.
 APP_OPENED = "app_opened"
+APP_FRONT = "app_in_front"
 POWER_ON = "power_on"
 POWER_OFF = "power_off"
-TRIGGERS = ( HEADPHONES_ON , HEADPHONES_OFF , STARTED , PAUSED , STOPPED , APP_OPENED , POWER_ON , POWER_OFF )
+TRIGGERS = ( HEADPHONES_ON , HEADPHONES_OFF , STARTED , PAUSED , STOPPED , APP_OPENED , APP_FRONT , POWER_ON , POWER_OFF )
 
 
 def _fields( store: Store , wanted: dict[ str , Any ] ) -> Record:

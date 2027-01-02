@@ -25,6 +25,10 @@ scripts/run.sh                # or run it without Docker (its own, separate data
   queue, and (from an Apple TV) the next songs. It also opens a pasted link on a TV, with the
   sound on every HomePod and TV unless another choice is made (a HomePod cannot open links
   itself). Links start on the newest Apple TV, or on the one a person starred.
+- The Remote screen shows who is in the scene and which song plays, with pictures and links, and every song of the title with its time.
+  Only for titles in Apple's TV app that Apple has this for. Read from the TV 2027-01-02.
+- Fast forward and rewind at 8, 24, 48 and 96 times, the audio language, and which app is on the screen, also as a trigger of automations
+  ("An app comes onto the screen"). In the API and in MCP. Tried on Family Room 2027-01-02.
 - The Remote screen shows an Apple TV's Up Next list, with pictures, the time left, and a button that plays each one.
 - An Apple TV in another house can be added by its Tailscale address (README.md).
 - A Twitch channel link (`https://www.twitch.tv/name`) works by pressing buttons, because

@@ -81,6 +81,10 @@ def blank_state() -> dict[ str , Any ]:
 		"outputs": [] ,
 		"playing": None ,
 		"app": None ,
+		# The app on the screen, which need not be the one that plays.
+		"front": "" ,
+		# Changes with the title whose people and songs are known.
+		"scene": "" ,
 		"typing": False ,
 		"can": [] ,
 	}
@@ -121,6 +125,22 @@ class Connection( ABC ):
 
 	@abstractmethod
 	async def set_shuffle( self , on: bool ) -> None: ...
+
+	def scene( self ) -> dict[ str , Any ] | None:
+		"""The people and songs of what plays, and when each is there."""
+		return None
+
+	async def sounds( self ) -> list[ dict[ str , Any ] ]:
+		"""The languages what plays can be heard in."""
+		raise NotSupportedError()
+
+	async def set_sound( self , _sound: str ) -> None:
+		"""Hear what plays in one of them."""
+		raise NotSupportedError()
+
+	async def scan( self , _speed: int ) -> None:
+		"""Fast forward, or backward below 0. 1 plays on."""
+		raise NotSupportedError()
 
 	async def captions( self ) -> str:
 		"""Whether captions show: on, off or auto."""

@@ -226,6 +226,31 @@ Named there and not sent: `AddToUpNextEvent`, `RemoveFromUpNextEvent`, `MarkAsWa
 `IdentifierKey`), `SwitchUserAccountEvent`, `SwitchActiveUserAccountEvent` (`SwitchAccountID`), `ToggleCaptions` and
 `ToggleFindingMode` (`FindingModeEnabledKey`), which helps to find the remote. The first six change what is watched or who is signed in, so they wait for a yes.
 
+## Who and what is in a scene
+`app/devices/scene.py`. Family Room, tvOS 27.3, 2027-01-02.
+
+- **Registering for the Companion event `NowPlayingInfo` is the whole request.** pyatv never does. The TV then sends, with every change of
+  what plays, one archived object (`TVRCNowPlayingInfo`) under `NowPlayingInfoKey`. Later messages can have only some of the fields.
+- **`rawTimedMetadata`** is JSON for the whole title, sent once at its start: `entities`, each a `Person` (name, role, picture, page) or a
+  `Song` (name, artist, album, cover, Apple Music address), and `occurrences` in milliseconds, `video.frames` for people and
+  `audio.framesByLocales` for songs, by the language heard. Stick, episode 1: 16 people and 5 songs. 12 Days of Snoopy: 1 song.
+- **`metadata`** has what MRP leaves out: season, episode and its title, rating, genre, `canonicalID`, `mainContentStartTime`.
+  `imageData` is the poster as a JPEG, over 100 KB with every pause.
+- Only seen for Apple's own titles in Apple's player. Others were not looked at.
+- **In the app:** "In this scene" on the Remote, `GET /api/devices/{id}/scene`. Its `scene` in the device changes with the title.
+
+## Speed, audio language and the app in front
+Family Room, 2027-01-02. The numbers are in [docs/COMMANDS.md](docs/COMMANDS.md).
+
+- **Speed** is 8, 24, 48 or 96 times, in both directions, and nothing between. Play ends it after a second or two.
+- **Audio language:** That '70s Show in Peacock went from English to Spanish and back with `EnableLanguageOption`.
+- **Next episode** has no command that works yet. Asking Siri for it changed nothing either, and why was not seen.
+- **The app in front** is not always the one that plays. It is said only when it changes, so after a restart of the app it is
+  empty until then. While the TV is off the app shows none.
+- **Opening an episode while a film played** once left Apple's TV app playing but deaf: no news and no answers. Closing the app and
+  opening it again cured it. Ending the film first avoids it.
+- A new connection made just as the TV wakes is dropped. Connect again after that.
+
 ## Up Next
 `app/devices/up_next.py`, from `FetchUpNextInfoEvent`. Family Room, tvOS 27.3, and Master Bedroom, tvOS 26.6.1, 2027-01-02.
 

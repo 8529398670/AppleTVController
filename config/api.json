@@ -308,6 +308,45 @@
         ],
         "type": "object"
       },
+      "AudioLanguage": {
+        "properties": {
+          "id": {
+            "description": "For choosing it while the same title plays.",
+            "type": "string"
+          },
+          "language": {
+            "description": "Its tag, such as en or nl-BE. Two can have the same one, such as a described one.",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "on": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "language",
+          "name",
+          "on"
+        ],
+        "type": "object"
+      },
+      "AudioLanguages": {
+        "properties": {
+          "languages": {
+            "items": {
+              "$ref": "#/components/schemas/AudioLanguage"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "languages"
+        ],
+        "type": "object"
+      },
       "Automation": {
         "properties": {
           "after": {
@@ -369,6 +408,7 @@
               "playing_paused",
               "playing_stopped",
               "app_opened",
+              "app_in_front",
               "power_on",
               "power_off"
             ],
@@ -481,6 +521,7 @@
             "type": "string"
           },
           "app": {
+            "description": "The one that plays, or played last.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/App"
@@ -491,7 +532,7 @@
             ]
           },
           "can": {
-            "description": "What works right now: button names, and set_volume, speakers, shuffle, captions, reduce_loud_sounds, appearance, enhance_dialogue, noise_control, seek, turn_on, turn_off, apps, launch, up_next, type, artwork.",
+            "description": "What works right now: button names, and set_volume, speakers, shuffle, captions, audio_language, scan, reduce_loud_sounds, appearance, enhance_dialogue, noise_control, seek, turn_on, turn_off, apps, launch, up_next, type, artwork.",
             "items": {
               "type": "string"
             },
@@ -509,6 +550,17 @@
               "$ref": "#/components/schemas/App"
             },
             "type": "array"
+          },
+          "front": {
+            "description": "The one on the screen, Home (com.apple.HeadBoard) among them. null while the TV is off, and until another app has come there since the connection was made.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/App"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "group": {
             "description": "Devices with the same one play the same sound together. Empty when it does not say.",
@@ -572,6 +624,10 @@
               "null"
             ]
           },
+          "scene": {
+            "description": "Changes with the title whose people and songs GET /api/devices/{device_id}/scene has. Empty when there are none.",
+            "type": "string"
+          },
           "sleep_at": {
             "description": "When its sleep timer runs out.",
             "format": "date-time",
@@ -626,6 +682,7 @@
           "disney_profile",
           "error",
           "favorites",
+          "front",
           "group",
           "headphones",
           "id",
@@ -637,6 +694,7 @@
           "paired",
           "playing",
           "power",
+          "scene",
           "sleep_at",
           "soft_sleep",
           "status",
@@ -2012,6 +2070,10 @@
           "shuffle": {
             "type": "boolean"
           },
+          "speed": {
+            "description": "1, or how fast it winds forward, or backward below 0.",
+            "type": "integer"
+          },
           "state": {
             "enum": [
               "playing",
@@ -2047,6 +2109,7 @@
           "season",
           "series",
           "shuffle",
+          "speed",
           "state",
           "title",
           "total"
@@ -2219,6 +2282,98 @@
           "name",
           "steps",
           "version"
+        ],
+        "type": "object"
+      },
+      "SceneEntry": {
+        "properties": {
+          "detail": {
+            "description": "Who the person plays, or who the song is by.",
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "link": {
+            "description": "Its page at Apple, or empty. A song's can be given to POST /api/devices/{device_id}/launch.",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "picture": {
+            "description": "GET /api/devices/{device_id}/up-next/{item_id}/picture has one.",
+            "type": "boolean"
+          },
+          "times": {
+            "description": "From and to, in seconds from the start of the title.",
+            "items": {
+              "items": {},
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "detail",
+          "id",
+          "link",
+          "name",
+          "picture",
+          "times"
+        ],
+        "type": "object"
+      },
+      "SceneInfo": {
+        "properties": {
+          "episode": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "episode_title": {
+            "type": "string"
+          },
+          "people": {
+            "items": {
+              "$ref": "#/components/schemas/SceneEntry"
+            },
+            "type": "array"
+          },
+          "season": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "songs": {
+            "items": {
+              "$ref": "#/components/schemas/SceneEntry"
+            },
+            "type": "array"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "episode",
+          "episode_title",
+          "people",
+          "season",
+          "songs",
+          "title"
         ],
         "type": "object"
       },
@@ -10118,6 +10273,7 @@
                       "playing_paused",
                       "playing_stopped",
                       "app_opened",
+                      "app_in_front",
                       "power_on",
                       "power_off"
                     ],
@@ -10261,6 +10417,7 @@
                       "playing_paused",
                       "playing_stopped",
                       "app_opened",
+                      "app_in_front",
                       "power_on",
                       "power_off"
                     ],
@@ -12792,6 +12949,163 @@
       },
       "x-feature": "devices"
     },
+    "/api/devices/{device_id}/audio-language": {
+      "post": {
+        "description": "For the title that plays now. Where can has audio_language. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.",
+        "operationId": "post_api_devices_device_id_audio_language",
+        "parameters": [
+          {
+            "description": "The device's id, from GET /api/devices (devices_list over MCP).",
+            "in": "path",
+            "name": "device_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "csrf_token": {
+                    "description": "From GET /api/me. Browser sessions only.",
+                    "type": "string"
+                  },
+                  "id": {
+                    "description": "From GET /api/devices/{device_id}/audio-languages.",
+                    "maxLength": 40,
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Hear what plays in another language",
+        "tags": [
+          "Devices"
+        ]
+      },
+      "x-feature": "devices"
+    },
+    "/api/devices/{device_id}/audio-languages": {
+      "get": {
+        "description": "Where can has audio_language. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.",
+        "operationId": "get_api_devices_device_id_audio_languages",
+        "parameters": [
+          {
+            "description": "The device's id, from GET /api/devices (devices_list over MCP).",
+            "in": "path",
+            "name": "device_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AudioLanguages"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "The languages what plays can be heard in",
+        "tags": [
+          "Devices"
+        ]
+      },
+      "x-feature": "devices"
+    },
     "/api/devices/{device_id}/captions": {
       "get": {
         "description": "The Apple TV's own setting, for every app that follows it. Where can has captions. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.",
@@ -14431,6 +14745,172 @@
           }
         ],
         "summary": "Put back a forgotten device",
+        "tags": [
+          "Devices"
+        ]
+      },
+      "x-feature": "devices"
+    },
+    "/api/devices/{device_id}/scan": {
+      "post": {
+        "description": "It goes on until speed 1 is sent. Where can has scan, which is in Apple's TV app and Tubi: no app was seen to offer other speeds. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.",
+        "operationId": "post_api_devices_device_id_scan",
+        "parameters": [
+          {
+            "description": "The device's id, from GET /api/devices (devices_list over MCP).",
+            "in": "path",
+            "name": "device_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "csrf_token": {
+                    "description": "From GET /api/me. Browser sessions only.",
+                    "type": "string"
+                  },
+                  "speed": {
+                    "description": "Times as fast as playing, backward below 0. 1 plays on from there.",
+                    "enum": [
+                      -96,
+                      -48,
+                      -24,
+                      -8,
+                      1,
+                      8,
+                      24,
+                      48,
+                      96
+                    ],
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "speed"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Fast forward or rewind",
+        "tags": [
+          "Devices"
+        ]
+      },
+      "x-feature": "devices"
+    },
+    "/api/devices/{device_id}/scene": {
+      "get": {
+        "description": "The whole title, with the times each person is on the screen and each song is heard. Only for what Apple's own player shows, and only titles Apple has this for: where scene of the device is not empty. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.",
+        "operationId": "get_api_devices_device_id_scene",
+        "parameters": [
+          {
+            "description": "The device's id, from GET /api/devices (devices_list over MCP).",
+            "in": "path",
+            "name": "device_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SceneInfo"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Who and which songs are in what plays",
         "tags": [
           "Devices"
         ]

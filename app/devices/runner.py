@@ -30,10 +30,10 @@ SIRI_ANSWER_SECONDS = 5
 
 # What each step is going to be heard doing (Link.expect).
 ECHOES: dict[ str , tuple[ str , ... ] ] = {
-	"app": ( automations.APP_OPENED , automations.STARTED , automations.PAUSED , automations.STOPPED , automations.POWER_ON ) ,
-	"power": ( automations.POWER_ON , automations.POWER_OFF , automations.PAUSED , automations.STOPPED , automations.APP_OPENED ) ,
-	"press": ( automations.STARTED , automations.PAUSED , automations.STOPPED , automations.APP_OPENED , automations.POWER_ON ) ,
-	"siri": ( automations.APP_OPENED , automations.STARTED , automations.PAUSED , automations.STOPPED , automations.POWER_ON , automations.POWER_OFF ) ,
+	"app": ( automations.APP_OPENED , automations.APP_FRONT , automations.STARTED , automations.PAUSED , automations.STOPPED , automations.POWER_ON ) ,
+	"power": ( automations.POWER_ON , automations.POWER_OFF , automations.PAUSED , automations.STOPPED , automations.APP_OPENED , automations.APP_FRONT ) ,
+	"press": ( automations.STARTED , automations.PAUSED , automations.STOPPED , automations.APP_OPENED , automations.APP_FRONT , automations.POWER_ON ) ,
+	"siri": ( automations.APP_OPENED , automations.APP_FRONT , automations.STARTED , automations.PAUSED , automations.STOPPED , automations.POWER_ON , automations.POWER_OFF ) ,
 }
 
 _turns: dict[ str , asyncio.Lock ] = {}

@@ -31,7 +31,7 @@ WATCH_SECONDS = 6
 ICONS = ( "film" , "tv" , "moon-stars" , "sun" , "music-note-beamed" , "controller" , "cup-hot" , "headphones" , "volume-mute" , "power" , "house" , "stars" )
 Icon = Literal[ "film" , "tv" , "moon-stars" , "sun" , "music-note-beamed" , "controller" , "cup-hot" , "headphones" , "volume-mute" , "power" , "house" , "stars" ]
 Trigger = Literal[
-	"headphones_connected" , "headphones_disconnected" , "playing_started" , "playing_paused" , "playing_stopped" , "app_opened" , "power_on" , "power_off" ,
+	"headphones_connected" , "headphones_disconnected" , "playing_started" , "playing_paused" , "playing_stopped" , "app_opened" , "app_in_front" , "power_on" , "power_off" ,
 ]
 
 CHANGED = Annotated[ int | None , Meta( description="The version you were looking at: a 409 when somebody changed it since. Left out, the edit goes through." ) ]

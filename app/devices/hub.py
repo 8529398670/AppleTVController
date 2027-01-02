@@ -549,6 +549,8 @@ class Link:
 			self._event( automations.POWER_ON if changed[ "power" ] else automations.POWER_OFF )
 		if changed.get( "app" ) and ( before[ "app" ] or {} ).get( "id" ) != changed[ "app" ][ "id" ]:
 			self._event( automations.APP_OPENED )
+		if changed.get( "front" ) and before.get( "front" ) != changed[ "front" ]:
+			self._event( automations.APP_FRONT , app=changed[ "front" ] )
 		if "playing" in changed or "app" in changed:
 			self.recorder.heard()
 			self._settle()
@@ -576,16 +578,17 @@ class Link:
 		for kind in kinds:
 			self._expected[ kind ] = until
 
-	def _event( self , kind: str , rules: bool = True , ** detail: Any ) -> None:
-		"""rules is whether automations may hear of it."""
+	def _event( self , kind: str , rules: bool = True , app: str = "" , ** detail: Any ) -> None:
+		"""rules is whether automations may hear of it. app is the one it is about,
+		when that is not the one that plays."""
 		if time.monotonic() < self._quiet_until:
 			return
 		self.hub.headphones.heard( self , kind )
 		echo = self._expected.pop( kind , 0 ) > time.monotonic()
-		app = self.state[ "app" ] or {}
-		event = Event( kind , self.id , self.name , app.get( "id" , "" ) , utc_now() , detail )
+		plays = self.state[ "app" ] or {}
+		event = Event( kind , self.id , self.name , app or plays.get( "id" , "" ) , utc_now() , detail )
 		if kind in WEBHOOK_EVENTS:
-			self.hub.emit_webhook( WEBHOOK_EVENTS[ kind ] , { "device_id": self.id , "device": self.name , "app": app.get( "name" , "" ) , ** detail } )
+			self.hub.emit_webhook( WEBHOOK_EVENTS[ kind ] , { "device_id": self.id , "device": self.name , "app": plays.get( "name" , "" ) , ** detail } )
 		if rules and not echo:
 			self.hub.rules.heard( event )
 

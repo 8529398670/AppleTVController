@@ -137,6 +137,7 @@ class Playing( Reply ):
 	queue_index: Annotated[ int | None , Meta( description="Its place in the queue, from 0." ) ]
 	queue_total: Annotated[ int | None , Meta( description="How many are in the queue." ) ]
 	shuffle: bool
+	speed: Annotated[ int , Meta( description="1, or how fast it winds forward, or backward below 0." ) ]
 	repeat: Annotated[ Literal[ "one" , "all" , "" ] , Meta( description="Empty when it does not repeat." ) ]
 
 
@@ -162,9 +163,11 @@ class Device( Reply ):
 	outputs: Annotated[ list[ str ] , Meta( description="Everything it plays through." ) ]
 	playing: Playing | None
 	group: Annotated[ str , Meta( description="Devices with the same one play the same sound together. Empty when it does not say." ) ]
-	app: AppName | None
+	app: Annotated[ AppName | None , Meta( description="The one that plays, or played last." ) ]
+	front: Annotated[ AppName | None , Meta( description="The one on the screen, Home (com.apple.HeadBoard) among them. null while the TV is off, and until another app has come there since the connection was made." ) ]
+	scene: Annotated[ str , Meta( description="Changes with the title whose people and songs GET /api/devices/{device_id}/scene has. Empty when there are none." ) ]
 	typing: Annotated[ bool , Meta( description="A text field is open on the screen." ) ]
-	can: Annotated[ list[ str ] , Meta( description="What works right now: button names, and set_volume, speakers, shuffle, captions, reduce_loud_sounds, appearance, enhance_dialogue, noise_control, seek, turn_on, turn_off, apps, launch, up_next, type, artwork." ) ]
+	can: Annotated[ list[ str ] , Meta( description="What works right now: button names, and set_volume, speakers, shuffle, captions, audio_language, scan, reduce_loud_sounds, appearance, enhance_dialogue, noise_control, seek, turn_on, turn_off, apps, launch, up_next, type, artwork." ) ]
 	favorites: list[ AppName ]
 	disney_profile: Annotated[ int , Meta( description="Which profile, counted from the left, is chosen when Disney+ asks who is watching after a link. 0 leaves that to a person." ) ]
 	soft_sleep: Annotated[ bool , Meta( description="Whether its sleep timer fades the sound out before switching it off." ) ]
@@ -187,7 +190,7 @@ def row( request: Request , record: Record , timers: dict[ str , str ] ) -> Devi
 	state = link.state if link is not None and link.connection is not None else blank_state()
 	names = _app_names( record )
 	playing = state[ "playing" ]
-	app = state[ "app" ]
+	app , front = state[ "app" ] , state[ "front" ]
 	return Device(
 		id=record[ "id" ] , name=record[ "name" ] , kind=record[ "kind" ] , model=record[ "model" ] ,
 		address=link.address() if link is not None else record[ "address" ] ,
@@ -202,7 +205,8 @@ def row( request: Request , record: Record , timers: dict[ str , str ] ) -> Devi
 		playing=Playing( ** playing ) if playing else None ,
 		group=_group( request , record ) ,
 		app=AppName( id=app[ "id" ] , name=app[ "name" ] ) if app else None ,
-		typing=state[ "typing" ] , can=state[ "can" ] ,
+		front=AppName( id=front , name=apple.SYSTEM_APPS.get( front ) or names.get( front ) or ( app[ "name" ] if app and app[ "id" ] == front else front ) ) if front and state[ "power" ] is not False else None ,
+		scene=state[ "scene" ] , typing=state[ "typing" ] , can=state[ "can" ] ,
 		favorites=[ AppName( id=each , name=names.get( each , each ) ) for each in record[ "favorites" ] ] ,
 		disney_profile=record.get( "disney_profile" ) or 0 ,
 		soft_sleep=bool( record.get( "soft_sleep" ) ) ,
@@ -566,6 +570,110 @@ class SetCaptions( DevicePath ):
 )
 def set_captions( request: Request , body: SetCaptions ) -> OkReply:
 	_do( request , body.device_id , lambda connection: connection.set_captions( body.setting ) )
+	return OkReply( ok=True )
+
+
+class SceneEntry( Reply ):
+	"""A person or a song, and when it is there."""
+
+	api_name: ClassVar[ str ] = "SceneEntry"
+	id: str
+	name: str
+	detail: Annotated[ str , Meta( description="Who the person plays, or who the song is by." ) ]
+	link: Annotated[ str , Meta( description="Its page at Apple, or empty. A song's can be given to POST /api/devices/{device_id}/launch." ) ]
+	picture: Annotated[ bool , Meta( description="GET /api/devices/{device_id}/up-next/{item_id}/picture has one." ) ]
+	times: Annotated[ list[ tuple[ float , float ] ] , Meta( description="From and to, in seconds from the start of the title." ) ]
+
+
+class SceneInfo( Reply ):
+	"""The people and songs of the title that plays. Compare times with the
+	position of playing to know who is there now."""
+
+	api_name: ClassVar[ str ] = "SceneInfo"
+	title: str
+	episode_title: str
+	season: int | None
+	episode: int | None
+	people: list[ SceneEntry ]
+	songs: list[ SceneEntry ]
+
+
+@route(
+	"GET /api/devices/{device_id}/scene" , summary="Who and which songs are in what plays" ,
+	tag="Devices" , feature="devices" , errors=( 409 , ) ,
+	description="The whole title, with the times each person is on the screen and each song is heard. Only for what Apple's own player shows, and only titles Apple has this for: where scene of the device is not empty. " + NEEDS ,
+	mcp="device_scene" , read_only=True , enabled=devices_on ,
+)
+def get_scene( request: Request , body: DevicePath ) -> SceneInfo:
+	device_or_404( request , body.device_id )
+	try:
+		found = hub_of( request ).connection( body.device_id ).scene()
+	except DeviceError as error:
+		raise refusal( error ) from None
+	if found is None:
+		raise Refused( 409 , "nothing is known of the people and songs in what plays" )
+	return SceneInfo( ** { ** found , "people": [ SceneEntry( ** each ) for each in found[ "people" ] ] , "songs": [ SceneEntry( ** each ) for each in found[ "songs" ] ] } )
+
+
+class AudioLanguage( Reply ):
+	"""One of the languages what plays can be heard in."""
+
+	api_name: ClassVar[ str ] = "AudioLanguage"
+	id: Annotated[ str , Meta( description="For choosing it while the same title plays." ) ]
+	language: Annotated[ str , Meta( description="Its tag, such as en or nl-BE. Two can have the same one, such as a described one." ) ]
+	name: str
+	on: bool
+
+
+class AudioLanguages( Reply ):
+	"""Empty when the app that plays does not say."""
+
+	api_name: ClassVar[ str ] = "AudioLanguages"
+	languages: list[ AudioLanguage ]
+
+
+@route(
+	"GET /api/devices/{device_id}/audio-languages" , summary="The languages what plays can be heard in" ,
+	tag="Devices" , feature="devices" , errors=( 409 , ) ,
+	description="Where can has audio_language. " + NEEDS ,
+	mcp="device_audio_languages" , read_only=True , enabled=devices_on ,
+)
+def get_audio_languages( request: Request , body: DevicePath ) -> AudioLanguages:
+	device_or_404( request , body.device_id )
+	hub = hub_of( request )
+	try:
+		return AudioLanguages( languages=[ AudioLanguage( ** each ) for each in hub.call( lambda: hub.connection( body.device_id ).sounds() ) ] )
+	except DeviceError as error:
+		raise refusal( error ) from None
+
+
+class SetAudioLanguage( DevicePath ):
+	id: Annotated[ str , Meta( min_length=1 , max_length=40 , description="From GET /api/devices/{device_id}/audio-languages." ) ]
+
+
+@route(
+	"POST /api/devices/{device_id}/audio-language" , summary="Hear what plays in another language" ,
+	tag="Devices" , feature="devices" , errors=( 409 , ) ,
+	description="For the title that plays now. Where can has audio_language. " + NEEDS ,
+	mcp="device_set_audio_language" , enabled=devices_on ,
+)
+def set_audio_language( request: Request , body: SetAudioLanguage ) -> OkReply:
+	_do( request , body.device_id , lambda connection: connection.set_sound( body.id ) )
+	return OkReply( ok=True )
+
+
+class Scan( DevicePath ):
+	speed: Annotated[ Literal[ -96 , -48 , -24 , -8 , 1 , 8 , 24 , 48 , 96 ] , Meta( description="Times as fast as playing, backward below 0. 1 plays on from there." ) ]
+
+
+@route(
+	"POST /api/devices/{device_id}/scan" , summary="Fast forward or rewind" ,
+	tag="Devices" , feature="devices" , errors=( 409 , ) ,
+	description="It goes on until speed 1 is sent. Where can has scan, which is in Apple's TV app and Tubi: no app was seen to offer other speeds. " + NEEDS ,
+	mcp="device_scan" , enabled=devices_on ,
+)
+def scan( request: Request , body: Scan ) -> OkReply:
+	_do( request , body.device_id , lambda connection: connection.scan( body.speed ) )
 	return OkReply( ok=True )
 
 

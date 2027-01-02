@@ -125,6 +125,19 @@ def known( identifier: str ) -> bool:
 	return identifier in _pictures
 
 
+def remember( identifier: str , template: Any ) -> bool:
+	"""Lets the picture of a person or song be asked for the same way. False
+	when there is none."""
+	address = _picture( template )
+	if not address or not IDENTIFIER.fullmatch( identifier ):
+		return False
+	_pictures[ identifier ] = address
+	_pictures.move_to_end( identifier )
+	while len( _pictures ) > PICTURES_KNOWN:
+		_pictures.popitem( last=False )
+	return True
+
+
 async def picture( identifier: str ) -> tuple[ bytes , str ] | None:
 	"""None for an entry no TV has listed, or when Apple does not answer."""
 	address = _pictures.get( identifier , "" )

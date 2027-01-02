@@ -68,6 +68,7 @@ Every tool POST /mcp offers. Written by scripts/api_docs.sh from the registered 
 | [`device_add`](#device_add) | [`POST /api/devices`](api.md#post-apidevices) | any key | Add a device |
 | [`device_apps`](#device_apps) | [`GET /api/devices/{device_id}/apps`](api.md#get-apidevicesdevice_idapps) | any key | The apps on an Apple TV |
 | [`device_ask_siri`](#device_ask_siri) | [`POST /api/devices/{device_id}/siri`](api.md#post-apidevicesdevice_idsiri) | any key | Ask the Siri of an Apple TV |
+| [`device_audio_languages`](#device_audio_languages) | [`GET /api/devices/{device_id}/audio-languages`](api.md#get-apidevicesdevice_idaudio-languages) | any key | The languages what plays can be heard in |
 | [`device_captions`](#device_captions) | [`GET /api/devices/{device_id}/captions`](api.md#get-apidevicesdevice_idcaptions) | any key | Whether captions show |
 | [`device_close_apps`](#device_close_apps) | [`POST /api/devices/{device_id}/close-apps`](api.md#post-apidevicesdevice_idclose-apps) | any key | Close every app on an Apple TV |
 | [`device_forget`](#device_forget) | [`POST /api/devices/{device_id}/delete`](api.md#post-apidevicesdevice_iddelete) | any key | Forget a device |
@@ -81,8 +82,11 @@ Every tool POST /mcp offers. Written by scripts/api_docs.sh from the registered 
 | [`device_queue`](#device_queue) | [`GET /api/devices/{device_id}/queue`](api.md#get-apidevicesdevice_idqueue) | any key | What plays next |
 | [`device_rename`](#device_rename) | [`POST /api/devices/{device_id}/rename`](api.md#post-apidevicesdevice_idrename) | any key | Rename a device |
 | [`device_restore`](#device_restore) | [`POST /api/devices/{device_id}/restore`](api.md#post-apidevicesdevice_idrestore) | any key | Put back a forgotten device |
+| [`device_scan`](#device_scan) | [`POST /api/devices/{device_id}/scan`](api.md#post-apidevicesdevice_idscan) | any key | Fast forward or rewind |
+| [`device_scene`](#device_scene) | [`GET /api/devices/{device_id}/scene`](api.md#get-apidevicesdevice_idscene) | any key | Who and which songs are in what plays |
 | [`device_seek`](#device_seek) | [`POST /api/devices/{device_id}/seek`](api.md#post-apidevicesdevice_idseek) | any key | Go to a moment in what is playing |
 | [`device_set_appearance`](#device_set_appearance) | [`POST /api/devices/{device_id}/appearance`](api.md#post-apidevicesdevice_idappearance) | any key | Light or dark mode |
+| [`device_set_audio_language`](#device_set_audio_language) | [`POST /api/devices/{device_id}/audio-language`](api.md#post-apidevicesdevice_idaudio-language) | any key | Hear what plays in another language |
 | [`device_set_captions`](#device_set_captions) | [`POST /api/devices/{device_id}/captions`](api.md#post-apidevicesdevice_idcaptions) | any key | Captions on, off or automatic |
 | [`device_set_disney_profile`](#device_set_disney_profile) | [`POST /api/devices/{device_id}/disney-profile`](api.md#post-apidevicesdevice_iddisney-profile) | any key | Choose the Disney+ profile links use |
 | [`device_set_enhance_dialogue`](#device_set_enhance_dialogue) | [`POST /api/devices/{device_id}/enhance-dialogue`](api.md#post-apidevicesdevice_idenhance-dialogue) | any key | Set Enhance Dialogue |
@@ -1033,7 +1037,7 @@ Steps that name no device are done on the one that set it off. What an automatio
 | `steps[].speakers` | array of string | no |  | speakers: what the Apple TV plays through, by the ids from GET /api/devices/{device_id}/speakers. |
 | `steps[].text` | string | no |  | siri: what to ask the Apple TV's Siri, such as: Play Yesterday by The Beatles. |
 | `steps[].type` | string | yes | one of `press`, `app`, `volume`, `speakers`, `power`, `appearance`, `siri`, `wait`, `scene`, `webhook` |  |
-| `trigger` | string | yes | one of `headphones_connected`, `headphones_disconnected`, `playing_started`, `playing_paused`, `playing_stopped`, `app_opened`, `power_on`, `power_off` |  |
+| `trigger` | string | yes | one of `headphones_connected`, `headphones_disconnected`, `playing_started`, `playing_paused`, `playing_stopped`, `app_opened`, `app_in_front`, `power_on`, `power_off` |  |
 | `zone` | string | yes |  | An IANA time zone, like America/New_York. |
 
 ## automation_delete
@@ -1123,7 +1127,7 @@ Everything about it is replaced by what you send.
 | `steps[].speakers` | array of string | no |  | speakers: what the Apple TV plays through, by the ids from GET /api/devices/{device_id}/speakers. |
 | `steps[].text` | string | no |  | siri: what to ask the Apple TV's Siri, such as: Play Yesterday by The Beatles. |
 | `steps[].type` | string | yes | one of `press`, `app`, `volume`, `speakers`, `power`, `appearance`, `siri`, `wait`, `scene`, `webhook` |  |
-| `trigger` | string | yes | one of `headphones_connected`, `headphones_disconnected`, `playing_started`, `playing_paused`, `playing_stopped`, `app_opened`, `power_on`, `power_off` |  |
+| `trigger` | string | yes | one of `headphones_connected`, `headphones_disconnected`, `playing_started`, `playing_paused`, `playing_stopped`, `app_opened`, `app_in_front`, `power_on`, `power_off` |  |
 | `version` | integer or null | no |  | The version you were looking at: a 409 when somebody changed it since. Left out, the edit goes through. |
 | `zone` | string | yes |  | An IANA time zone, like America/New_York. |
 
@@ -1226,6 +1230,22 @@ Answers once it is said or typed. What Siri makes of it is on the TV's screen an
 | `device_id` | string | yes |  | The device's id, from GET /api/devices (devices_list over MCP). |
 | `sound` | string | no | at most 640000 characters | In place of text, a recording: 16-bit little-endian mono samples at 16000 a second, in base64, 15 seconds at most. Not taken while Type to Siri is on. |
 | `text` | string | no | at most 200 characters | What to ask, such as: Play Yesterday by The Beatles. It is typed when Type to Siri is on in the TV's settings. Otherwise the server speaks it, in English. |
+
+## device_audio_languages
+
+Where can has audio_language. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.
+
+|  |  |
+|---|---|
+| Route | [`GET /api/devices/{device_id}/audio-languages`](api.md#get-apidevicesdevice_idaudio-languages) |
+| Read only | yes |
+| Destructive | no |
+
+**Arguments**
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `device_id` | string | yes |  | The device's id, from GET /api/devices (devices_list over MCP). |
 
 ## device_captions
 
@@ -1444,6 +1464,39 @@ With its pairing, while the deletion can still be undone.
 |---|---|---|---|---|
 | `device_id` | string | yes |  | The device's id, from GET /api/devices (devices_list over MCP). |
 
+## device_scan
+
+It goes on until speed 1 is sent. Where can has scan, which is in Apple's TV app and Tubi: no app was seen to offer other speeds. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.
+
+|  |  |
+|---|---|
+| Route | [`POST /api/devices/{device_id}/scan`](api.md#post-apidevicesdevice_idscan) |
+| Read only | no |
+| Destructive | no |
+
+**Arguments**
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `device_id` | string | yes |  | The device's id, from GET /api/devices (devices_list over MCP). |
+| `speed` | integer | yes | one of `-96`, `-48`, `-24`, `-8`, `1`, `8`, `24`, `48`, `96` | Times as fast as playing, backward below 0. 1 plays on from there. |
+
+## device_scene
+
+The whole title, with the times each person is on the screen and each song is heard. Only for what Apple's own player shows, and only titles Apple has this for: where scene of the device is not empty. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.
+
+|  |  |
+|---|---|
+| Route | [`GET /api/devices/{device_id}/scene`](api.md#get-apidevicesdevice_idscene) |
+| Read only | yes |
+| Destructive | no |
+
+**Arguments**
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `device_id` | string | yes |  | The device's id, from GET /api/devices (devices_list over MCP). |
+
 ## device_seek
 
 Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.
@@ -1477,6 +1530,23 @@ The Apple TV's own setting, which its apps follow where they have both. Where ca
 |---|---|---|---|---|
 | `device_id` | string | yes |  | The device's id, from GET /api/devices (devices_list over MCP). |
 | `mode` | string | yes | one of `light`, `dark` |  |
+
+## device_set_audio_language
+
+For the title that plays now. Where can has audio_language. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.
+
+|  |  |
+|---|---|
+| Route | [`POST /api/devices/{device_id}/audio-language`](api.md#post-apidevicesdevice_idaudio-language) |
+| Read only | no |
+| Destructive | no |
+
+**Arguments**
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `device_id` | string | yes |  | The device's id, from GET /api/devices (devices_list over MCP). |
+| `id` | string | yes | 1 to 40 characters | From GET /api/devices/{device_id}/audio-languages. |
 
 ## device_set_captions
 

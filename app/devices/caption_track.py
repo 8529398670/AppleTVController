@@ -6,6 +6,7 @@ they want the track the way Apple's MediaRemote archives it: the plain protobuf
 bytes are refused. See "Captions" in NOTES.md."""
 from __future__ import annotations
 
+import hashlib
 import plistlib
 from typing import Any , Sequence
 
@@ -13,6 +14,7 @@ from pyatv.protocols.mrp import protobuf
 
 # A track's type: 0 is sound.
 LEGIBLE = 1
+SOUND = 0
 # The tag of the choice that leaves it to the TV.
 AUTOMATIC = "__AUTO__"
 SPOKEN = "public.accessibility.transcribes-spoken-dialog"
@@ -26,6 +28,17 @@ def automatic() -> Any:
 def showing( current: Sequence[ Any ] ) -> Any | None:
 	"""The captions chosen now, or None when there are none or the TV decides."""
 	return next( ( each for each in current if each.type == LEGIBLE and each.languageTag != AUTOMATIC ) , None )
+
+
+def name( track: Any ) -> str:
+	"""An id for a track of a film. Two can share a language, and its own
+	identifier is often empty."""
+	return hashlib.sha256( track.SerializeToString() ).hexdigest()[ :16 ]
+
+
+def sounds( groups: Sequence[ Any ] ) -> list[ Any ]:
+	"""The languages it can be heard in, described ones among them."""
+	return [ each for group in groups for each in group.languageOptions if each.type == SOUND and each.languageTag != AUTOMATIC ]
 
 
 def best( groups: Sequence[ Any ] , current: Sequence[ Any ] ) -> Any | None:

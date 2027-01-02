@@ -4393,7 +4393,7 @@ Steps that name no device are done on the one that set it off. What an automatio
 | `enabled` | boolean | no | default `true` |  |
 | `name` | string | yes |  | 1 to 60 characters. |
 | `steps` | array of [`Step`](#step) | yes |  | 1 to 30, done in order. One that fails ends it. |
-| `trigger` | string | yes | one of `headphones_connected`, `headphones_disconnected`, `playing_started`, `playing_paused`, `playing_stopped`, `app_opened`, `power_on`, `power_off` |  |
+| `trigger` | string | yes | one of `headphones_connected`, `headphones_disconnected`, `playing_started`, `playing_paused`, `playing_stopped`, `app_opened`, `app_in_front`, `power_on`, `power_off` |  |
 | `zone` | string | yes |  | An IANA time zone, like America/New_York. |
 
 **Reply 200**: Success
@@ -4432,7 +4432,7 @@ Everything about it is replaced by what you send.
 | `enabled` | boolean | no | default `true` |  |
 | `name` | string | yes |  | 1 to 60 characters. |
 | `steps` | array of [`Step`](#step) | yes |  | 1 to 30, done in order. One that fails ends it. |
-| `trigger` | string | yes | one of `headphones_connected`, `headphones_disconnected`, `playing_started`, `playing_paused`, `playing_stopped`, `app_opened`, `power_on`, `power_off` |  |
+| `trigger` | string | yes | one of `headphones_connected`, `headphones_disconnected`, `playing_started`, `playing_paused`, `playing_stopped`, `app_opened`, `app_in_front`, `power_on`, `power_off` |  |
 | `version` | integer or null | no |  | The version you were looking at: a 409 when somebody changed it since. Left out, the edit goes through. |
 | `zone` | string | yes |  | An IANA time zone, like America/New_York. |
 
@@ -4543,6 +4543,8 @@ Does its steps whether or not it is switched on, and whatever its conditions say
 | POST | [`/api/devices/{device_id}/appearance`](#post-apidevicesdevice_idappearance) | Light or dark mode | browser session or API key, anyone signed in |
 | GET | [`/api/devices/{device_id}/apps`](#get-apidevicesdevice_idapps) | The apps on an Apple TV | browser session or API key, anyone signed in |
 | GET | [`/api/devices/{device_id}/artwork`](#get-apidevicesdevice_idartwork) | The picture of what is playing | browser session or API key, anyone signed in |
+| POST | [`/api/devices/{device_id}/audio-language`](#post-apidevicesdevice_idaudio-language) | Hear what plays in another language | browser session or API key, anyone signed in |
+| GET | [`/api/devices/{device_id}/audio-languages`](#get-apidevicesdevice_idaudio-languages) | The languages what plays can be heard in | browser session or API key, anyone signed in |
 | GET | [`/api/devices/{device_id}/captions`](#get-apidevicesdevice_idcaptions) | Whether captions show | browser session or API key, anyone signed in |
 | POST | [`/api/devices/{device_id}/captions`](#post-apidevicesdevice_idcaptions) | Captions on, off or automatic | browser session or API key, anyone signed in |
 | POST | [`/api/devices/{device_id}/close-apps`](#post-apidevicesdevice_idclose-apps) | Close every app on an Apple TV | browser session or API key, anyone signed in |
@@ -4561,6 +4563,8 @@ Does its steps whether or not it is switched on, and whatever its conditions say
 | POST | [`/api/devices/{device_id}/reduce-loud-sounds`](#post-apidevicesdevice_idreduce-loud-sounds) | Reduce Loud Sounds on or off | browser session or API key, anyone signed in |
 | POST | [`/api/devices/{device_id}/rename`](#post-apidevicesdevice_idrename) | Rename a device | browser session or API key, anyone signed in |
 | POST | [`/api/devices/{device_id}/restore`](#post-apidevicesdevice_idrestore) | Put back a forgotten device | browser session or API key, anyone signed in |
+| POST | [`/api/devices/{device_id}/scan`](#post-apidevicesdevice_idscan) | Fast forward or rewind | browser session or API key, anyone signed in |
+| GET | [`/api/devices/{device_id}/scene`](#get-apidevicesdevice_idscene) | Who and which songs are in what plays | browser session or API key, anyone signed in |
 | POST | [`/api/devices/{device_id}/seek`](#post-apidevicesdevice_idseek) | Go to a moment in what is playing | browser session or API key, anyone signed in |
 | POST | [`/api/devices/{device_id}/shuffle`](#post-apidevicesdevice_idshuffle) | Shuffle on or off | browser session or API key, anyone signed in |
 | POST | [`/api/devices/{device_id}/siri`](#post-apidevicesdevice_idsiri) | Ask the Siri of an Apple TV | browser session or API key, anyone signed in |
@@ -4783,6 +4787,59 @@ The picture of what is playing
 **Reply 200**: A JPEG, PNG or WebP picture
 
 Raw bytes, as `application/octet-stream`.
+
+### POST /api/devices/{device_id}/audio-language
+
+Hear what plays in another language
+
+For the title that plays now. Where can has audio_language. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.
+
+|  |  |
+|---|---|
+| Who may call | browser session or API key, anyone signed in |
+| MCP tool | [`device_set_audio_language`](mcp.md#device_set_audio_language) |
+| Errors | 400, 401, 403, 404, 409, 429, 503 |
+
+**Parameters**
+
+| Name | In | Type | Required | Limits | Description |
+|---|---|---|---|---|---|
+| `device_id` | path | string | yes |  | The device's id, from GET /api/devices (devices_list over MCP). |
+
+**Request body**
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `csrf_token` | string | no |  | From GET /api/me. Browser sessions only. |
+| `id` | string | yes | 1 to 40 characters | From GET /api/devices/{device_id}/audio-languages. |
+
+**Reply 200**: Success
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `ok` | boolean | yes |  |  |
+
+### GET /api/devices/{device_id}/audio-languages
+
+The languages what plays can be heard in
+
+Where can has audio_language. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.
+
+|  |  |
+|---|---|
+| Who may call | browser session or API key, anyone signed in |
+| MCP tool | [`device_audio_languages`](mcp.md#device_audio_languages) |
+| Errors | 400, 401, 404, 409, 429, 503 |
+
+**Parameters**
+
+| Name | In | Type | Required | Limits | Description |
+|---|---|---|---|---|---|
+| `device_id` | path | string | yes |  | The device's id, from GET /api/devices (devices_list over MCP). |
+
+**Reply 200**: Success
+
+[`AudioLanguages`](#audiolanguages).
 
 ### GET /api/devices/{device_id}/captions
 
@@ -5315,6 +5372,59 @@ With its pairing, while the deletion can still be undone.
 **Reply 200**: Success
 
 [`Device`](#device).
+
+### POST /api/devices/{device_id}/scan
+
+Fast forward or rewind
+
+It goes on until speed 1 is sent. Where can has scan, which is in Apple's TV app and Tubi: no app was seen to offer other speeds. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.
+
+|  |  |
+|---|---|
+| Who may call | browser session or API key, anyone signed in |
+| MCP tool | [`device_scan`](mcp.md#device_scan) |
+| Errors | 400, 401, 403, 404, 409, 429, 503 |
+
+**Parameters**
+
+| Name | In | Type | Required | Limits | Description |
+|---|---|---|---|---|---|
+| `device_id` | path | string | yes |  | The device's id, from GET /api/devices (devices_list over MCP). |
+
+**Request body**
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `csrf_token` | string | no |  | From GET /api/me. Browser sessions only. |
+| `speed` | integer | yes | one of `-96`, `-48`, `-24`, `-8`, `1`, `8`, `24`, `48`, `96` | Times as fast as playing, backward below 0. 1 plays on from there. |
+
+**Reply 200**: Success
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `ok` | boolean | yes |  |  |
+
+### GET /api/devices/{device_id}/scene
+
+Who and which songs are in what plays
+
+The whole title, with the times each person is on the screen and each song is heard. Only for what Apple's own player shows, and only titles Apple has this for: where scene of the device is not empty. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.
+
+|  |  |
+|---|---|
+| Who may call | browser session or API key, anyone signed in |
+| MCP tool | [`device_scene`](mcp.md#device_scene) |
+| Errors | 400, 401, 404, 409, 429, 503 |
+
+**Parameters**
+
+| Name | In | Type | Required | Limits | Description |
+|---|---|---|---|---|---|
+| `device_id` | path | string | yes |  | The device's id, from GET /api/devices (devices_list over MCP). |
+
+**Reply 200**: Success
+
+[`SceneInfo`](#sceneinfo).
 
 ### POST /api/devices/{device_id}/seek
 
@@ -6882,6 +6992,21 @@ The shapes the routes above refer to by name.
 | `id` | string | yes |  |  |
 | `name` | string | yes |  |  |
 
+### AudioLanguage
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `id` | string | yes |  | For choosing it while the same title plays. |
+| `language` | string | yes |  | Its tag, such as en or nl-BE. Two can have the same one, such as a described one. |
+| `name` | string | yes |  |  |
+| `on` | boolean | yes |  |  |
+
+### AudioLanguages
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `languages` | array of [`AudioLanguage`](#audiolanguage) | yes |  |  |
+
 ### Automation
 
 | Field | Type | Required | Limits | Description |
@@ -6899,7 +7024,7 @@ The shapes the routes above refer to by name.
 | `name` | string | yes |  |  |
 | `runs` | integer | yes |  | How often it has run. |
 | `steps` | array of [`Step`](#step) | yes |  |  |
-| `trigger` | string | yes | one of `headphones_connected`, `headphones_disconnected`, `playing_started`, `playing_paused`, `playing_stopped`, `app_opened`, `power_on`, `power_off` |  |
+| `trigger` | string | yes | one of `headphones_connected`, `headphones_disconnected`, `playing_started`, `playing_paused`, `playing_stopped`, `app_opened`, `app_in_front`, `power_on`, `power_off` |  |
 | `version` | integer | yes |  |  |
 | `zone` | string | yes |  |  |
 
@@ -6933,11 +7058,12 @@ The shapes the routes above refer to by name.
 | Field | Type | Required | Limits | Description |
 |---|---|---|---|---|
 | `address` | string | yes |  |  |
-| `app` | [`App`](#app) or null | yes |  |  |
-| `can` | array of string | yes |  | What works right now: button names, and set_volume, speakers, shuffle, captions, reduce_loud_sounds, appearance, enhance_dialogue, noise_control, seek, turn_on, turn_off, apps, launch, up_next, type, artwork. |
+| `app` | [`App`](#app) or null | yes |  | The one that plays, or played last. |
+| `can` | array of string | yes |  | What works right now: button names, and set_volume, speakers, shuffle, captions, audio_language, scan, reduce_loud_sounds, appearance, enhance_dialogue, noise_control, seek, turn_on, turn_off, apps, launch, up_next, type, artwork. |
 | `disney_profile` | integer | yes |  | Which profile, counted from the left, is chosen when Disney+ asks who is watching after a link. 0 leaves that to a person. |
 | `error` | string | yes |  |  |
 | `favorites` | array of [`App`](#app) | yes |  |  |
+| `front` | [`App`](#app) or null | yes |  | The one on the screen, Home (com.apple.HeadBoard) among them. null while the TV is off, and until another app has come there since the connection was made. |
 | `group` | string | yes |  | Devices with the same one play the same sound together. Empty when it does not say. |
 | `headphones` | array of string | yes |  | Headphones connected to it right now. |
 | `id` | string | yes |  |  |
@@ -6949,6 +7075,7 @@ The shapes the routes above refer to by name.
 | `paired` | array of string | yes |  | The protocols it has been paired for. |
 | `playing` | [`Playing`](#playing) or null | yes |  |  |
 | `power` | boolean or null | yes |  | null when it does not say. |
+| `scene` | string | yes |  | Changes with the title whose people and songs GET /api/devices/{device_id}/scene has. Empty when there are none. |
 | `sleep_at` | string (date-time) or null | yes |  | When its sleep timer runs out. |
 | `soft_sleep` | boolean | yes |  | Whether its sleep timer fades the sound out before switching it off. |
 | `status` | string | yes | one of `connected`, `connecting`, `offline`, `unpaired` |  |
@@ -7296,6 +7423,7 @@ One of these:
 | `season` | integer or null | yes |  |  |
 | `series` | string | yes |  |  |
 | `shuffle` | boolean | yes |  |  |
+| `speed` | integer | yes |  | 1, or how fast it winds forward, or backward below 0. |
 | `state` | string | yes | one of `playing`, `paused`, `idle` |  |
 | `title` | string | yes |  |  |
 | `total` | number or null | yes |  | Seconds in all. |
@@ -7353,6 +7481,28 @@ One of these:
 | `name` | string | yes |  |  |
 | `steps` | array of [`Step`](#step) | yes |  |  |
 | `version` | integer | yes |  |  |
+
+### SceneEntry
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `detail` | string | yes |  | Who the person plays, or who the song is by. |
+| `id` | string | yes |  |  |
+| `link` | string | yes |  | Its page at Apple, or empty. A song's can be given to POST /api/devices/{device_id}/launch. |
+| `name` | string | yes |  |  |
+| `picture` | boolean | yes |  | GET /api/devices/{device_id}/up-next/{item_id}/picture has one. |
+| `times` | array of array of any | yes |  | From and to, in seconds from the start of the title. |
+
+### SceneInfo
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `episode` | integer or null | yes |  |  |
+| `episode_title` | string | yes |  |  |
+| `people` | array of [`SceneEntry`](#sceneentry) | yes |  |  |
+| `season` | integer or null | yes |  |  |
+| `songs` | array of [`SceneEntry`](#sceneentry) | yes |  |  |
+| `title` | string | yes |  |  |
 
 ### Schedule
 

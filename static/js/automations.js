@@ -1,7 +1,7 @@
 // The Automations screen: when this happens, do these steps. Everyone
 // makes and changes them; a viewer only sees them.
 const Automations = {
-	TRIGGERS: [ "headphones_connected" , "headphones_disconnected" , "playing_started" , "playing_paused" , "playing_stopped" , "app_opened" , "power_on" , "power_off" ],
+	TRIGGERS: [ "headphones_connected" , "headphones_disconnected" , "playing_started" , "playing_paused" , "playing_stopped" , "app_opened" , "app_in_front" , "power_on" , "power_off" ],
 	rows: [],
 
 	async init() {

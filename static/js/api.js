@@ -341,6 +341,8 @@ const Api = {
 	deviceUpNext( id , after )      { return this.request( "/api/devices/" + encodeURIComponent( id ) + "/up-next" + this.query( { after: after } ) ); },
 	upNextPicturePath( id , item )  { return "/api/devices/" + encodeURIComponent( id ) + "/up-next/" + encodeURIComponent( item ) + "/picture"; },
 	deviceSpeakers( id )            { return this.request( "/api/devices/" + encodeURIComponent( id ) + "/speakers" ); },
+	deviceScene( id )               { return this.request( "/api/devices/" + encodeURIComponent( id ) + "/scene" ); },
+	deviceAudioLanguages( id )      { return this.request( "/api/devices/" + encodeURIComponent( id ) + "/audio-languages" ); },
 	deviceCaptions( id )            { return this.request( "/api/devices/" + encodeURIComponent( id ) + "/captions" ); },
 	deviceText( id )                { return this.request( "/api/devices/" + encodeURIComponent( id ) + "/text" ); },
 	artworkPath( id , artworkId )   { return "/api/devices/" + encodeURIComponent( id ) + "/artwork" + this.query( { v: artworkId } ); },

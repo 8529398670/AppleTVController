@@ -26,7 +26,7 @@ from pyatv.interface import AudioListener , BaseConfig , DeviceListener , Keyboa
 from pyatv.protocols.companion.api import MediaControlCommand
 from pyatv.protocols.mrp import messages , protobuf
 
-from app.devices import caption_track , collection , direct , discovery , enhance , noise_control , prime , siri , up_next
+from app.devices import caption_track , collection , direct , discovery , enhance , noise_control , prime , scene , siri , up_next
 from app.devices.driver import (
 	IDLE ,
 	KIND_APPLE_TV ,
@@ -140,6 +140,12 @@ SIRI_TYPE_SECONDS , SIRI_SENT_SECONDS = 0.4 , 3
 # first text in it is that app, and Home is one.
 SHELF_EVENT = "TopShelfItems"
 HOME_APP = "com.apple.HeadBoard"
+# Apps of the TV itself that its list of apps leaves out.
+SYSTEM_APPS = { HOME_APP: "Home" , "com.apple.TVSettings": "Settings" }
+
+# The speeds Apple's player and Tubi offer, forward and backward. Nothing was
+# seen to offer 1.5.
+SCAN_SPEEDS = ( 8 , 24 , 48 , 96 )
 # How many apps are swiped away before looking, and how often it looks. A
 # swipe too many does nothing but bump against Home.
 CLOSE_AT_ONCE , CLOSE_ROUNDS = 3 , 8
@@ -296,9 +302,12 @@ class AppleConnection( Connection ):
 		# The TV saying that it records, and the microphone offered to it.
 		self._recording: asyncio.Queue[ bool ] | None = None
 		self._siri = asyncio.Lock()
-		# The app in front, known from the first time apps are closed.
+		# The app in front, known once another one comes there.
 		self._front = ""
 		self._fronted: asyncio.Event | None = None
+		# The title that plays in Apple's player, and the people and songs in it.
+		self._titled = ""
+		self._scene: dict[ str , Any ] | None = None
 		self._closing = asyncio.Lock()
 		self._ears = _Ears( self )
 		info = atv.device_info
@@ -317,6 +326,11 @@ class AppleConnection( Connection ):
 			self._playing = self._read_playing( await asyncio.wait_for( atv.metadata.playing() , 5 ) )
 		except Exception:  # noqa: BLE001 -- the first update says it anyway
 			pass
+		with suppress( DeviceError ):
+			await self.watch_front()
+			# The remote works without it, whatever goes wrong.
+			with suppress( Exception ):
+				await self._watch_scene()
 		self._sent = self.state()
 
 	# -- what it hears -----------------------------------------------------
@@ -367,8 +381,19 @@ class AppleConnection( Connection ):
 			"artwork_id": str( self._read( lambda: self.atv.metadata.artwork_id , "" ) or "" ) ,
 			"shuffle": status.shuffle in ( ShuffleState.Songs , ShuffleState.Albums ) ,
 			"repeat": { RepeatState.Track: "one" , RepeatState.All: "all" }.get( status.repeat , "" ) ,
+			"speed": self._speed() ,
 			** collection.read( self._read( lambda: self._players().playing.metadata ) ) ,
 		}
+
+	def _speed( self ) -> int:
+		"""1, or how fast it winds. A player that waits for more of the film
+		says 0, and goes on at 1."""
+		rate = self._read( lambda: round( self._players().playing.metadata.playbackRate ) , 1 )
+		return rate if abs( rate ) > 1 else 1
+
+	def _offers( self , command: int ) -> Any:
+		"""What the app that plays says of a command, or None."""
+		return self._read( lambda: next( ( each for each in self._players().playing.supported_commands if each.command == command and each.enabled ) , None ) )
 
 	def _players( self ) -> Any:
 		"""pyatv's own record of what each app plays. It has no public way to
@@ -393,6 +418,12 @@ class AppleConnection( Connection ):
 		front = None if app is None or not app.identifier else { "id": app.identifier , "name": app.name or app.identifier }
 		if "select" in can and enhance.possible( front , self._playing ):
 			can.append( "enhance_dialogue" )
+		if "apps" in can and self._playing and self._playing[ "state" ] != IDLE:
+			if self._offers( protobuf.CommandInfo_pb2.EnableLanguageOption ):
+				can.append( "audio_language" )
+			rates = self._offers( protobuf.CommandInfo_pb2.ChangePlaybackRate )
+			if rates and set( SCAN_SPEEDS ) <= { round( each ) for each in rates.supportedRates }:
+				can.append( "scan" )
 		if speaker:
 			can = [ name for name in can if name in SPEAKER_CAN ]
 		volume = self.volume
@@ -410,6 +441,8 @@ class AppleConnection( Connection ):
 			"outputs": heard ,
 			"playing": self._playing ,
 			"app": front ,
+			"front": self._front ,
+			"scene": self._titled if self._scene else "" ,
 			"typing": focus == KeyboardFocusState.Focused ,
 			"can": sorted( can ) ,
 		}
@@ -587,6 +620,37 @@ class AppleConnection( Connection ):
 				return True
 		return False
 
+	async def sounds( self ) -> list[ dict[ str , Any ] ]:
+		items = await self._queue( 1 , includeLanguageOptions=True )
+		if not items:
+			return []
+		now = next( ( each for each in items[ 0 ].currentLanguageOptions if each.type == caption_track.SOUND ) , None )
+		chosen = caption_track.name( now ) if now is not None else ""
+		return [
+			{ "id": caption_track.name( each ) , "language": each.languageTag , "name": each.displayName or each.languageTag , "on": caption_track.name( each ) == chosen }
+			for each in caption_track.sounds( items[ 0 ].availableLanguageOptions )
+		]
+
+	async def set_sound( self , sound: str ) -> None:
+		items = await self._queue( 1 , includeLanguageOptions=True )
+		tracks = caption_track.sounds( items[ 0 ].availableLanguageOptions ) if items else []
+		track = next( ( each for each in tracks if caption_track.name( each ) == sound ) , None )
+		if track is None:
+			raise NotSupportedError( "what plays is not in that language" )
+		if any( caption_track.name( each ) == sound for each in items[ 0 ].currentLanguageOptions ):
+			return
+		if not await self._send_caption( protobuf.CommandInfo_pb2.EnableLanguageOption , track ):
+			raise DeviceError( "the app that plays refused that language" )
+
+	async def scan( self , speed: int ) -> None:
+		if speed == 1:
+			request = messages.command( protobuf.CommandInfo_pb2.Play )
+		elif abs( speed ) in SCAN_SPEEDS and self._offers( protobuf.CommandInfo_pb2.ChangePlaybackRate ):
+			request = messages.command( protobuf.CommandInfo_pb2.ChangePlaybackRate , playbackRate=float( speed ) )
+		else:
+			raise NotSupportedError( "the app that plays cannot do that" )
+		await _ask( asyncio.wait_for( self._players().protocol.send_and_receive( request ) , QUEUE_SECONDS ) )
+
 	async def _send_caption( self , command: int , track: Any ) -> bool:
 		request = messages.command( command )
 		protobuf.extract_inner( request ).options.languageOption = caption_track.archive( track )
@@ -645,6 +709,7 @@ class AppleConnection( Connection ):
 		if name and self._fronted is not None:
 			self._front = name
 			self._fronted.set()
+			self.heard()
 
 	async def watch_front( self ) -> None:
 		api = self._read( lambda: self.atv.apps.main_instance.api )
@@ -653,6 +718,28 @@ class AppleConnection( Connection ):
 		if self._fronted is None:
 			self._fronted = asyncio.Event()
 			api.listen_to( SHELF_EVENT , self._heard_front )
+
+	async def _watch_scene( self ) -> None:
+		api = self.atv.apps.main_instance.api
+		api.listen_to( scene.EVENT , self._heard_scene )
+		await _ask( asyncio.wait_for( api.subscribe_event( scene.EVENT ) , QUEUE_SECONDS ) )
+
+	async def _heard_scene( self , data: dict[ str , Any ] ) -> None:
+		raw = data.get( scene.FIELD )
+		info = up_next.unpack( raw ) if isinstance( raw , bytes ) else {}
+		title = scene.title_of( info )
+		if title is None:
+			return
+		# It comes again with every pause, most of it a picture.
+		if title == self._titled and self._scene is not None:
+			return
+		before = self._titled if self._scene else ""
+		self._titled , self._scene = title , scene.read( info )
+		if before != ( title if self._scene else "" ):
+			self.heard()
+
+	def scene( self ) -> dict[ str , Any ] | None:
+		return self._scene
 
 	def front( self ) -> str:
 		return self._front

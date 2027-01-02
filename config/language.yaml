@@ -1224,6 +1224,14 @@ remote:
   skip_backward: "Skip back"
   skip_forward: "Skip forward"
   play_pause: "Play or pause"
+  rewind: "Rewind, faster with each press"
+  fast_forward: "Fast forward, faster with each press"
+  scan_end: "Play on from here"
+  speed_normal: "Normal speed"
+  speed_forward: "Forward {speed}×"
+  speed_back: "Back {speed}×"
+  # The app on the TV's screen.
+  front: "On the screen: {app}"
   volume_label: "Volume"
   volume_down: "Volume down"
   volume_up: "Volume up"
@@ -1236,6 +1244,8 @@ remote:
   captions_off: "Off"
   captions_auto: "Automatic"
   captions_loading: "Asking the TV"
+  audio: "Audio language"
+  audio_one: "This title has no other language"
   loud: "Reduce Loud Sounds"
   loud_on: "On"
   loud_off: "Off"
@@ -1328,6 +1338,13 @@ now_playing:
   none: "Nothing is playing anywhere in the house."
   play: "Play on {device}"
   pause: "Pause {device}"
+
+# The In this scene card on the Remote screen (static/js/scene_info.js).
+scene:
+  heading: "In this scene"
+  nobody: "Nobody Apple names is on the screen right now."
+  songs: "Songs in this title"
+  go: "Go to {song}, at {time}"
 
 # The Up Next card on the Remote screen (static/js/up_next.js).
 up_next:
@@ -1496,6 +1513,7 @@ automations:
   playing_paused: "Playback pauses"
   playing_stopped: "Playback stops"
   app_opened: "An app opens"
+  app_in_front: "An app comes onto the screen"
   power_on: "It turns on"
   power_off: "It turns off"
   said_app: "in {app}"

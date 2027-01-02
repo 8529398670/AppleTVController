@@ -44,7 +44,7 @@ const House = {
 		this.devices = devices.devices;
 		this.scenes = scenes.scenes;
 		this.devices.forEach( ( device ) => {
-			device.favorites.concat( device.app ? [ device.app ] : [] ).forEach( ( app ) => { this.apps[ app.id ] = app.name; } );
+			device.favorites.concat( device.app ? [ device.app ] : [] , device.front ? [ device.front ] : [] ).forEach( ( app ) => { this.apps[ app.id ] = app.name; } );
 		});
 	},
 

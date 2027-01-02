@@ -24,7 +24,7 @@ Sent as `_send_command( name , fields )` on the connection for apps and typing. 
 | `FetchUserAccountsEvent` | Works | The TV's profiles, as id and name |
 | `FetchSiriStatus` | Works | Whether Siri is there, and the TV's abilities |
 | `FetchSiriRemoteInfo` | Works | The paired remote: serial number, firmware, whether it is connected, and whether Find My can find it (`supportsFindMy`) |
-| `FetchSupportedActionsEvent` , `FetchCurrentNowPlayingInfoEvent` | Works | Empty while nothing played. To be asked again during a film |
+| `FetchSupportedActionsEvent` , `FetchCurrentNowPlayingInfoEvent` | Works | Empty while nothing played. Registering for the events `SupportedActions` and `NowPlayingInfo` gives the answers instead: see below |
 | `ToggleReduceLoudSounds` | In the app | Takes `ReduceLoundSoundsEnabled`, true or false, spelled that way. Empty answer either way. See "Sound options" |
 | `ToggleSystemAppearance` | In the app | Light or dark, at once, also in an open app. Takes `SystemAppearanceLight`, true for light. Without it the TV's code ignores the request, though it answers |
 | `AddToUpNextEvent` | Not tried | Takes `IdentifierKey` |
@@ -32,12 +32,15 @@ Sent as `_send_command( name , fields )` on the connection for apps and typing. 
 | `MarkAsWatchedEvent` | Not tried | Changes what counts as watched, so ask first |
 | `PlayMediaEvent` | Not tried | |
 | `SwitchUserAccountEvent` , `SwitchActiveUserAccountEvent` | Not tried | The TV's own profile (`SwitchAccountID`). Changes who is signed in, so ask first |
-| `ToggleFindingMode` | Not tried | Finding a lost remote. Takes `FindingModeEnabledKey`, true or false |
+| `ToggleFindingMode` | Tried | Finding a lost remote. Takes `FindingModeEnabledKey`, true or false. Empty answer either way (2027-01-02). What it does was not seen |
 | `_gcStart` , `_gcStop` , event `_hidGC` | Not tried | A game controller: see "Game controller" |
 | `PublishPresenceEvent` | Not tried | Tells the TV who is near |
-| `FetchMediaControlStatus` | Works | Answers `MediaControlFlags`, what can be controlled now: 1 play, 2 pause, 4 next, 8 previous, 16 fast forward, 32 rewind, 256 volume, 512 and 1024 skip (pyatv's list). 256 with nothing playing (Family Room, 2027-01-02) |
+| `FetchMediaControlStatus` | Works | Answers `MediaControlFlags`, what can be controlled now: 1 play, 2 pause, 4 next, 8 previous, 16 fast forward, 32 rewind, 256 volume, 512 and 1024 skip (pyatv's list). 256 with nothing playing, which is the volume alone, 463 in Peacock and 1843 in Apple's player (Family Room, 2027-01-02) |
 
-The TV sends by itself: `TopShelfItems` (the app in front), `_iMC` (media), and the keyboard opening.
+The TV sends by itself: `TopShelfItems` (the app in front, in the app), `_iMC` (media), and the keyboard opening.
+
+To those who register for it (`subscribe_event`), it also sends `NowPlayingInfo` (in the app: the people and songs of a title, see
+"Who and what is in a scene" in [NOTES.md](../NOTES.md)), `SupportedActions` (only `GuideSupportedKey`) and `MediaControlStatus`.
 
 ### Buttons (`_hidC`)
 1 up, 2 down, 3 left, 4 right, 5 menu, 6 select, 7 home, 8 volume up, 9 volume down, 10 Siri (does not make it record), 11
@@ -55,7 +58,9 @@ From the TV's own code (`tvremoted`, tvOS 26.5). Nothing of it has been sent. `_
 What values they take is not worked out.
 
 ### Pages of the TV's Settings
-Links named in tvOS 26.5. That one opens when sent from outside is not tried: TVSettings marks `prefs` as private.
+Links named in tvOS 26.5. Sent from outside with `_launchApp`, every `prefs:root=` link was refused ("Open URL failed"), and
+`App-prefs:root=VOLUME` was accepted and brought Settings (`com.apple.TVSettings`) to the front (2027-01-02). Which page it shows was not
+seen, and the other names were not tried with `App-prefs:`.
 
 - In `TVSettings` and `PineBoard`: `prefs:root=VOLUME`, `WirelessAudioSync`, `LANGUAGE`, `REGION`, `USERS`, `Home`,
   `SoftwareUpdate&activate=true&animate=true`, `Restrictions`.
@@ -79,23 +84,23 @@ pyatv leaves out a command that it has no number for, or shows it as 0.
 | 6 | `PreviousTrack` | In the app | |
 | 7 | `AdvanceShuffleMode` | - | |
 | 8 | `AdvanceRepeatMode` | - | |
-| 9 | `BeginFastForward` | - | |
-| 10 | `EndFastForward` | - | |
-| 11 | `BeginRewind` | - | |
-| 12 | `EndRewind` | - | |
+| 9 | `BeginFastForward` | Works | Apple's player: 24 times while held. Peacock says yes and does nothing |
+| 10 | `EndFastForward` | Works | Back to normal speed |
+| 11 | `BeginRewind` | Works | As 9, backwards |
+| 12 | `EndRewind` | Works | As 10 |
 | 13 | `Rewind15Seconds` | - | |
 | 14 | `FastForward15Seconds` | - | |
 | 15 | `Rewind30Seconds` | - | |
 | 16 | `FastForward30Seconds` | - | |
 | 18 | `SkipForward` | In the app | |
 | 19 | `SkipBackward` | In the app | |
-| 20 | `ChangePlaybackRate` | Tried | Tubi offers 8 to 96 times only. 1.5 answered Success on a paused film and changed nothing |
+| 20 | `ChangePlaybackRate` | In the app | 8, 24, 48 and 96 times, and the same backwards. `Play` ends it. No other speed: 1.5 gave 8, and 1 gave 24 (Apple's player). Peacock says yes and does nothing |
 | 21 | `RateTrack` | - | |
 | 22 | `LikeTrack` | - | |
 | 23 | `DislikeTrack` | - | |
 | 24 | `BookmarkTrack` | - | |
-| 25 | `NextChapter` | - | |
-| 26 | `PreviousChapter` | - | |
+| 25 | `NextChapter` | No effect | Apple's player and Peacock |
+| 26 | `PreviousChapter` | No effect | The same |
 | 27 | `NextAlbum` | - | |
 | 28 | `PreviousAlbum` | - | |
 | 29 | `NextPlaylist` | - | |
@@ -103,8 +108,8 @@ pyatv leaves out a command that it has no number for, or shows it as 0.
 | 31 | `BanTrack` | - | |
 | 32 | `AddTrackToWishList` | - | |
 | 33 | `RemoveTrackFromWishList` | - | |
-| 34 | `NextInContext` | Not tried | Next episode. Offered by Tubi and by Apple's player |
-| 35 | `PreviousInContext` | Not tried | Previous episode. Offered by the same |
+| 34 | `NextInContext` | No answer | Next episode. Apple's player offers it and never answers (two series), and Peacock refuses it. Tubi offers it: not tried |
+| 35 | `PreviousInContext` | No answer | Previous episode. The same |
 | 41 | `ResetPlaybackTimeout` | - | |
 | 45 | `SeekToPlaybackPosition` | In the app | Jump to a place |
 | 46 | `ChangeRepeatMode` | pyatv sends it | Repeat. The app has no button for it |
@@ -114,7 +119,7 @@ pyatv leaves out a command that it has no number for, or shows it as 0.
 | 50 | `CreateRadioStation` | - | |
 | 51 | `AddItemToLibrary` | - | |
 | 52 | `InsertIntoPlaybackQueue` | Not tried | Add to the queue. Offered by Apple Music |
-| 53 | `EnableLanguageOption` | In the app | Captions track. Also chooses an audio language: not tried |
+| 53 | `EnableLanguageOption` | In the app | Captions track, and the audio language (a track of type 0) |
 | 54 | `DisableLanguageOption` | In the app | Captions off |
 | 55 | `ReorderPlaybackQueue` | - | |
 | 56 | `RemoveFromPlaybackQueue` | - | |

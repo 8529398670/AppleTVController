@@ -2422,6 +2422,7 @@
               "playing_paused",
               "playing_stopped",
               "app_opened",
+              "app_in_front",
               "power_on",
               "power_off"
             ],
@@ -2703,6 +2704,7 @@
               "playing_paused",
               "playing_stopped",
               "app_opened",
+              "app_in_front",
               "power_on",
               "power_off"
             ],
@@ -2902,6 +2904,32 @@
       "name": "device_ask_siri",
       "route": "POST /api/devices/{device_id}/siri",
       "title": "Ask the Siri of an Apple TV"
+    },
+    {
+      "adminOnly": false,
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "The languages what plays can be heard in"
+      },
+      "description": "Where can has audio_language. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "device_id": {
+            "description": "The device's id, from GET /api/devices (devices_list over MCP).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "device_id"
+        ],
+        "type": "object"
+      },
+      "name": "device_audio_languages",
+      "route": "GET /api/devices/{device_id}/audio-languages",
+      "title": "The languages what plays can be heard in"
     },
     {
       "adminOnly": false,
@@ -3331,6 +3359,74 @@
         "destructiveHint": false,
         "openWorldHint": false,
         "readOnlyHint": false,
+        "title": "Fast forward or rewind"
+      },
+      "description": "It goes on until speed 1 is sent. Where can has scan, which is in Apple's TV app and Tubi: no app was seen to offer other speeds. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "device_id": {
+            "description": "The device's id, from GET /api/devices (devices_list over MCP).",
+            "type": "string"
+          },
+          "speed": {
+            "description": "Times as fast as playing, backward below 0. 1 plays on from there.",
+            "enum": [
+              -96,
+              -48,
+              -24,
+              -8,
+              1,
+              8,
+              24,
+              48,
+              96
+            ],
+            "type": "integer"
+          }
+        },
+        "required": [
+          "device_id",
+          "speed"
+        ],
+        "type": "object"
+      },
+      "name": "device_scan",
+      "route": "POST /api/devices/{device_id}/scan",
+      "title": "Fast forward or rewind"
+    },
+    {
+      "adminOnly": false,
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Who and which songs are in what plays"
+      },
+      "description": "The whole title, with the times each person is on the screen and each song is heard. Only for what Apple's own player shows, and only titles Apple has this for: where scene of the device is not empty. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "device_id": {
+            "description": "The device's id, from GET /api/devices (devices_list over MCP).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "device_id"
+        ],
+        "type": "object"
+      },
+      "name": "device_scene",
+      "route": "GET /api/devices/{device_id}/scene",
+      "title": "Who and which songs are in what plays"
+    },
+    {
+      "adminOnly": false,
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
         "title": "Go to a moment in what is playing"
       },
       "description": "Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.",
@@ -3391,6 +3487,39 @@
       "name": "device_set_appearance",
       "route": "POST /api/devices/{device_id}/appearance",
       "title": "Light or dark mode"
+    },
+    {
+      "adminOnly": false,
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Hear what plays in another language"
+      },
+      "description": "For the title that plays now. Where can has audio_language. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "device_id": {
+            "description": "The device's id, from GET /api/devices (devices_list over MCP).",
+            "type": "string"
+          },
+          "id": {
+            "description": "From GET /api/devices/{device_id}/audio-languages.",
+            "maxLength": 40,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "device_id",
+          "id"
+        ],
+        "type": "object"
+      },
+      "name": "device_set_audio_language",
+      "route": "POST /api/devices/{device_id}/audio-language",
+      "title": "Hear what plays in another language"
     },
     {
       "adminOnly": false,
