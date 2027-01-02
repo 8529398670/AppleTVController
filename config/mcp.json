@@ -3509,7 +3509,7 @@
             "type": "string"
           },
           "speakers": {
-            "description": "Their ids: these and nothing else. homepods stands for every HomePod in the house, everywhere for those and every Apple TV.",
+            "description": "Their ids: these and nothing else. homepods stands for every HomePod in the house, everywhere for those and every Apple TV. Headphones go by their Bluetooth address, alone, and need not be in the list.",
             "items": {
               "type": "string"
             },
@@ -3608,7 +3608,7 @@
         "readOnlyHint": false,
         "title": "What an Apple TV can play through"
       },
-      "description": "Its own sound, the HomePods on the network, and the other Apple TVs. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.",
+      "description": "Its own sound, the headphones it knows, the HomePods on the network, and the other Apple TVs. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -4050,6 +4050,230 @@
       "name": "files_start_upload",
       "route": "POST /api/files",
       "title": "Start uploading a file"
+    },
+    {
+      "adminOnly": false,
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Add headphones by address"
+      },
+      "description": "Only needed for a pair no TV here has been heard with: the others are added by themselves. The TV's account has to know them.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "address": {
+            "description": "Their Bluetooth address, like 34:0E:22:00:00:01. An iPhone shows it under Settings, Bluetooth, the (i) beside them.",
+            "maxLength": 40,
+            "type": "string"
+          },
+          "name": {
+            "description": "1 to 60 characters. The name a TV gives them replaces it.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "address",
+          "name"
+        ],
+        "type": "object"
+      },
+      "name": "headphones_add",
+      "route": "POST /api/headphones",
+      "title": "Add headphones by address"
+    },
+    {
+      "adminOnly": false,
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Connect headphones to an Apple TV"
+      },
+      "description": "Takes them from whatever they are connected to, an iPad or iPhone too, and wakes the TV if it sleeps. They have to be out of their case and near it. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "device_id": {
+            "description": "The Apple TV. Left out: the one they belong to.",
+            "type": "string"
+          },
+          "headphones_id": {
+            "description": "Their id, from GET /api/headphones (headphones_list over MCP).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "headphones_id"
+        ],
+        "type": "object"
+      },
+      "name": "headphones_connect",
+      "route": "POST /api/headphones/{headphones_id}/connect",
+      "title": "Connect headphones to an Apple TV"
+    },
+    {
+      "adminOnly": false,
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Disconnect headphones from their Apple TV"
+      },
+      "description": "The TV goes back to its own sound. They are not brought back until they are connected again, or that TV turns on.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "headphones_id": {
+            "description": "Their id, from GET /api/headphones (headphones_list over MCP).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "headphones_id"
+        ],
+        "type": "object"
+      },
+      "name": "headphones_disconnect",
+      "route": "POST /api/headphones/{headphones_id}/disconnect",
+      "title": "Disconnect headphones from their Apple TV"
+    },
+    {
+      "adminOnly": false,
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Forget headphones"
+      },
+      "description": "They are added again the next time a TV here is heard with them. They can be put back for a few minutes.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "headphones_id": {
+            "description": "Their id, from GET /api/headphones (headphones_list over MCP).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "headphones_id"
+        ],
+        "type": "object"
+      },
+      "name": "headphones_forget",
+      "route": "POST /api/headphones/{headphones_id}/delete",
+      "title": "Forget headphones"
+    },
+    {
+      "adminOnly": false,
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "The headphones"
+      },
+      "description": "Every pair an Apple TV here was heard with, and the ones added by address. The devices topic of GET /api/changes says when to ask again.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      },
+      "name": "headphones_list",
+      "route": "GET /api/headphones",
+      "title": "The headphones"
+    },
+    {
+      "adminOnly": false,
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Put back forgotten headphones"
+      },
+      "description": "Ones forgotten in the last few minutes, with their settings.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "headphones_id": {
+            "description": "Their id, from GET /api/headphones (headphones_list over MCP).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "headphones_id"
+        ],
+        "type": "object"
+      },
+      "name": "headphones_restore",
+      "route": "POST /api/headphones/{headphones_id}/restore",
+      "title": "Put back forgotten headphones"
+    },
+    {
+      "adminOnly": false,
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Change what headphones do by themselves"
+      },
+      "description": "Every setting is replaced by what you send.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "automations": {
+            "default": true,
+            "description": "Whether their coming and going sets off automations.",
+            "type": "boolean"
+          },
+          "bring_back": {
+            "description": "Connect them again when they leave it for another device.",
+            "type": "boolean"
+          },
+          "device_id": {
+            "description": "The Apple TV they belong to. The next three need one.",
+            "type": "string"
+          },
+          "enabled": {
+            "description": "Whether the app may connect them without a press.",
+            "type": "boolean"
+          },
+          "headphones_id": {
+            "description": "Their id, from GET /api/headphones (headphones_list over MCP).",
+            "type": "string"
+          },
+          "limit": {
+            "default": 3,
+            "description": "1 to 10 connections in 5 minutes, then nothing by itself for 10 minutes.",
+            "maximum": 10,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "on_play": {
+            "description": "Connect them when something starts playing on it.",
+            "type": "boolean"
+          },
+          "on_power": {
+            "description": "Connect them when that TV turns on.",
+            "type": "boolean"
+          },
+          "version": {
+            "description": "The version you were looking at: a 409 when somebody changed it since. Left out, the edit goes through.",
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "enabled",
+          "headphones_id"
+        ],
+        "type": "object"
+      },
+      "name": "headphones_update",
+      "route": "POST /api/headphones/{headphones_id}",
+      "title": "Change what headphones do by themselves"
     },
     {
       "adminOnly": false,

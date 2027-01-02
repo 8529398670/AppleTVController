@@ -767,6 +767,79 @@
         ],
         "type": "object"
       },
+      "Headphones": {
+        "properties": {
+          "address": {
+            "description": "Their Bluetooth address.",
+            "type": "string"
+          },
+          "automations": {
+            "description": "Whether their coming and going sets off automations.",
+            "type": "boolean"
+          },
+          "bring_back": {
+            "description": "Connect them again when they leave it for another device.",
+            "type": "boolean"
+          },
+          "connected_to": {
+            "description": "The id of the Apple TV here they are connected to now, or empty. Another device, like an iPad, cannot be seen.",
+            "type": "string"
+          },
+          "device_id": {
+            "description": "The Apple TV they belong to, or empty.",
+            "type": "string"
+          },
+          "enabled": {
+            "description": "Whether the app may connect them without a press: the settings below, and steps of scenes, schedules and automations.",
+            "type": "boolean"
+          },
+          "held_until": {
+            "description": "When that is over, while it lasts.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "limit": {
+            "description": "After this many connections in 5 minutes nothing happens by itself for 10 minutes: no connecting, and no automations.",
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "on_play": {
+            "description": "Connect them when something starts playing on it.",
+            "type": "boolean"
+          },
+          "on_power": {
+            "description": "Connect them when that TV turns on.",
+            "type": "boolean"
+          },
+          "version": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "address",
+          "automations",
+          "bring_back",
+          "connected_to",
+          "device_id",
+          "enabled",
+          "held_until",
+          "id",
+          "limit",
+          "name",
+          "on_play",
+          "on_power",
+          "version"
+        ],
+        "type": "object"
+      },
       "HistoryEntry": {
         "properties": {
           "album": {
@@ -2510,6 +2583,10 @@
       },
       "Speaker": {
         "properties": {
+          "headphones": {
+            "description": "They play alone: with nothing else, and not with the TV's own sound.",
+            "type": "boolean"
+          },
           "id": {
             "description": "self is the TV's own sound.",
             "type": "string"
@@ -2522,6 +2599,7 @@
           }
         },
         "required": [
+          "headphones",
           "id",
           "name",
           "on"
@@ -14263,7 +14341,7 @@
     },
     "/api/devices/{device_id}/speakers": {
       "get": {
-        "description": "Its own sound, the HomePods on the network, and the other Apple TVs. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.",
+        "description": "Its own sound, the headphones it knows, the HomePods on the network, and the other Apple TVs. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.",
         "operationId": "get_api_devices_device_id_speakers",
         "parameters": [
           {
@@ -14355,7 +14433,7 @@
                     "type": "string"
                   },
                   "speakers": {
-                    "description": "Their ids: these and nothing else. homepods stands for every HomePod in the house, everywhere for those and every Apple TV.",
+                    "description": "Their ids: these and nothing else. homepods stands for every HomePod in the house, everywhere for those and every Apple TV. Headphones go by their Bluetooth address, alone, and need not be in the list.",
                     "items": {
                       "type": "string"
                     },
@@ -15568,6 +15646,587 @@
         ]
       },
       "x-feature": "files"
+    },
+    "/api/headphones": {
+      "get": {
+        "description": "Every pair an Apple TV here was heard with, and the ones added by address. The devices topic of GET /api/changes says when to ask again.",
+        "operationId": "get_api_headphones",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "headphones": {
+                      "items": {
+                        "$ref": "#/components/schemas/Headphones"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "headphones"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "The headphones",
+        "tags": [
+          "Headphones"
+        ]
+      },
+      "post": {
+        "description": "Only needed for a pair no TV here has been heard with: the others are added by themselves. The TV's account has to know them.",
+        "operationId": "post_api_headphones",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "address": {
+                    "description": "Their Bluetooth address, like 34:0E:22:00:00:01. An iPhone shows it under Settings, Bluetooth, the (i) beside them.",
+                    "maxLength": 40,
+                    "type": "string"
+                  },
+                  "csrf_token": {
+                    "description": "From GET /api/me. Browser sessions only.",
+                    "type": "string"
+                  },
+                  "name": {
+                    "description": "1 to 60 characters. The name a TV gives them replaces it.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "address",
+                  "name"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Headphones"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Add headphones by address",
+        "tags": [
+          "Headphones"
+        ]
+      },
+      "x-feature": "devices"
+    },
+    "/api/headphones/{headphones_id}": {
+      "post": {
+        "description": "Every setting is replaced by what you send.",
+        "operationId": "post_api_headphones_headphones_id",
+        "parameters": [
+          {
+            "description": "Their id, from GET /api/headphones (headphones_list over MCP).",
+            "in": "path",
+            "name": "headphones_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "automations": {
+                    "default": true,
+                    "description": "Whether their coming and going sets off automations.",
+                    "type": "boolean"
+                  },
+                  "bring_back": {
+                    "description": "Connect them again when they leave it for another device.",
+                    "type": "boolean"
+                  },
+                  "csrf_token": {
+                    "description": "From GET /api/me. Browser sessions only.",
+                    "type": "string"
+                  },
+                  "device_id": {
+                    "description": "The Apple TV they belong to. The next three need one.",
+                    "type": "string"
+                  },
+                  "enabled": {
+                    "description": "Whether the app may connect them without a press.",
+                    "type": "boolean"
+                  },
+                  "limit": {
+                    "default": 3,
+                    "description": "1 to 10 connections in 5 minutes, then nothing by itself for 10 minutes.",
+                    "maximum": 10,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "on_play": {
+                    "description": "Connect them when something starts playing on it.",
+                    "type": "boolean"
+                  },
+                  "on_power": {
+                    "description": "Connect them when that TV turns on.",
+                    "type": "boolean"
+                  },
+                  "version": {
+                    "description": "The version you were looking at: a 409 when somebody changed it since. Left out, the edit goes through.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "enabled"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Headphones"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Change what headphones do by themselves",
+        "tags": [
+          "Headphones"
+        ]
+      },
+      "x-feature": "devices"
+    },
+    "/api/headphones/{headphones_id}/connect": {
+      "post": {
+        "description": "Takes them from whatever they are connected to, an iPad or iPhone too, and wakes the TV if it sleeps. They have to be out of their case and near it. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.",
+        "operationId": "post_api_headphones_headphones_id_connect",
+        "parameters": [
+          {
+            "description": "Their id, from GET /api/headphones (headphones_list over MCP).",
+            "in": "path",
+            "name": "headphones_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "csrf_token": {
+                    "description": "From GET /api/me. Browser sessions only.",
+                    "type": "string"
+                  },
+                  "device_id": {
+                    "description": "The Apple TV. Left out: the one they belong to.",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Headphones"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Connect headphones to an Apple TV",
+        "tags": [
+          "Headphones"
+        ]
+      },
+      "x-feature": "devices"
+    },
+    "/api/headphones/{headphones_id}/delete": {
+      "post": {
+        "description": "They are added again the next time a TV here is heard with them. They can be put back for a few minutes.",
+        "operationId": "post_api_headphones_headphones_id_delete",
+        "parameters": [
+          {
+            "description": "Their id, from GET /api/headphones (headphones_list over MCP).",
+            "in": "path",
+            "name": "headphones_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "csrf_token": {
+                    "description": "From GET /api/me. Browser sessions only.",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Forget headphones",
+        "tags": [
+          "Headphones"
+        ]
+      },
+      "x-feature": "devices"
+    },
+    "/api/headphones/{headphones_id}/disconnect": {
+      "post": {
+        "description": "The TV goes back to its own sound. They are not brought back until they are connected again, or that TV turns on.",
+        "operationId": "post_api_headphones_headphones_id_disconnect",
+        "parameters": [
+          {
+            "description": "Their id, from GET /api/headphones (headphones_list over MCP).",
+            "in": "path",
+            "name": "headphones_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "csrf_token": {
+                    "description": "From GET /api/me. Browser sessions only.",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Headphones"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Disconnect headphones from their Apple TV",
+        "tags": [
+          "Headphones"
+        ]
+      },
+      "x-feature": "devices"
+    },
+    "/api/headphones/{headphones_id}/restore": {
+      "post": {
+        "description": "Ones forgotten in the last few minutes, with their settings.",
+        "operationId": "post_api_headphones_headphones_id_restore",
+        "parameters": [
+          {
+            "description": "Their id, from GET /api/headphones (headphones_list over MCP).",
+            "in": "path",
+            "name": "headphones_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "csrf_token": {
+                    "description": "From GET /api/me. Browser sessions only.",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Headphones"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Put back forgotten headphones",
+        "tags": [
+          "Headphones"
+        ]
+      },
+      "x-feature": "devices"
     },
     "/api/health": {
       "get": {
@@ -23168,6 +23827,9 @@
     },
     {
       "name": "Devices"
+    },
+    {
+      "name": "Headphones"
     },
     {
       "name": "History"

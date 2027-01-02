@@ -16,9 +16,10 @@ from app.devices import caption_track , collection , noise_control , siri
 from app.devices.apple import HOME_APP , AppleConnection , front_app , tv_link
 from app.devices import page , prime , spotify , tcm , twitch
 from app.devices.driver import DeviceError , NotSupportedError
+from app.devices import headphones as rules
 from app.devices.hub import Link , opens_music
 from app.core.db import BUCKET_DEVICES
-from app.models import house , users
+from app.models import automations , headphones , house , users
 from app.models.devices import clean_app
 from app.models.house import HouseError
 from app.tests.route_support import RoutesTestCase
@@ -87,7 +88,7 @@ class HouseAccessTest( RoutesTestCase ):
 		made = self.post( self.owner_cookie , "/api/schedules" , **SCHEDULE )[ 1 ]
 		for cookie in ( member , viewer , self.control_cookie ):
 			self.assertTrue( self.call( "GET" , "/api/me" , cookie=cookie )[ 1 ][ "devices_enabled" ] )
-			for path in ( "devices" , "devices/found" , "scenes" , "automations" , "history" ):
+			for path in ( "devices" , "devices/found" , "scenes" , "automations" , "headphones" , "history" ):
 				self.assertEqual( self.call( "GET" , "/api/" + path , cookie=cookie )[ 0 ] , 200 , path )
 			self.assertEqual( [ each[ "id" ] for each in self.call( "GET" , "/api/schedules" , cookie=cookie )[ 1 ][ "schedules" ] ] , [ made[ "id" ] ] )
 		self.assertEqual( self.post( viewer , f"/api/schedules/{made['id']}/delete" )[ 0 ] , 403 )
@@ -106,6 +107,34 @@ class HouseAccessTest( RoutesTestCase ):
 		self.assertEqual( self.call( "GET" , "/api/me" , cookie=self.user_cookie )[ 1 ][ "default_device" ] , device[ "id" ] )
 		self.assertEqual( self.call( "GET" , "/api/me" , cookie=self.admin_cookie )[ 1 ][ "default_device" ] , "" )
 
+	def test_headphones_and_their_settings( self ) -> None:
+		viewer = self.session( users.create_user( self.store , "Vi" , users.ROLE_VIEWER ).id )
+		tv = house.create( self.store , BUCKET_DEVICES , { "name": "Den" , "kind": "apple_tv" } , None , 9 )[ "id" ]
+		pod = house.create( self.store , BUCKET_DEVICES , { "name": "Pod" , "kind": "homepod" } , None , 9 )[ "id" ]
+		self.assertEqual( self.post( viewer , "/api/headphones" , name="Pods" , address="34:0e:22:00:00:01" )[ 0 ] , 403 )
+		self.assertEqual( self.post( self.user_cookie , "/api/headphones" , name="Pods" , address="192.168.1.2" )[ 0 ] , 400 )
+		status , pair = self.post( self.user_cookie , "/api/headphones" , name="Pods" , address="34-0e-22-00-00-01" )
+		self.assertEqual( status , 200 , pair )
+		self.assertEqual( ( pair[ "address" ] , pair[ "connected_to" ] , pair[ "held_until" ] ) , ( "34:0E:22:00:00:01" , "" , None ) )
+		self.assertEqual( { key: pair[ key ] for key in headphones.SETTINGS } , headphones.SETTINGS )
+		self.assertEqual( self.post( self.user_cookie , "/api/headphones" , name="Again" , address="34:0E:22:00:00:01" )[ 0 ] , 400 )
+		path = f"/api/headphones/{pair['id']}"
+		# Nothing by itself without a TV to do it on, and a HomePod is none.
+		for wanted in ( { "on_play": True } , { "device_id": pod } , { "device_id": "none" } , { "limit": 0 } ):
+			self.assertEqual( self.post( self.user_cookie , path , ** { "enabled": True , ** wanted } )[ 0 ] , 400 , wanted )
+		status , changed = self.post( self.user_cookie , path , enabled=True , device_id=tv , bring_back=True , limit=5 , version=pair[ "version" ] )
+		self.assertEqual( ( status , changed[ "device_id" ] , changed[ "bring_back" ] , changed[ "limit" ] ) , ( 200 , tv , True , 5 ) )
+		self.assertEqual( self.post( self.user_cookie , path , enabled=False , version=pair[ "version" ] )[ 0 ] , 409 )
+		self.assertEqual( self.post( self.user_cookie , path + "/disconnect" )[ 0 ] , 409 )
+		self.assertEqual( self.post( self.user_cookie , path + "/delete" )[ 0 ] , 200 )
+		self.assertEqual( self.call( "GET" , "/api/headphones" , cookie=viewer )[ 1 ][ "headphones" ] , [] )
+		self.assertEqual( self.post( self.user_cookie , path + "/restore" )[ 1 ][ "limit" ] , 5 )
+		# Heard with again in the meantime, they are not put back twice.
+		self.post( self.user_cookie , path + "/delete" )
+		headphones.remember( self.store , "34:0E:22:00:00:01" , "Her AirPods" )
+		self.assertNotEqual( self.post( self.user_cookie , path + "/restore" )[ 0 ] , 200 )
+		self.assertEqual( [ each[ "name" ] for each in self.call( "GET" , "/api/headphones" , cookie=viewer )[ 1 ][ "headphones" ] ] , [ "Her AirPods" ] )
+
 	def test_signed_out_there_are_no_devices( self ) -> None:
 		self.assertEqual( self.call( "GET" , "/api/devices" )[ 0 ] , 404 )
 
@@ -120,8 +149,8 @@ class WholeHouseTest( unittest.IsolatedAsyncioTestCase ):
 		connection = SimpleNamespace( set_outputs=mock.AsyncMock( side_effect=done.append ) , launch=mock.AsyncMock( side_effect=done.append ) )
 		link = Link.__new__( Link )
 		link.record , link.state = { "id": "tv" } , { "power": True , "can": [] , "playing": None }
-		link.hub = SimpleNamespace( connection=lambda _id: connection )  # type: ignore[assignment]
-		with mock.patch.object( Link , "speakers" , lambda _self: rows ):
+		link.hub = SimpleNamespace( connection=lambda _id: connection , headphones=mock.Mock() )  # type: ignore[assignment]
+		with mock.patch.object( Link , "speakers" , lambda _self: rows ) , mock.patch.object( Link , "worn" , lambda _self: [] ):
 			await link.launch( "x:y" , [ "homepods" ] )
 			await link.launch( "x:y" , [ "everywhere" ] )
 			await link.launch( "x:y" , [] )
@@ -432,6 +461,135 @@ class NoiseControlTest( unittest.IsolatedAsyncioTestCase ):
 		sent.assert_not_awaited()
 		with self.assertRaisesRegex( DeviceError , "not now" ):
 			await self.connection( [ self.PODS ] , "not now" )[ 0 ].set_noise_control( "off" )
+
+
+class HeadphonesTest( unittest.IsolatedAsyncioTestCase ):
+	PODS = "34:0E:22:00:00:01"
+
+	def setUp( self ) -> None:
+		for name , seconds in ( ( "RETURN_SECONDS" , 0 ) , ( "WAKE_SECONDS" , 0 ) ):
+			patched = mock.patch.object( rules , name , seconds )
+			patched.start()
+			self.addCleanup( patched.stop )
+		patched = mock.patch( "app.devices.hub.CONNECT_SECONDS" , 0.05 )
+		patched.start()
+		self.addCleanup( patched.stop )
+		self.heard: list[ str ] = []
+		self.asked: list[ list[ str ] ] = []
+		self.refuses = False
+		self.hub = hub = mock.Mock()
+		hub.spawn = lambda work: asyncio.get_running_loop().create_task( work )
+		hub.rules.heard = lambda event: self.heard.append( event.kind )
+		hub.discovery.found , hub.discovery.listed , hub.discovery.speaker = {} , list , lambda *_any: False
+		hub.discovery.current.return_value , hub.discovery.name_of.return_value = None , ""
+		hub.headphones = rules.Headphones( hub )
+		hub.links = {}
+		hub.connection = lambda key: hub.links[ key ].connection
+		self.tv , self.den = self.link( "tv" ) , self.link( "den" )
+
+	def link( self , key: str ) -> Link:
+		link = Link.__new__( Link )
+		link.hub , link.record , link._expected , link._quiet_until = self.hub , { "id": key , "name": key , "kind": "apple_tv" , "identifier": key , "group_id": "" } , {} , 0.0
+		link.recorder , link._settling , link._settled = mock.Mock() , None , "idle"
+		link.state = { "power": True , "can": [ "speakers" ] , "playing": None , "app": None , "outputs": [ { "id": key , "name": key } ] }
+
+		async def set_outputs( ids: list[ str ] ) -> None:
+			self.asked.append( [ key , *ids ] )
+			if not self.refuses:
+				self.put( link , self.PODS in ids )
+
+		link.connection = mock.Mock( set_outputs=set_outputs )
+		self.hub.links[ key ] = link
+		return link
+
+	def put( self , link: Link , on: bool ) -> None:
+		link._heard( { "outputs": link.state[ "outputs" ][ :1 ] + ( [ { "id": self.PODS , "name": "Pods" } ] if on else [] ) } )
+
+	def settings( self , ** wanted: object ) -> None:
+		self.hub.headphones.known = { self.PODS: { ** headphones.SETTINGS , "name": "Pods" , "address": self.PODS , "device_id": "tv" , ** wanted } }
+
+	async def settle( self ) -> None:
+		await asyncio.sleep( 0.02 )
+
+	async def test_connected_by_address( self ) -> None:
+		with self.assertRaises( NotSupportedError ):
+			await self.tv.set_speakers( [ self.PODS , "self" ] )
+		self.settings()
+		await self.tv.set_speakers( [ self.PODS.lower() ] )
+		self.assertEqual( self.asked , [ [ "tv" , self.PODS ] ] )
+		self.assertEqual( [ ( each[ "id" ] , each[ "on" ] ) for each in self.tv.speakers() ] , [ ( "self" , False ) , ( self.PODS , True ) ] )
+		self.refuses = True
+		with self.assertRaisesRegex( DeviceError , "did not connect" ):
+			await self.den.set_speakers( [ self.PODS ] )
+
+	async def test_an_ipad_that_takes_them_back( self ) -> None:
+		self.settings( bring_back=True )
+		self.put( self.tv , True )
+		for _round in range( 6 ):
+			self.put( self.tv , False )
+			await self.settle()
+		# Heard three times, two of them fetched, and then left alone.
+		self.assertEqual( len( self.asked ) , 2 )
+		self.assertTrue( self.hub.headphones.held( self.PODS ) )
+		self.assertEqual( self.heard.count( automations.HEADPHONES_ON ) , 3 )
+		with self.assertRaises( DeviceError ):
+			await self.tv.set_speakers( [ self.PODS ] , by_hand=False )
+		# A person's press still works, and starts the count again.
+		await self.tv.set_speakers( [ self.PODS ] )
+		self.assertFalse( self.hub.headphones.held( self.PODS ) )
+		self.put( self.tv , False )
+		await self.settle()
+		self.assertEqual( len( self.asked ) , 4 )
+
+	async def test_ones_that_do_not_come_are_not_asked_for_ever( self ) -> None:
+		self.settings( on_play=True )
+		self.refuses = True
+		for _round in range( 6 ):
+			self.hub.headphones.heard( self.tv , automations.STARTED )
+			await asyncio.sleep( 0.2 )
+		self.assertEqual( len( self.asked ) , 3 )
+
+	async def test_what_a_person_chose_stays( self ) -> None:
+		self.settings( bring_back=True , on_play=True , on_power=True )
+		self.put( self.tv , True )
+		await self.tv.set_speakers( [ "self" ] ) if self.tv.speakers()[ 0 ][ "outputs" ] else self.hub.headphones.chosen( self.tv , "" , [ self.PODS ] )
+		self.put( self.tv , False )
+		self.hub.headphones.heard( self.tv , automations.STARTED )
+		await self.settle()
+		self.assertEqual( self.asked , [] )
+		self.hub.headphones.heard( self.tv , automations.POWER_ON )
+		await self.settle()
+		self.assertEqual( self.asked , [ [ "tv" , self.PODS ] ] )
+		# On to another TV by hand: the first does not want them back.
+		await self.den.set_speakers( [ self.PODS ] )
+		self.put( self.tv , False )
+		await self.settle()
+		self.assertEqual( len( self.asked ) , 2 )
+
+	async def test_switched_off( self ) -> None:
+		self.settings( enabled=False , bring_back=True , on_play=True , on_power=True , automations=False )
+		self.put( self.tv , True )
+		self.put( self.tv , False )
+		for kind in ( automations.STARTED , automations.POWER_ON ):
+			self.hub.headphones.heard( self.tv , kind )
+		await self.settle()
+		self.assertEqual( ( self.asked , self.heard ) , ( [] , [] ) )
+		with self.assertRaises( DeviceError ):
+			await self.tv.set_speakers( [ self.PODS ] , by_hand=False )
+		await self.tv.set_speakers( [ self.PODS ] )
+		self.assertEqual( len( self.asked ) , 1 )
+
+	async def test_another_tv_or_one_asleep_is_left_alone( self ) -> None:
+		self.settings( on_play=True )
+		self.put( self.den , True )
+		self.hub.headphones.heard( self.tv , automations.STARTED )
+		self.hub.headphones.heard( self.den , automations.STARTED )
+		await self.settle()
+		self.put( self.den , False )
+		self.tv.state[ "power" ] = False
+		self.hub.headphones.heard( self.tv , automations.STARTED )
+		await self.settle()
+		self.assertEqual( self.asked , [] )
 
 
 class MuteTest( unittest.IsolatedAsyncioTestCase ):

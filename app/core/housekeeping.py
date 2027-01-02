@@ -169,7 +169,7 @@ def register( registry: Registry , manager: instances.Manager , settings: config
 def tidy_house( store: db.Store , settings: config_live.Holder ) -> tuple[ str , str ]:
 	"""What was deleted past its undo window, and history older than
 	history.retention_days."""
-	removed = sum( house.purge( store , bucket ) for bucket in ( db.BUCKET_DEVICES , db.BUCKET_SCENES , db.BUCKET_SCHEDULES , db.BUCKET_AUTOMATIONS , db.BUCKET_HISTORY ) )
+	removed = sum( house.purge( store , bucket ) for bucket in ( db.BUCKET_DEVICES , db.BUCKET_SCENES , db.BUCKET_SCHEDULES , db.BUCKET_AUTOMATIONS , db.BUCKET_HISTORY , db.BUCKET_HEADPHONES ) )
 	expired = history.expire( store , settings.get().history.retention_days )
 	return f"{removed} deleted records removed, {expired} old history entries" , ""
 

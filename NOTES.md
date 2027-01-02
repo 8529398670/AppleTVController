@@ -109,7 +109,9 @@ Tested 2026-12-31 on the Family Room Apple TV 4K (gen 3), tvOS 27.3, with pyatv 
 - **Mute works with a keyboard's mute key**, not with 128: `SendHIDEvent`, page 0x0C, usage 0xE2, down and up, with no
   reply to either. Family Room with AirPods, 2027-01-01: the volume went from 42.5 to 0, and the next press brought back
   42.5. The AirPods left the TV about a second later because of a phone call, not the key.
-  Without AirPods it has not been tried, and the TV reports no level then.
+  Without AirPods the key was sent twice while a song played, and the TV reports no level then, so only the ear can tell.
+  After `set_output_devices` had connected the AirPods, one press silenced them (confirmed by ear) while the TV went on
+  reporting 30, and the next press brought the sound back. So the level does not say whether it is muted.
 - **MuteVolume (128)** is refused on Family Room, with the AirPods' ID, the TV's or none, and on a HomePod with its own: the
   same "Endpoint volume control" error (36). GetVolumeMuted (126) with any of the IDs gets no answer.
 - **SetConversationDetectionEnabled (130)** is refused with the AirPods' ID, the TV's and none: "Could not find the given
@@ -162,7 +164,45 @@ Spoken to over MRP (`app/devices/siri.py`, and `ask_siri` in `app/devices/apple.
   app".
 - Closing them by remote instead works: see "Closing every app" below.
 - A request about 5 seconds after another was once refused: the TV did not record.
+- **Without AirPods** it works the same: "Play Here Comes the Sun by The Beatles" played with only the TV's own output. The
+  microphone is the one the app offers, and no headphones are part of it.
+- **Opens apps:** "Open Photos", "Open the App Store" and "Go to the home screen" each brought that to the front, by the name in
+  `TopShelfItems`.
+- **In Apple's guide**, so to be expected: pause, from the beginning, forward or back by a time, "What did she say?", captions
+  and subtitles in a language, finding and playing shows, live channels, podcasts, music by taste, the queue, radio, home
+  accessories and scenes, weather, sports scores, switching profile. The playback ones are from its tvOS 18 page. The pages
+  read do not mention volume, audio language, enhance dialogue, reduce loud sounds, sleep, light or dark, or closing apps:
+  https://support.apple.com/guide/tv/atvbb96a3e3f/tvos and https://support.apple.com/guide/tv/atvbd4af2c21/18.0/tvos/18.0
 - The microphone button of the page needs HTTPS.
+
+## Companion requests pyatv never sends
+Named in `TVRemoteCore.framework`, and sent as `_send_command( name , fields )`. Family Room, tvOS 27.3, 2027-01-01.
+
+| Request | Answer |
+|---|---|
+| `FetchUpNextInfoEvent` | Apple TV's Up Next: title, identifier, progress, time left and a link that plays it, in pages (`PaginationTokenKey`) |
+| `FetchUserAccountsEvent` | The TV's profiles, as id and name |
+| `FetchSiriStatus` | Whether Siri is there, with the room and the TV's own abilities |
+| `FetchSiriRemoteInfo` | The remote that is paired: serial number, firmware, whether it is connected |
+| `FetchSupportedActionsEvent` , `FetchCurrentNowPlayingInfoEvent` | Answered, empty while nothing played |
+| `ToggleSystemAppearance` , `ToggleReduceLoudSounds` | Accepted with an empty answer, four times each, and no event followed. What they did is not confirmed |
+
+Named there and not sent: `AddToUpNextEvent`, `RemoveFromUpNextEvent`, `MarkAsWatchedEvent`, `PlayMediaEvent` (the first takes
+`IdentifierKey`), `SwitchUserAccountEvent`, `SwitchActiveUserAccountEvent` (`SwitchAccountID`), `ToggleCaptions` and
+`ToggleFindingMode` (`FindingModeEnabledKey`), which helps to find the remote. The first six change what is watched or who is signed in, so they wait for a yes.
+
+## Apple's 97 message types, sorted
+macOS has 97 MRP types and pyatv names 83.
+
+- **Work, and pyatv never sends them:** listening mode (110), the microphone (28 to 31), volume and its abilities (49, 62).
+- **Refused:** mute (128) and conversation awareness (130). **No answer:** whether it is muted (126).
+- **Not tried, and may be of use:** AdjustVolume (125), AudioFade (106), SetHiliteMode (40), the playback session ones (70 to
+  76), which move what plays to another device, RequestGroupSession (132), SetDiscoveryMode (101), and
+  PromptForRouteAuthorization (59).
+- **Not tried, and of no clear use here:** game controllers (18 to 22, 35), application connections (133 to 136), hosted
+  endpoints (121, 122).
+- The rest is what pyatv uses already, answers to the above, or news that the TV sends by itself.
+- **Commands** inside SendCommand are a list of their own, and only those that an app offers can work: `supportedCommands`.
 
 ## Closing every app
 `close_all` in `app/devices/apple.py`. Family Room, tvOS 27.3, 2027-01-01.
@@ -176,6 +216,23 @@ Spoken to over MRP (`app/devices/siri.py`, and `ask_siri` in `app/devices/apple.
 - A swipe of 150, 250, 400 or 600 ms closes one app each time. With 0.6 seconds between them one of 3 was lost in two runs
   that began at Home, and the next round closed that app.
 - Checked with 0, 1, 2, 4 and 5 apps open: 9 to 12 seconds. After all but the 4, opening the switcher again showed none left.
+
+## Connecting AirPods to a TV
+
+Family Room, 2027-01-01, with AirPods Pro 3 that had left the TV:
+
+- `atv.audio.set_output_devices( "34:0E:22:C0:71:6F" )`, their Bluetooth address and nothing else, connects them, in
+  0.7 s once. The TV does not list them as an output to choose while they are away, and takes the address all the same.
+- With the TV's own ID beside it, or with an address that does not exist, it says yes after 5 s and nothing changes. So
+  a yes means nothing: what counts is whether they turn up in `output_devices`.
+- The TV's own ID alone disconnects them, in 0.3 s. What plays goes on.
+- **In the app:** `app/devices/headphones.py` and `app/models/headphones.py`, the Headphones card on Devices, and the
+  Speakers menu. `RETURN_SECONDS`, `COUNT_SECONDS` and `HOLD_SECONDS` are the brake against another device that wants
+  them too.
+- **The tug-of-war at 6105, 2027-01-01:** the AirPods went back and forth between the TV and an iPad until the iPad was
+  switched off. The app's own "Headphones start quiet" was off there and had never run, and the app could not connect
+  headphones then. What did it is not known: the app logged no headphones coming or going. It does now
+  ("headphones connected", "headphones left", "headphones fetched by the app").
 
 ## HomePods as a TV's speakers
 - **Joining:** `atv.audio.set_output_devices( ids )` on the Apple TV, with each HomePod's `psi` from its

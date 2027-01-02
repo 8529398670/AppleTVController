@@ -566,6 +566,7 @@ CONTROL_PREFIXES = (
 	"/api/scenes" ,
 	"/api/schedules" ,
 	"/api/automations" ,
+	"/api/headphones" ,
 	"/api/history" ,
 	"/api/bulk/history" ,
 )

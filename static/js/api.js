@@ -345,7 +345,7 @@ const Api = {
 	foundDevices()                  { return this.request( "/api/devices/found" ); },
 	addDevice( wanted )             { return this.post( "/api/devices" , wanted ); },
 	importPairings( content )       { return this.post( "/api/devices/import" , { content: content } ); },
-	// kind is scenes, schedules or automations.
+	// kind is scenes, schedules, automations or headphones.
 	houseList( kind )               { return this.request( "/api/" + kind ); },
 	housePath( kind , id , what ) {
 		return "/api/" + kind + ( id ? "/" + encodeURIComponent( id ) : "" ) + ( what ? "/" + what : "" );

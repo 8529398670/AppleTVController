@@ -72,6 +72,7 @@ BUCKET_SCENES = "scenes"
 BUCKET_SCHEDULES = "schedules"
 BUCKET_AUTOMATIONS = "automations"
 BUCKET_HISTORY = "history"
+BUCKET_HEADPHONES = "headphones"
 
 BUCKETS = (
 	BUCKET_USERS ,
@@ -95,6 +96,7 @@ BUCKETS = (
 	BUCKET_SCHEDULES ,
 	BUCKET_AUTOMATIONS ,
 	BUCKET_HISTORY ,
+	BUCKET_HEADPHONES ,
 )
 
 # How long a writer waits for another writer before giving up. Without it a

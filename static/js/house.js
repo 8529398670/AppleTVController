@@ -10,6 +10,8 @@ const House = {
 	apps: {},
 	// Speaker ids to names, from the Apple TVs that are connected.
 	speakerNames: {},
+	// Which of those are headphones: they play alone.
+	headphoneIds: [],
 	me: null,
 
 	BUTTONS: [ "up" , "down" , "left" , "right" , "select" , "menu" , "home" , "top_menu" , "play" , "pause" , "play_pause" , "stop" , "next" , "previous",
@@ -59,6 +61,7 @@ const House = {
 		speakers.forEach( ( list ) => {
 			if ( list.status !== "fulfilled" ) return;
 			list.value.speakers.forEach( ( each ) => { this.speakerNames[ each.id ] = each.id === "self" ? I18n.get( "remote.speakers_own" ) : each.name; } );
+			this.headphoneIds = this.headphoneIds.concat( list.value.speakers.filter( ( each ) => each.headphones && !this.headphoneIds.includes( each.id ) ).map( ( each ) => each.id ) );
 		});
 		Remote.paintLink();
 		if ( withApps.length > 0 || tvs.length > 0 ) await Promise.all( [ Automations.refresh() , Schedules.refresh() ] );

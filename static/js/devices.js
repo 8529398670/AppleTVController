@@ -13,11 +13,11 @@ const Devices = {
 		// The list may have grown since the page was opened.
 		window.addEventListener( "nav" , ( event ) => { if ( event.detail.screen === "devices" ) this.refreshFound().catch( ( error ) => App.showError( error.message ) ); } );
 		this.paint();
-		await this.refreshFound();
+		await Promise.all( [ this.refreshFound() , Headphones.init() ] );
 	},
 
 	async refresh() {
-		await House.load();
+		await Promise.all( [ House.load() , Headphones.refresh() ] );
 		this.paint();
 		Remote.paint();
 	},

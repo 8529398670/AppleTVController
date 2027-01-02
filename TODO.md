@@ -43,8 +43,12 @@ done (2027-01-01): see "Captions" in [NOTES.md](NOTES.md), which also says how t
 | Conversation awareness | MRP `SetConversationDetectionEnabled` (130). Refused with every output ID tried |
 | Playback speed | MRP `ChangePlaybackRate`. Tubi offers only 8 to 96 times, both ways. 1.5 is still to be tried while something plays |
 | Next episode | MRP `NextInContext`, which Tubi offers. Untried: to be tried in a series, as it leaves what plays |
+| AirPods and an iPad that wants them too | With the TV's automatic pairing of AirPods switched off: does the tug-of-war stop, and does connecting by address still work? Then with "Bring them back" on, at 6105. See "Connecting AirPods to a TV" in NOTES.md |
 | AirPods battery | MRP `batteryLevel`. Not sent when looked for (NOTES.md) |
-| What Siri can do | Works for songs, and it answers about reduce loud sounds. It does not close apps. To be tried with someone at the screen: enhance dialogue, captions, volume, skipping, opening apps. Then as a step in scenes |
+| What Siri can do | Plays songs and opens apps. To be tried while something plays: skipping by a time, from the beginning, "What did she say?", captions. Then as a step in scenes |
+| Up Next | `FetchUpNextInfoEvent` works. To be shown with a button that plays each one |
+| Switching profile | The TV's profiles can be read. Switching is untried |
+| Light or dark, reduce loud sounds | The switches are accepted. To be seen or heard at the TV |
 | The app in front | `TopShelfItems` names it at any time, also when nothing plays. To be shown on the Remote screen and used in automations; for now only closing apps uses it |
 | Page up | Companion button 18, `PageUp`. Page down, 19, is used by pyatv |
 | Anything else | Listed from Apple's own code: see "MRP messages pyatv never sends" in [NOTES.md](NOTES.md) |

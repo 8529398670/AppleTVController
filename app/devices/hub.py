@@ -42,12 +42,15 @@ from app.devices.driver import (
 	Found ,
 	NeedsPairingError ,
 	NotConnectedError ,
+	NotSupportedError ,
 	Pairing ,
 	PairingError ,
 	Target ,
 	blank_state ,
 )
+from app.devices.headphones import CONNECT_SECONDS , KIND_HEADPHONES , Headphones
 from app.models import automations , devices , house , utc_now
+from app.models import headphones as models
 from app.models import webhooks as webhook_models
 
 DRIVERS: tuple[ Driver , ... ] = ( AppleDriver() , )
@@ -229,7 +232,12 @@ class Link:
 		mine = heard.found.get( self.record[ "identifier" ] )
 		ids = { each[ "id" ].upper() for each in self.state[ "outputs" ] }
 		together = mine.playing_with if mine is not None else ""
-		rows: list[ dict[ str , Any ] ] = []
+		# Headphones come first. They play alone, without the TV's own sound.
+		rows: list[ dict[ str , Any ] ] = [
+			{ "id": address , "name": each[ "name" ] , "kind": KIND_HEADPHONES , "on": address in ids , "outputs": [ address ] }
+			for address , each in self.hub.headphones.known.items()
+		]
+		alone = any( each[ "on" ] for each in rows )
 		for each in heard.listed():
 			if not each.present or each.id == self.record[ "identifier" ]:
 				continue
@@ -241,17 +249,50 @@ class Link:
 				"outputs": [ one.output_id for one in halves if one.output_id ] ,
 			})
 		own = mine.output_id if mine is not None else ""
-		return [ { "id": OWN_SPEAKERS , "name": self.name , "kind": self.record[ "kind" ] , "on": own in ids or not any( each[ "on" ] for each in rows ) , "outputs": [ own ] if own else [] } , *rows ]
+		return [ { "id": OWN_SPEAKERS , "name": self.name , "kind": self.record[ "kind" ] , "on": not alone and ( own in ids or not any( each[ "on" ] for each in rows ) ) , "outputs": [ own ] if own else [] } , *rows ]
 
-	async def set_speakers( self , wanted: list[ str ] ) -> None:
+	def worn( self ) -> list[ str ]:
+		"""The Bluetooth addresses of the headphones it plays through."""
+		return [ each[ "id" ].upper() for each in self.headphones() if models.ADDRESS.fullmatch( each[ "id" ].upper() ) ]
+
+	async def set_speakers( self , wanted: list[ str ] , by_hand: bool = True ) -> None:
+		"""by_hand is a person choosing. Otherwise the headphones' own settings
+		have a say."""
 		rows = { each[ "id" ]: each for each in self.speakers() }
+		address = next( ( each.upper() for each in wanted if ( rows[ each ][ "kind" ] == KIND_HEADPHONES if each in rows else models.ADDRESS.fullmatch( each.upper() ) ) ) , "" )
+		if address and len( wanted ) > 1:
+			raise NotSupportedError( "headphones play alone: choose nothing else with them" )
+		if address and not by_hand:
+			self.hub.headphones.check( address )
+		if by_hand:
+			self.hub.headphones.chosen( self , address , [ each for each in self.worn() if each != address ] )
+		if address:
+			await self._wear( address )
+			return
 		if ALL_HOMEPODS in wanted or EVERYWHERE in wanted:
-			wanted = [ key for key , each in rows.items() if each[ "outputs" ] and ( EVERYWHERE in wanted or each[ "kind" ] == KIND_HOMEPOD ) ]
+			wanted = [ key for key , each in rows.items() if each[ "outputs" ] and each[ "kind" ] != KIND_HEADPHONES and ( EVERYWHERE in wanted or each[ "kind" ] == KIND_HOMEPOD ) ]
 			if not wanted:
 				raise NotSupportedError( "no HomePod is on the network right now" )
 		if not wanted or any( each not in rows or not rows[ each ][ "outputs" ] for each in wanted ):
 			raise NotSupportedError( "one of those speakers is not on the network right now" )
 		await self.hub.connection( self.id ).set_outputs( [ one for each in wanted for one in rows[ each ][ "outputs" ] ] )
+
+	async def _wear( self , address: str ) -> None:
+		"""The TV takes any address and says yes to all of them: whether they
+		came is heard a moment later."""
+		if address in self.worn():
+			return
+		await self.hub.connection( self.id ).set_outputs( [ address ] )
+		until = time.monotonic() + CONNECT_SECONDS
+		while address not in self.worn():
+			if time.monotonic() > until:
+				raise DeviceError( "the headphones did not connect: they have to be out of their case, near the TV, and known to its account" )
+			await asyncio.sleep( 0.1 )
+
+	async def wear( self , address: str ) -> None:
+		"""Connect these headphones, on a TV that may be asleep."""
+		await self._wake_up()
+		await self.set_speakers( [ address ] )
 
 	async def launch( self , app: str , speakers: list[ str ] , shuffle: bool = False ) -> None:
 		"""Open an app or a link, with its sound on those speakers from the
@@ -384,6 +425,8 @@ class Link:
 		self._settled = self._playing_state()
 		self._quiet_until = time.monotonic() + QUIET_SECONDS
 		self._gone_since , self._reported_lost = None , False
+		for each in self.headphones():
+			self._learn( each )
 		if address != self.record[ "address" ]:
 			self.record = { ** self.record , "address": address }
 			self.hub.later( lambda store: devices.moved( store , self.id , address ) )
@@ -430,6 +473,10 @@ class Link:
 			and not self.hub.discovery.speaker( each[ "id" ] , each[ "name" ] )
 		]
 
+	def _learn( self , output: dict[ str , str ] ) -> None:
+		if models.ADDRESS.fullmatch( output[ "id" ].upper() ):
+			self.hub.headphones.learn( output[ "id" ].upper() , output[ "name" ] )
+
 	def _heard( self , changed: dict[ str , Any ] ) -> None:
 		if self.connection is None:
 			# Between connecting and _connected: state() has it already.
@@ -440,9 +487,10 @@ class Link:
 			had = { each[ "id" ]: each for each in self.headphones( before[ "outputs" ] ) }
 			has = { each[ "id" ]: each for each in self.headphones() }
 			for identifier in has.keys() - had.keys():
-				self._event( automations.HEADPHONES_ON , headphones=has[ identifier ][ "name" ] )
+				self._learn( has[ identifier ] )
+				self._event( automations.HEADPHONES_ON , self.hub.headphones.arrived( self , identifier.upper() ) , headphones=has[ identifier ][ "name" ] )
 			for identifier in had.keys() - has.keys():
-				self._event( automations.HEADPHONES_OFF , headphones=had[ identifier ][ "name" ] )
+				self._event( automations.HEADPHONES_OFF , self.hub.headphones.left( self , identifier.upper() ) , headphones=had[ identifier ][ "name" ] )
 		if "power" in changed and None not in ( before[ "power" ] , changed[ "power" ] ):
 			self._event( automations.POWER_ON if changed[ "power" ] else automations.POWER_OFF )
 		if changed.get( "app" ) and ( before[ "app" ] or {} ).get( "id" ) != changed[ "app" ][ "id" ]:
@@ -474,15 +522,17 @@ class Link:
 		for kind in kinds:
 			self._expected[ kind ] = until
 
-	def _event( self , kind: str , ** detail: Any ) -> None:
+	def _event( self , kind: str , rules: bool = True , ** detail: Any ) -> None:
+		"""rules is whether automations may hear of it."""
 		if time.monotonic() < self._quiet_until:
 			return
+		self.hub.headphones.heard( self , kind )
 		echo = self._expected.pop( kind , 0 ) > time.monotonic()
 		app = self.state[ "app" ] or {}
 		event = Event( kind , self.id , self.name , app.get( "id" , "" ) , utc_now() , detail )
 		if kind in WEBHOOK_EVENTS:
 			self.hub.emit_webhook( WEBHOOK_EVENTS[ kind ] , { "device_id": self.id , "device": self.name , "app": app.get( "name" , "" ) , ** detail } )
-		if not echo:
+		if rules and not echo:
 			self.hub.rules.heard( event )
 
 
@@ -501,6 +551,7 @@ class Hub:
 		self.links: dict[ str , Link ] = {}
 		self.discovery = Discovery( self._found )
 		self.rules = rules.Rules( self )
+		self.headphones = Headphones( self )
 		self.loop: asyncio.AbstractEventLoop | None = None
 		self._pairings: dict[ str , _PairingSession ] = {}
 		self._writes: queue.SimpleQueue[ Callable[ [ Store ] , object ] ] = queue.SimpleQueue()
@@ -570,7 +621,7 @@ class Hub:
 			except OSError as error:
 				# No multicast here. Devices with a known address still work.
 				print( f"[devices] cannot listen for devices: {error}" , flush=True )
-			records , keys = await run_abandonable( self._read )
+			records , keys , self.headphones.known = await run_abandonable( self._read )
 			for device_id in self.links.keys() - records.keys():
 				await self.links.pop( device_id ).close()
 			for device_id , record in records.items():
@@ -581,10 +632,10 @@ class Hub:
 					link.renew( record , keys[ device_id ] )
 			self.tell()
 
-	def _read( self ) -> tuple[ dict[ str , Record ] , dict[ str , dict[ str , str ] ] ]:
+	def _read( self ) -> tuple[ dict[ str , Record ] , dict[ str , dict[ str , str ] ] , dict[ str , Record ] ]:
 		with self.manager.borrow( self.scope() ) as store:
 			records = { record[ "id" ]: record for record in house.listed( store , BUCKET_DEVICES ) }
-			return records , { key: devices.credentials_of( store , record ) for key , record in records.items() }
+			return records , { key: devices.credentials_of( store , record ) for key , record in records.items() } , Headphones.read( store )
 
 	def _found( self , found: Found ) -> None:
 		for link in self.links.values():

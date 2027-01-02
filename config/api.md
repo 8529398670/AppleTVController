@@ -19,6 +19,7 @@ This file is generated: do not edit it. Change the docs next to the handlers and
 - [Monitoring](#monitoring)
 - [Automations](#automations)
 - [Devices](#devices)
+- [Headphones](#headphones)
 - [History](#history)
 - [Instances](#instances)
 - [Scenes](#scenes)
@@ -5313,7 +5314,7 @@ An Apple TV goes to sleep, a HomePod stops playing, within half a minute of the 
 
 What an Apple TV can play through
 
-Its own sound, the HomePods on the network, and the other Apple TVs. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.
+Its own sound, the headphones it knows, the HomePods on the network, and the other Apple TVs. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.
 
 |  |  |
 |---|---|
@@ -5356,7 +5357,7 @@ Answers 409, with the reason, when the device is asleep, out of reach or cannot 
 | Field | Type | Required | Limits | Description |
 |---|---|---|---|---|
 | `csrf_token` | string | no |  | From GET /api/me. Browser sessions only. |
-| `speakers` | array of string | yes |  | Their ids: these and nothing else. homepods stands for every HomePod in the house, everywhere for those and every Apple TV. |
+| `speakers` | array of string | yes |  | Their ids: these and nothing else. homepods stands for every HomePod in the house, everywhere for those and every Apple TV. Headphones go by their Bluetooth address, alone, and need not be in the list. |
 
 **Reply 200**: Success
 
@@ -5451,6 +5452,211 @@ To an exact level. Where can has no set_volume, the volume_up and volume_down bu
 | Field | Type | Required | Limits | Description |
 |---|---|---|---|---|
 | `ok` | boolean | yes |  |  |
+
+## Headphones
+
+| Method | Path | Summary | Who may call |
+|---|---|---|---|
+| GET | [`/api/headphones`](#get-apiheadphones) | The headphones | browser session or API key, anyone signed in |
+| POST | [`/api/headphones`](#post-apiheadphones) | Add headphones by address | browser session or API key, anyone signed in |
+| POST | [`/api/headphones/{headphones_id}`](#post-apiheadphonesheadphones_id) | Change what headphones do by themselves | browser session or API key, anyone signed in |
+| POST | [`/api/headphones/{headphones_id}/connect`](#post-apiheadphonesheadphones_idconnect) | Connect headphones to an Apple TV | browser session or API key, anyone signed in |
+| POST | [`/api/headphones/{headphones_id}/delete`](#post-apiheadphonesheadphones_iddelete) | Forget headphones | browser session or API key, anyone signed in |
+| POST | [`/api/headphones/{headphones_id}/disconnect`](#post-apiheadphonesheadphones_iddisconnect) | Disconnect headphones from their Apple TV | browser session or API key, anyone signed in |
+| POST | [`/api/headphones/{headphones_id}/restore`](#post-apiheadphonesheadphones_idrestore) | Put back forgotten headphones | browser session or API key, anyone signed in |
+
+### GET /api/headphones
+
+The headphones
+
+Every pair an Apple TV here was heard with, and the ones added by address. The devices topic of GET /api/changes says when to ask again.
+
+|  |  |
+|---|---|
+| Who may call | browser session or API key, anyone signed in |
+| MCP tool | [`headphones_list`](mcp.md#headphones_list) |
+| Errors | 401, 404, 429, 503 |
+
+**Reply 200**: Success
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `headphones` | array of [`Headphones`](#headphones) | yes |  |  |
+
+### POST /api/headphones
+
+Add headphones by address
+
+Only needed for a pair no TV here has been heard with: the others are added by themselves. The TV's account has to know them.
+
+|  |  |
+|---|---|
+| Who may call | browser session or API key, anyone signed in |
+| MCP tool | [`headphones_add`](mcp.md#headphones_add) |
+| Errors | 400, 401, 403, 404, 429, 503 |
+
+**Request body**
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `address` | string | yes | at most 40 characters | Their Bluetooth address, like 34:0E:22:00:00:01. An iPhone shows it under Settings, Bluetooth, the (i) beside them. |
+| `csrf_token` | string | no |  | From GET /api/me. Browser sessions only. |
+| `name` | string | yes |  | 1 to 60 characters. The name a TV gives them replaces it. |
+
+**Reply 200**: Success
+
+[`Headphones`](#headphones).
+
+### POST /api/headphones/{headphones_id}
+
+Change what headphones do by themselves
+
+Every setting is replaced by what you send.
+
+|  |  |
+|---|---|
+| Who may call | browser session or API key, anyone signed in |
+| MCP tool | [`headphones_update`](mcp.md#headphones_update) |
+| Errors | 400, 401, 403, 404, 409, 429, 503 |
+
+**Parameters**
+
+| Name | In | Type | Required | Limits | Description |
+|---|---|---|---|---|---|
+| `headphones_id` | path | string | yes |  | Their id, from GET /api/headphones (headphones_list over MCP). |
+
+**Request body**
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `automations` | boolean | no | default `true` | Whether their coming and going sets off automations. |
+| `bring_back` | boolean | no |  | Connect them again when they leave it for another device. |
+| `csrf_token` | string | no |  | From GET /api/me. Browser sessions only. |
+| `device_id` | string | no |  | The Apple TV they belong to. The next three need one. |
+| `enabled` | boolean | yes |  | Whether the app may connect them without a press. |
+| `limit` | integer | no | 1 to 10; default `3` | 1 to 10 connections in 5 minutes, then nothing by itself for 10 minutes. |
+| `on_play` | boolean | no |  | Connect them when something starts playing on it. |
+| `on_power` | boolean | no |  | Connect them when that TV turns on. |
+| `version` | integer or null | no |  | The version you were looking at: a 409 when somebody changed it since. Left out, the edit goes through. |
+
+**Reply 200**: Success
+
+[`Headphones`](#headphones).
+
+### POST /api/headphones/{headphones_id}/connect
+
+Connect headphones to an Apple TV
+
+Takes them from whatever they are connected to, an iPad or iPhone too, and wakes the TV if it sleeps. They have to be out of their case and near it. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.
+
+|  |  |
+|---|---|
+| Who may call | browser session or API key, anyone signed in |
+| MCP tool | [`headphones_connect`](mcp.md#headphones_connect) |
+| Errors | 400, 401, 403, 404, 409, 429, 503 |
+
+**Parameters**
+
+| Name | In | Type | Required | Limits | Description |
+|---|---|---|---|---|---|
+| `headphones_id` | path | string | yes |  | Their id, from GET /api/headphones (headphones_list over MCP). |
+
+**Request body**
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `csrf_token` | string | no |  | From GET /api/me. Browser sessions only. |
+| `device_id` | string | no |  | The Apple TV. Left out: the one they belong to. |
+
+**Reply 200**: Success
+
+[`Headphones`](#headphones).
+
+### POST /api/headphones/{headphones_id}/delete
+
+Forget headphones
+
+They are added again the next time a TV here is heard with them. They can be put back for a few minutes.
+
+|  |  |
+|---|---|
+| Who may call | browser session or API key, anyone signed in |
+| MCP tool | [`headphones_forget`](mcp.md#headphones_forget) |
+| Errors | 400, 401, 403, 404, 429, 503 |
+
+**Parameters**
+
+| Name | In | Type | Required | Limits | Description |
+|---|---|---|---|---|---|
+| `headphones_id` | path | string | yes |  | Their id, from GET /api/headphones (headphones_list over MCP). |
+
+**Request body**
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `csrf_token` | string | no |  | From GET /api/me. Browser sessions only. |
+
+**Reply 200**: Success
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `ok` | boolean | yes |  |  |
+
+### POST /api/headphones/{headphones_id}/disconnect
+
+Disconnect headphones from their Apple TV
+
+The TV goes back to its own sound. They are not brought back until they are connected again, or that TV turns on.
+
+|  |  |
+|---|---|
+| Who may call | browser session or API key, anyone signed in |
+| MCP tool | [`headphones_disconnect`](mcp.md#headphones_disconnect) |
+| Errors | 400, 401, 403, 404, 409, 429, 503 |
+
+**Parameters**
+
+| Name | In | Type | Required | Limits | Description |
+|---|---|---|---|---|---|
+| `headphones_id` | path | string | yes |  | Their id, from GET /api/headphones (headphones_list over MCP). |
+
+**Request body**
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `csrf_token` | string | no |  | From GET /api/me. Browser sessions only. |
+
+**Reply 200**: Success
+
+[`Headphones`](#headphones).
+
+### POST /api/headphones/{headphones_id}/restore
+
+Put back forgotten headphones
+
+Ones forgotten in the last few minutes, with their settings.
+
+|  |  |
+|---|---|
+| Who may call | browser session or API key, anyone signed in |
+| MCP tool | [`headphones_restore`](mcp.md#headphones_restore) |
+| Errors | 400, 401, 403, 404, 409, 429, 503 |
+
+**Parameters**
+
+| Name | In | Type | Required | Limits | Description |
+|---|---|---|---|---|---|
+| `headphones_id` | path | string | yes |  | Their id, from GET /api/headphones (headphones_list over MCP). |
+
+**Request body**
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `csrf_token` | string | no |  | From GET /api/me. Browser sessions only. |
+
+**Reply 200**: Success
+
+[`Headphones`](#headphones).
 
 ## History
 
@@ -6579,6 +6785,24 @@ The shapes the routes above refer to by name.
 | `pair` | boolean | yes |  | Two speakers that play as one. |
 | `present` | boolean | yes |  | false when it has gone quiet since. |
 
+### Headphones
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `address` | string | yes |  | Their Bluetooth address. |
+| `automations` | boolean | yes |  | Whether their coming and going sets off automations. |
+| `bring_back` | boolean | yes |  | Connect them again when they leave it for another device. |
+| `connected_to` | string | yes |  | The id of the Apple TV here they are connected to now, or empty. Another device, like an iPad, cannot be seen. |
+| `device_id` | string | yes |  | The Apple TV they belong to, or empty. |
+| `enabled` | boolean | yes |  | Whether the app may connect them without a press: the settings below, and steps of scenes, schedules and automations. |
+| `held_until` | string (date-time) or null | yes |  | When that is over, while it lasts. |
+| `id` | string | yes |  |  |
+| `limit` | integer | yes |  | After this many connections in 5 minutes nothing happens by itself for 10 minutes: no connecting, and no automations. |
+| `name` | string | yes |  |  |
+| `on_play` | boolean | yes |  | Connect them when something starts playing on it. |
+| `on_power` | boolean | yes |  | Connect them when that TV turns on. |
+| `version` | integer | yes |  |  |
+
 ### HistoryEntry
 
 | Field | Type | Required | Limits | Description |
@@ -7018,6 +7242,7 @@ One of these:
 
 | Field | Type | Required | Limits | Description |
 |---|---|---|---|---|
+| `headphones` | boolean | yes |  | They play alone: with nothing else, and not with the TV's own sound. |
 | `id` | string | yes |  | self is the TV's own sound. |
 | `name` | string | yes |  |  |
 | `on` | boolean | yes |  |  |

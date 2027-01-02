@@ -24,6 +24,7 @@ from app.core.logs import KIND_ADMIN
 from app.core.security import Guard , actor_from , binding_from , manager_from , scope_from
 from app.devices import apple , siri
 from app.devices.driver import Found , blank_state
+from app.devices.headphones import KIND_HEADPHONES
 from app.devices.driver import DeviceError , NotConnectedError , NotSupportedError
 from app.devices.hub import CALL_SECONDS , OFFLINE , SLOW_SECONDS , Hub , Link , driver_for , walk_seconds
 from app.models import RestoreError , automations , house , schedules
@@ -380,6 +381,7 @@ class Speaker( Reply ):
 	id: Annotated[ str , Meta( description="self is the TV's own sound." ) ]
 	name: str
 	on: bool
+	headphones: Annotated[ bool , Meta( description="They play alone: with nothing else, and not with the TV's own sound." ) ]
 
 
 class SpeakerList( Reply ):
@@ -387,12 +389,12 @@ class SpeakerList( Reply ):
 
 
 def _speakers( hub: Hub , device_id: str ) -> SpeakerList:
-	return SpeakerList( speakers=[ Speaker( id=each[ "id" ] , name=each[ "name" ] , on=each[ "on" ] ) for each in hub.link( device_id ).speakers() ] )
+	return SpeakerList( speakers=[ Speaker( id=each[ "id" ] , name=each[ "name" ] , on=each[ "on" ] , headphones=each[ "kind" ] == KIND_HEADPHONES ) for each in hub.link( device_id ).speakers() ] )
 
 
 @route(
 	"GET /api/devices/{device_id}/speakers" , summary="What an Apple TV can play through" ,
-	tag="Devices" , feature="devices" , errors=( 409 , ) , description="Its own sound, the HomePods on the network, and the other Apple TVs. " + NEEDS ,
+	tag="Devices" , feature="devices" , errors=( 409 , ) , description="Its own sound, the headphones it knows, the HomePods on the network, and the other Apple TVs. " + NEEDS ,
 	mcp="device_speakers_list" , enabled=devices_on ,
 )
 def list_speakers( request: Request , body: DevicePath ) -> SpeakerList:
@@ -404,7 +406,7 @@ def list_speakers( request: Request , body: DevicePath ) -> SpeakerList:
 
 
 class SetSpeakers( DevicePath ):
-	speakers: Annotated[ list[ str ] , Meta( min_length=1 , max_length=16 , description="Their ids: these and nothing else. homepods stands for every HomePod in the house, everywhere for those and every Apple TV." , extra={ "error": "choose 1 to 16 speakers" } ) ]
+	speakers: Annotated[ list[ str ] , Meta( min_length=1 , max_length=16 , description="Their ids: these and nothing else. homepods stands for every HomePod in the house, everywhere for those and every Apple TV. Headphones go by their Bluetooth address, alone, and need not be in the list." , extra={ "error": "choose 1 to 16 speakers" } ) ]
 
 
 @route(

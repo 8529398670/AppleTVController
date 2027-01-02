@@ -11,6 +11,7 @@ from app.core.db import BUCKET_SCENES
 from app.devices import spotify , tcm , twitch
 from app.devices.driver import IDLE , PLAYING , DeviceError , NotConnectedError , NotSupportedError
 from app.models import automations , house
+from app.models import headphones as models
 from app.models import webhooks as webhook_models
 from app.models.steps import Step
 
@@ -69,7 +70,9 @@ async def _step( hub: "Hub" , link: "Link" , step: Step ) -> None:
 		await link.set_volume( step[ "level" ] , step.get( "fade" , 0 ) )
 	elif kind == "speakers":
 		await _ready( link , "speakers" )
-		await link.set_speakers( step[ "speakers" ] )
+		if link.worn() or any( models.ADDRESS.fullmatch( each.upper() ) for each in step[ "speakers" ] ):
+			link.expect( automations.HEADPHONES_ON , automations.HEADPHONES_OFF )
+		await link.set_speakers( step[ "speakers" ] , by_hand=False )
 	elif kind == "app":
 		await _ready( link , "launch" )
 		if twitch.channel( step[ "app" ] ) or spotify.item( step[ "app" ] ) or tcm.film_id( step[ "app" ] ):

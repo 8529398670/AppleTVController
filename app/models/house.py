@@ -1,6 +1,6 @@
-"""What the records of the house share: scenes, schedules, automations and the
+"""What the records of the house share: scenes, schedules, automations, headphones and the
 history are all lists that belong to everyone who signs in, edited in place and
-deleted with a way back. One set of rules for the four of them.
+deleted with a way back. One set of rules for all of them.
 
 Each record has an id, when it was made and by whom, and a version that goes up
 with every edit, so two people editing one do not overwrite each other without
@@ -16,7 +16,7 @@ from app.models.user_data import register_user_data_not_copied
 
 NAME_MAX = 60
 
-for _name in ( "devices" , "scenes" , "schedules" , "automations" , "history" ):
+for _name in ( "devices" , "scenes" , "schedules" , "automations" , "history" , "headphones" ):
 	register_user_data_not_copied( _name , "belongs to the house, not to an account" )
 
 

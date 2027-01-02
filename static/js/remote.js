@@ -249,13 +249,17 @@ const Remote = {
 			const box = Dom.el( "input" , { class: "form-check-input" , attrs: { type: "checkbox" , id: "speaker-" + speaker.id } } );
 			box.checked = speaker.on;
 			box.addEventListener( "change" , async () => {
+				// Headphones play alone: ticking them clears the rest, and the other way around.
+				const before = boxes.map( ( each ) => ( each.box === box ? !box.checked : each.box.checked ) );
+				if ( box.checked ) boxes.forEach( ( each ) => { if ( each.box !== box && ( speaker.headphones || each.headphones ) ) each.box.checked = false; } );
+				if ( speaker.headphones && !box.checked ) boxes.find( ( each ) => each.id === "self" ).box.checked = true;
 				const wanted = boxes.filter( ( each ) => each.box.checked ).map( ( each ) => each.id );
 				if ( !wanted.length ) { box.checked = true; return; }
 				boxes.forEach( ( each ) => { each.box.disabled = true; } );
-				if ( !await this.send( "speakers" , { speakers: wanted } ) ) box.checked = !box.checked;
+				if ( !await this.send( "speakers" , { speakers: wanted } ) ) boxes.forEach( ( each , index ) => { each.box.checked = before[ index ]; } );
 				boxes.forEach( ( each ) => { each.box.disabled = false; } );
 			});
-			boxes.push( { id: speaker.id , box: box } );
+			boxes.push( { id: speaker.id , box: box , headphones: speaker.headphones } );
 			const name = speaker.id === "self" ? I18n.get( "remote.speakers_own" ) : speaker.name;
 			return Dom.el( "div" , { class: "form-check text-nowrap" , children: [ box , Dom.el( "label" , { class: "form-check-label" , text: name , attrs: { for: box.id } } ) ] } );
 		});
@@ -457,7 +461,8 @@ const Remote = {
 		const others = Object.entries( House.speakerNames ).filter( ( [ id ] ) => id !== "self" );
 		Dom.show( picker , others.length > 0 );
 		const rows = [ [ "" , I18n.get( "remote.link_sound_same" ) ] ];
-		if ( others.length ) rows.push( [ "homepods" , I18n.get( "remote.link_sound_all" ) ] , [ "everywhere" , I18n.get( "remote.link_sound_everywhere" ) ] , ...others );
+		if ( others.some( ( [ id ] ) => !House.headphoneIds.includes( id ) ) ) rows.push( [ "homepods" , I18n.get( "remote.link_sound_all" ) ] , [ "everywhere" , I18n.get( "remote.link_sound_everywhere" ) ] );
+		rows.push( ...others );
 		const options = rows.flat().join( "|" );
 		if ( picker.dataset.options === options ) return;
 		picker.dataset.options = options;

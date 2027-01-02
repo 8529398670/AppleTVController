@@ -104,6 +104,13 @@ Every tool POST /mcp offers. Written by scripts/api_docs.sh from the registered 
 | [`files_restore`](#files_restore) | [`POST /api/files/{file_id}/restore`](api.md#post-apifilesfile_idrestore) | any key | Restore a deleted file |
 | [`files_restore_bulk`](#files_restore_bulk) | [`POST /api/bulk/files/restore`](api.md#post-apibulkfilesrestore) | any key | Restore a deleted file, for many at once |
 | [`files_start_upload`](#files_start_upload) | [`POST /api/files`](api.md#post-apifiles) | any key | Start uploading a file |
+| [`headphones_add`](#headphones_add) | [`POST /api/headphones`](api.md#post-apiheadphones) | any key | Add headphones by address |
+| [`headphones_connect`](#headphones_connect) | [`POST /api/headphones/{headphones_id}/connect`](api.md#post-apiheadphonesheadphones_idconnect) | any key | Connect headphones to an Apple TV |
+| [`headphones_disconnect`](#headphones_disconnect) | [`POST /api/headphones/{headphones_id}/disconnect`](api.md#post-apiheadphonesheadphones_iddisconnect) | any key | Disconnect headphones from their Apple TV |
+| [`headphones_forget`](#headphones_forget) | [`POST /api/headphones/{headphones_id}/delete`](api.md#post-apiheadphonesheadphones_iddelete) | any key | Forget headphones |
+| [`headphones_list`](#headphones_list) | [`GET /api/headphones`](api.md#get-apiheadphones) | any key | The headphones |
+| [`headphones_restore`](#headphones_restore) | [`POST /api/headphones/{headphones_id}/restore`](api.md#post-apiheadphonesheadphones_idrestore) | any key | Put back forgotten headphones |
+| [`headphones_update`](#headphones_update) | [`POST /api/headphones/{headphones_id}`](api.md#post-apiheadphonesheadphones_id) | any key | Change what headphones do by themselves |
 | [`history_delete`](#history_delete) | [`POST /api/history/{entry_id}/delete`](api.md#post-apihistoryentry_iddelete) | any key | Delete a history entry |
 | [`history_delete_bulk`](#history_delete_bulk) | [`POST /api/bulk/history/delete`](api.md#post-apibulkhistorydelete) | any key | Delete a history entry, for many at once |
 | [`history_list`](#history_list) | [`GET /api/history`](api.md#get-apihistory) | any key | What was watched and listened to |
@@ -1544,7 +1551,7 @@ Answers 409, with the reason, when the device is asleep, out of reach or cannot 
 | Field | Type | Required | Limits | Description |
 |---|---|---|---|---|
 | `device_id` | string | yes |  | The device's id, from GET /api/devices (devices_list over MCP). |
-| `speakers` | array of string | yes |  | Their ids: these and nothing else. homepods stands for every HomePod in the house, everywhere for those and every Apple TV. |
+| `speakers` | array of string | yes |  | Their ids: these and nothing else. homepods stands for every HomePod in the house, everywhere for those and every Apple TV. Headphones go by their Bluetooth address, alone, and need not be in the list. |
 
 ## device_set_volume
 
@@ -1583,7 +1590,7 @@ An Apple TV goes to sleep, a HomePod stops playing, within half a minute of the 
 
 ## device_speakers_list
 
-Its own sound, the HomePods on the network, and the other Apple TVs. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.
+Its own sound, the headphones it knows, the HomePods on the network, and the other Apple TVs. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.
 
 |  |  |
 |---|---|
@@ -1816,6 +1823,127 @@ Reserve room for a file and get where to send it. The bytes do not go through MC
 | `name` | string | yes |  |  |
 | `size` | integer | yes | at least 0 |  |
 | `type` | string | no |  | Shown in the list. Downloads are always application/octet-stream. |
+
+## headphones_add
+
+Only needed for a pair no TV here has been heard with: the others are added by themselves. The TV's account has to know them.
+
+|  |  |
+|---|---|
+| Route | [`POST /api/headphones`](api.md#post-apiheadphones) |
+| Read only | no |
+| Destructive | no |
+
+**Arguments**
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `address` | string | yes | at most 40 characters | Their Bluetooth address, like 34:0E:22:00:00:01. An iPhone shows it under Settings, Bluetooth, the (i) beside them. |
+| `name` | string | yes |  | 1 to 60 characters. The name a TV gives them replaces it. |
+
+## headphones_connect
+
+Takes them from whatever they are connected to, an iPad or iPhone too, and wakes the TV if it sleeps. They have to be out of their case and near it. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.
+
+|  |  |
+|---|---|
+| Route | [`POST /api/headphones/{headphones_id}/connect`](api.md#post-apiheadphonesheadphones_idconnect) |
+| Read only | no |
+| Destructive | no |
+
+**Arguments**
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `device_id` | string | no |  | The Apple TV. Left out: the one they belong to. |
+| `headphones_id` | string | yes |  | Their id, from GET /api/headphones (headphones_list over MCP). |
+
+## headphones_disconnect
+
+The TV goes back to its own sound. They are not brought back until they are connected again, or that TV turns on.
+
+|  |  |
+|---|---|
+| Route | [`POST /api/headphones/{headphones_id}/disconnect`](api.md#post-apiheadphonesheadphones_iddisconnect) |
+| Read only | no |
+| Destructive | no |
+
+**Arguments**
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `headphones_id` | string | yes |  | Their id, from GET /api/headphones (headphones_list over MCP). |
+
+## headphones_forget
+
+They are added again the next time a TV here is heard with them. They can be put back for a few minutes.
+
+|  |  |
+|---|---|
+| Route | [`POST /api/headphones/{headphones_id}/delete`](api.md#post-apiheadphonesheadphones_iddelete) |
+| Read only | no |
+| Destructive | yes |
+
+**Arguments**
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `headphones_id` | string | yes |  | Their id, from GET /api/headphones (headphones_list over MCP). |
+
+## headphones_list
+
+Every pair an Apple TV here was heard with, and the ones added by address. The devices topic of GET /api/changes says when to ask again.
+
+|  |  |
+|---|---|
+| Route | [`GET /api/headphones`](api.md#get-apiheadphones) |
+| Read only | yes |
+| Destructive | no |
+
+**Arguments**
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+
+## headphones_restore
+
+Ones forgotten in the last few minutes, with their settings.
+
+|  |  |
+|---|---|
+| Route | [`POST /api/headphones/{headphones_id}/restore`](api.md#post-apiheadphonesheadphones_idrestore) |
+| Read only | no |
+| Destructive | no |
+
+**Arguments**
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `headphones_id` | string | yes |  | Their id, from GET /api/headphones (headphones_list over MCP). |
+
+## headphones_update
+
+Every setting is replaced by what you send.
+
+|  |  |
+|---|---|
+| Route | [`POST /api/headphones/{headphones_id}`](api.md#post-apiheadphonesheadphones_id) |
+| Read only | no |
+| Destructive | no |
+
+**Arguments**
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `automations` | boolean | no | default `true` | Whether their coming and going sets off automations. |
+| `bring_back` | boolean | no |  | Connect them again when they leave it for another device. |
+| `device_id` | string | no |  | The Apple TV they belong to. The next three need one. |
+| `enabled` | boolean | yes |  | Whether the app may connect them without a press. |
+| `headphones_id` | string | yes |  | Their id, from GET /api/headphones (headphones_list over MCP). |
+| `limit` | integer | no | 1 to 10; default `3` | 1 to 10 connections in 5 minutes, then nothing by itself for 10 minutes. |
+| `on_play` | boolean | no |  | Connect them when something starts playing on it. |
+| `on_power` | boolean | no |  | Connect them when that TV turns on. |
+| `version` | integer or null | no |  | The version you were looking at: a 409 when somebody changed it since. Left out, the edit goes through. |
 
 ## history_delete
 
