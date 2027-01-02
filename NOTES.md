@@ -127,6 +127,25 @@ Tested 2026-12-31 on the Family Room Apple TV 4K (gen 3), tvOS 27.3, with pyatv 
   `PrepareVocalsControl`. The others are untried. `SetSleepTimer` (124) exists, and no app
   seen offered it.
 
+## Where Apple's own code is, for later
+Every Mac has Apple's side of these protocols, in `/System/Library/PrivateFrameworks`. Look here before recording any
+traffic. Seen on macOS 15.8.4; it can differ in other versions.
+
+| Framework | Look at | What it has |
+|---|---|---|
+| `Rapport` | `RPSiriSession` | The voice for Siri, over Companion. Found so far is below |
+| `Rapport` | `RPMediaControlSession` | The media commands of Companion, with captions. Used for the app's captions |
+| `Rapport` | `RPCompanionLinkClient` | The Companion connection itself |
+| `TVRemoteCore` | `TVRCRPCompanionLinkClientWrapper` | The iPhone's Apple TV remote: its buttons, and when it starts and ends Siri |
+| `MediaRemote` | Scripts in [probes/mediaremote](probes/mediaremote/README.md) | Every MRP message, field and command |
+
+- **How to read it:** `dyld_info -disassemble /System/Library/PrivateFrameworks/Rapport.framework/Rapport > out.txt`, then look
+  for the class. Text constants are missing from that output: `probes/mediaremote/constants.m` adds them.
+- **Siri, from `RPSiriSession`, and not tried on a TV:** the request `_siriStart` begins, the event `_siA` carries each piece
+  of sound, and the request `_siriStop` ends. `_siA` holds three things: the sound's bytes, a number for its loudness, and a
+  list with the size and the start of each packet. Their key names were not read.
+- **Still to read there:** those key names, and the sound format, in `voiceControllerSetupAndReturnError:`.
+
 ## HomePods as a TV's speakers
 - **Joining:** `atv.audio.set_output_devices( ids )` on the Apple TV, with each HomePod's `psi` from its
   AirPlay announcement. A stereo pair needs both halves' ids.

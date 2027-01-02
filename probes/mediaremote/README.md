@@ -25,6 +25,7 @@ clang -w -framework Foundation probes/mediaremote/encode.m -o /tmp/encode && /tm
 | `encode.m` | The bytes of the promising messages. `UID` and `MODE` stand in for real values, and the identifiers are new each time | `output/encode.txt` |
 | `listening_modes.m` | The names of the AirPods listening modes. `(none)` means that there is no such name | `output/listening_modes.txt` |
 | `decode.m` | The `HEX` lines of a capture with Apple's names | not saved |
+| `constants.m` | A disassembly with its text constants and method names filled in, for any framework. See below | not saved |
 
 `output/methods.txt` is for the classes whose names follow `==` in it.
 
@@ -35,3 +36,13 @@ clang -w -framework Foundation probes/mediaremote/encode.m -o /tmp/encode && /tm
 ```
 
 Its output is not kept here, as it has device IDs and what was playing.
+
+`constants.m` needs `-fobjc-arc`, and takes the framework, one of its classes, a method of that class, and the address of that
+method's first instruction in the disassembly:
+
+```bash
+F=/System/Library/PrivateFrameworks/Rapport.framework/Rapport
+dyld_info -disassemble $F > /tmp/rapport.txt
+A=$(grep -A1 '^-\[RPSiriSession description\]:' /tmp/rapport.txt | tail -1 | awk '{print $1}')
+/tmp/constants $F RPSiriSession description $A < /tmp/rapport.txt > /tmp/rapport_named.txt
+```
