@@ -251,6 +251,10 @@ Reduce Loud Sounds and Enhance Dialogue (Enhance, Enhance More), in the audio me
 - Peacock is the same: no sound options found in it, and the switch was noticed each time, 2027-01-02.
 - Watch TCM uses Apple's player. Its menu has Reduce Loud Sounds, and Enhance Dialogue greyed out in every film looked at, My Man
   Godfrey among them, 2027-01-02. See "What Enhance Dialogue needs" below.
+- Hulu uses Apple's player. No film with Enhance Dialogue was found in it, 2027-01-02, so it is not on the app's button. The presses were
+  sent once, in John Wick, with no result seen. Reduce Loud Sounds was not tried.
+- Prime Video: Reduce Loud Sounds was sent off and on twice, 2027-01-02. Whether the sound changed was not noted.
+- Netflix: not tried. It needs signing in on Family Room first.
 - YouTube has Stable Volume and Voice Boost, one at a time. What is set stays for every video until it is changed. Not built. See
   [docs/tv/YouTube.md](tv/YouTube.md).
 - Enhance Dialogue with the buttons, while a film plays in Apple's TV app: up, left 3 times, right, OK, OK opens its list, on the level that is set. Up, right, OK, OK
