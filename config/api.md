@@ -5253,7 +5253,7 @@ For the playlist or album that plays, where can has shuffle. Answers 409, with t
 
 Ask the Siri of an Apple TV
 
-Answers once it is said. What Siri makes of it is on the TV's screen and does not come back. The recording is not kept. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.
+Answers once it is said or typed. What Siri makes of it is on the TV's screen and does not come back. The recording is not kept. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.
 
 |  |  |
 |---|---|
@@ -5272,8 +5272,8 @@ Answers once it is said. What Siri makes of it is on the TV's screen and does no
 | Field | Type | Required | Limits | Description |
 |---|---|---|---|---|
 | `csrf_token` | string | no |  | From GET /api/me. Browser sessions only. |
-| `sound` | string | no | at most 640000 characters | In place of text, a recording: 16-bit little-endian mono samples at 16000 a second, in base64, 15 seconds at most. |
-| `text` | string | no | at most 200 characters | What to say, in English, such as: Play Yesterday by The Beatles. The server speaks it. |
+| `sound` | string | no | at most 640000 characters | In place of text, a recording: 16-bit little-endian mono samples at 16000 a second, in base64, 15 seconds at most. Not taken while Type to Siri is on. |
+| `text` | string | no | at most 200 characters | What to ask, such as: Play Yesterday by The Beatles. It is typed when Type to Siri is on in the TV's settings. Otherwise the server speaks it, in English. |
 
 **Reply 200**: Success
 

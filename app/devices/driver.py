@@ -133,8 +133,9 @@ class Connection( ABC ):
 		"""For the headphones connected to it."""
 		raise NotSupportedError()
 
-	async def ask_siri( self , packets: list[ bytes ] ) -> None:
-		"""Say this sound to its Siri, in the packets app/devices/siri.py makes."""
+	async def ask_siri( self , packets: list[ bytes ] , text: str = "" ) -> None:
+		"""Say this sound to its Siri, in the packets app/devices/siri.py makes, or
+		type the text when that is how it is asked."""
 		raise NotSupportedError()
 
 	@abstractmethod

@@ -519,14 +519,14 @@ def close_apps( request: Request , body: DevicePath ) -> OkReply:
 
 
 class AskSiri( DevicePath ):
-	text: Annotated[ str , Meta( max_length=SIRI_TEXT_MAX , description="What to say, in English, such as: Play Yesterday by The Beatles. The server speaks it." , extra={ "error": f"text must be at most {SIRI_TEXT_MAX} characters" } ) ] = ""
-	sound: Annotated[ str , Meta( max_length=SIRI_SOUND_MAX , description="In place of text, a recording: 16-bit little-endian mono samples at 16000 a second, in base64, 15 seconds at most." , extra={ "error": "sound must be at most 15 seconds" } ) ] = ""
+	text: Annotated[ str , Meta( max_length=SIRI_TEXT_MAX , description="What to ask, such as: Play Yesterday by The Beatles. It is typed when Type to Siri is on in the TV's settings. Otherwise the server speaks it, in English." , extra={ "error": f"text must be at most {SIRI_TEXT_MAX} characters" } ) ] = ""
+	sound: Annotated[ str , Meta( max_length=SIRI_SOUND_MAX , description="In place of text, a recording: 16-bit little-endian mono samples at 16000 a second, in base64, 15 seconds at most. Not taken while Type to Siri is on." , extra={ "error": "sound must be at most 15 seconds" } ) ] = ""
 
 
 @route(
 	"POST /api/devices/{device_id}/siri" , summary="Ask the Siri of an Apple TV" ,
 	tag="Devices" , feature="devices" , errors=( 409 , ) ,
-	description="Answers once it is said. What Siri makes of it is on the TV's screen and does not come back. The recording is not kept. " + NEEDS ,
+	description="Answers once it is said or typed. What Siri makes of it is on the TV's screen and does not come back. The recording is not kept. " + NEEDS ,
 	mcp="device_ask_siri" , enabled=devices_on ,
 )
 def ask_siri( request: Request , body: AskSiri ) -> OkReply:
@@ -540,7 +540,7 @@ def ask_siri( request: Request , body: AskSiri ) -> OkReply:
 		raise Refused( 400 , "sound must be base64" ) from None
 	except DeviceError as error:
 		raise refusal( error ) from None
-	_do( request , body.device_id , lambda connection: connection.ask_siri( packets ) , CALL_SECONDS + siri.SECONDS_MAX )
+	_do( request , body.device_id , lambda connection: connection.ask_siri( packets , body.text.strip() ) , CALL_SECONDS + siri.SECONDS_MAX )
 	return OkReply( ok=True )
 
 

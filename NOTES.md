@@ -151,6 +151,11 @@ Spoken to over MRP (`app/devices/siri.py`, and `ask_siri` in `app/devices/apple.
   `SendHIDEvent`, page 0x0C, usage 0x04. The TV sends `SetRecordingState` (30), 1 for recording. Send the sound in
   `SendVoiceInput` (31), a packet each 20 ms, then let the button go. Usages 0x221 and 0xCF, and Companion's button 10, do
   not make it record.
+- **Typed, with Type to Siri on** (Settings, Accessibility, Siri): the same button opens a keyboard after 0.3 to 0.6 s, seen as the
+  keyboard focus of Companion. Set the text, press down once to Done, and OK. "Open Photos" opened it after 0.3 s, and "Play
+  Yesterday by The Beatles" played. Return, a newline, Play and OK without going down do not send it.
+- **The TV's setting decides:** with it on, recording starts and stops again within 0.3 s, so nothing can be said. `ask_siri` holds
+  the button, types if a keyboard opens, and speaks if not. Speaking has not been tried again since typing was added.
 - **The sound** is Opus, 16 kHz, mono, 320 samples to a packet. The format is a property list of the `AVFormatIDKey` family.
   Plain PCM is accepted as a format, and the TV closes the connection when it is sent.
 - **Understood:** "Play Bohemian Rhapsody by Queen", "Play Yesterday by The Beatles" and "Play Here Comes the Sun by The

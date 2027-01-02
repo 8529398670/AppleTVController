@@ -10,6 +10,7 @@ from types import SimpleNamespace
 from typing import Any
 from unittest import mock
 
+from pyatv.const import KeyboardFocusState
 from pyatv.protocols.mrp import messages , protobuf
 
 from app.devices import caption_track , collection , noise_control , siri
@@ -685,19 +686,30 @@ class CloseAllTest( unittest.IsolatedAsyncioTestCase ):
 
 
 class SiriTest( unittest.IsolatedAsyncioTestCase ):
-	def connection( self , says: list[ int ] , kind: str = "apple_tv" ) -> tuple[ AppleConnection , list[ Any ] ]:
-		"""A TV that answers its microphone button with these recording states."""
+	def setUp( self ) -> None:
+		for name , value in ( ( "SIRI_KEYBOARD_SECONDS" , 0.01 ) , ( "SIRI_TYPE_SECONDS" , 0 ) , ( "SIRI_SENT_SECONDS" , 0.01 ) ):
+			patch = mock.patch( f"app.devices.apple.{name}" , value )
+			patch.start()
+			self.addCleanup( patch.stop )
+
+	def connection( self , says: list[ int ] , kind: str = "apple_tv" , types: bool = False ) -> tuple[ AppleConnection , list[ Any ] ]:
+		"""A TV that answers its microphone button with these recording states,
+		and with a keyboard when Type to Siri is on."""
 		sent: list[ Any ] = []
 		heard: list[ Any ] = []
 
 		async def send( message: Any ) -> None:
 			sent.append( message )
 			if message.type == protobuf.SEND_HID_EVENT_MESSAGE and len( self.keys( sent ) ) == 1:
+				if types:
+					keyboard.text_focus_state = KeyboardFocusState.Focused
 				for state in says:
 					heard[ 0 ]( protobuf.ProtocolMessage.FromString( bytes( [ 8 , 30 , 0x9A , 2 , 2 , 8 , state ] ) ) )
 
 		found = AppleConnection.__new__( AppleConnection )
 		found.target = SimpleNamespace( kind=kind )
+		keyboard = SimpleNamespace( text_focus_state=KeyboardFocusState.Unfocused )
+		found.atv = SimpleNamespace( keyboard=keyboard )
 		found._recording , found._siri = None , asyncio.Lock()
 		answer = mock.AsyncMock( return_value=messages.create( protobuf.REGISTER_VOICE_INPUT_DEVICE_RESPONSE_MESSAGE ) )
 		found._players = lambda: SimpleNamespace( protocol=SimpleNamespace( send=send , send_and_receive=answer , listen_to=lambda _type , call: heard.append( call ) ) )
@@ -728,6 +740,53 @@ class SiriTest( unittest.IsolatedAsyncioTestCase ):
 		connection , sent = self.connection( [ 1 , 2 ] )
 		await connection.ask_siri( [ b"one" ] * 5 )
 		self.assertEqual( len( sent ) , 2 )
+
+	def typed( self , connection: AppleConnection , closes: bool = True ) -> list[ Any ]:
+		"""What is done to a TV with its keyboard open."""
+		did: list[ Any ] = []
+
+		async def press( button: str , _action: str ) -> None:
+			did.append( button )
+			if button == "select" and closes:
+				connection.atv.keyboard.text_focus_state = KeyboardFocusState.Unfocused
+
+		async def write( text: str , mode: str ) -> None:
+			did.append( ( text , mode ) )
+
+		connection.press , connection.write_text = press , write
+		return did
+
+	async def test_it_is_typed_when_siri_opens_a_keyboard( self ) -> None:
+		for says in ( [] , [ 1 , 2 ] ):
+			with self.subTest( says ) , mock.patch( "app.devices.apple.SIRI_SECONDS" , 0.01 ):
+				connection , sent = self.connection( says , types=True )
+				did = self.typed( connection )
+				await connection.ask_siri( [ b"one" ] , "Open Photos" )
+				self.assertEqual( did , [ ( "Open Photos" , "set" ) , "down" , "select" ] )
+				# Nothing is spoken, and the key is let go.
+				self.assertEqual( [ each.type for each in sent ] , [ protobuf.SEND_HID_EVENT_MESSAGE ] * 2 )
+
+	async def test_the_keyboard_of_siri_in_the_way( self ) -> None:
+		connection , _sent = self.connection( [ 1 , 2 ] , types=True )
+		did = self.typed( connection )
+		with self.assertRaisesRegex( DeviceError , "type it instead" ):
+			await connection.ask_siri( [ b"one" ] )
+		self.assertEqual( did , [ "menu" ] )
+		connection , _sent = self.connection( [ 1 , 2 ] , types=True )
+		self.typed( connection , closes=False )
+		with self.assertRaisesRegex( DeviceError , "did not close" ):
+			await connection.ask_siri( [ b"one" ] , "Open Photos" )
+
+	async def test_nothing_is_typed_into_another_keyboard( self ) -> None:
+		connection , sent = self.connection( [ 1 ] )
+		connection.atv.keyboard.text_focus_state = KeyboardFocusState.Focused
+		did = self.typed( connection )
+		with self.assertRaisesRegex( DeviceError , "close it first" ):
+			await connection.ask_siri( [ b"one" ] , "Open Photos" )
+		self.assertEqual( ( did , sent ) , ( [] , [] ) )
+		# A recording is still said.
+		await connection.ask_siri( [ b"one" ] )
+		self.assertEqual( ( did , len( sent ) ) , ( [] , 3 ) )
 
 	async def test_not_on_a_homepod( self ) -> None:
 		connection , sent = self.connection( [ 1 ] , "homepod" )

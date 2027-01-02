@@ -1201,7 +1201,7 @@ Needs the companion pairing. The list is kept, so it is there while the device s
 
 ## device_ask_siri
 
-Answers once it is said. What Siri makes of it is on the TV's screen and does not come back. The recording is not kept. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.
+Answers once it is said or typed. What Siri makes of it is on the TV's screen and does not come back. The recording is not kept. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.
 
 |  |  |
 |---|---|
@@ -1214,8 +1214,8 @@ Answers once it is said. What Siri makes of it is on the TV's screen and does no
 | Field | Type | Required | Limits | Description |
 |---|---|---|---|---|
 | `device_id` | string | yes |  | The device's id, from GET /api/devices (devices_list over MCP). |
-| `sound` | string | no | at most 640000 characters | In place of text, a recording: 16-bit little-endian mono samples at 16000 a second, in base64, 15 seconds at most. |
-| `text` | string | no | at most 200 characters | What to say, in English, such as: Play Yesterday by The Beatles. The server speaks it. |
+| `sound` | string | no | at most 640000 characters | In place of text, a recording: 16-bit little-endian mono samples at 16000 a second, in base64, 15 seconds at most. Not taken while Type to Siri is on. |
+| `text` | string | no | at most 200 characters | What to ask, such as: Play Yesterday by The Beatles. It is typed when Type to Siri is on in the TV's settings. Otherwise the server speaks it, in English. |
 
 ## device_captions
 

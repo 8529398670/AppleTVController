@@ -59,8 +59,9 @@ scripts/run.sh                # or run it without Docker (its own, separate data
   connected to that Apple TV, in the API and in MCP. The TV never says which mode is on, so none is marked.
 - Mute is a button on the Remote screen of an Apple TV, the M key, a step in scenes, and `mute` in the API and in MCP.
   Pressing it again brings the sound back. The TV's own sound without AirPods is not tried.
-- Siri of an Apple TV can be asked for something, typed or spoken, on the Remote screen, in the API and in MCP. Typed words are
-  spoken by the server. Songs played by it on Family Room; the page's microphone button is not tried with a real voice.
+- Siri of an Apple TV can be asked for something, typed or spoken, on the Remote screen, in the API and in MCP. With Type to
+  Siri on in the TV's settings the words are typed there; otherwise the server speaks them. Both played songs on Family Room. The
+  page's microphone button is not tried with a real voice, and the TV takes none while Type to Siri is on.
 - Every app on an Apple TV can be closed at once, from the Apps card, the API and MCP. It stops by itself when none is left.
 - What is particular to each TV app is in [docs/tv](docs/tv/README.md), one page for each.
 - Back up `data/` and `config/secret.key` together. The pairing keys are in there, encrypted.

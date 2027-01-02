@@ -116,6 +116,10 @@ MUTE_KEY = ( 0x0C , 0xE2 )
 # The microphone button of Apple's remote, the same way.
 SIRI_KEY = ( 0x0C , 0x04 )
 SIRI_SECONDS = 4
+# With Type to Siri on, a keyboard opens at about the time that it records.
+SIRI_KEYBOARD_SECONDS = 0.5
+# The keyboard loses what comes faster than this, and goes when it is sent.
+SIRI_TYPE_SECONDS , SIRI_SENT_SECONDS = 0.4 , 3
 # What the TV says over Companion when another app comes to the front: the
 # first text in it is that app, and Home is one.
 SHELF_EVENT = "TopShelfItems"
@@ -413,13 +417,19 @@ class AppleConnection( Connection ):
 		for down in ( True , False ):
 			await _ask( players.protocol.send( messages.send_hid_event( *MUTE_KEY , down ) ) )
 
-	async def ask_siri( self , packets: list[ bytes ] ) -> None:
-		"""Hold the microphone button and say this, as fast as it is spoken."""
+	async def ask_siri( self , packets: list[ bytes ] , text: str = "" ) -> None:
+		"""Hold the microphone button and say this, as fast as it is spoken. A TV
+		with Type to Siri on opens a keyboard and does not listen: the text is
+		typed there instead."""
 		players = None if self.target.kind == KIND_HOMEPOD else self._read( self._players )
 		if players is None:
 			raise NotSupportedError()
 		protocol = players.protocol
 		async with self._siri:
+			typing = self._typing()
+			if typing and text:
+				# Nothing tells it from the keyboard of Siri.
+				raise DeviceError( "a keyboard is open on the TV: close it first" )
 			if self._recording is None:
 				heard: asyncio.Queue[ bool ] = asyncio.Queue()
 				protocol.listen_to( protobuf.SET_RECORDING_STATE_MESSAGE , lambda message: heard.put_nowait( protobuf.extract_inner( message ).state == protobuf.SetRecordingStateMessage.Recording ) )
@@ -436,18 +446,51 @@ class AppleConnection( Connection ):
 					listening = await asyncio.wait_for( recording.get() , SIRI_SECONDS )
 				except TimeoutError:
 					listening = False
-				if not listening:
-					raise DeviceError( "Siri did not start listening: is it on in the TV's settings?" )
-				loop = asyncio.get_running_loop()
-				began = loop.time()
-				for number , packet in enumerate( packets ):
-					if not recording.empty():
-						# It has heard enough.
-						break
-					await _ask( protocol.send( siri.sound( packet , number ) ) )
-					await asyncio.sleep( max( 0 , began + ( number + 1 ) * siri.FRAME_SECONDS - loop.time() ) )
+				keyboard = not typing and await self._typing_becomes( True , SIRI_KEYBOARD_SECONDS )
+				if not keyboard:
+					if not listening:
+						raise DeviceError( "Siri did not start listening: is it on in the TV's settings?" )
+					await self._say( protocol , recording , packets )
 			finally:
 				await _ask( protocol.send( messages.send_hid_event( *SIRI_KEY , False ) ) )
+			if keyboard:
+				await self._type_to_siri( text )
+
+	async def _say( self , protocol: Any , recording: asyncio.Queue[ bool ] , packets: list[ bytes ] ) -> None:
+		loop = asyncio.get_running_loop()
+		began = loop.time()
+		for number , packet in enumerate( packets ):
+			if not recording.empty():
+				# It has heard enough.
+				break
+			await _ask( protocol.send( siri.sound( packet , number ) ) )
+			await asyncio.sleep( max( 0 , began + ( number + 1 ) * siri.FRAME_SECONDS - loop.time() ) )
+
+	async def _type_to_siri( self , text: str ) -> None:
+		await asyncio.sleep( SIRI_TYPE_SECONDS )
+		if not text:
+			await self.press( "menu" , "tap" )
+			raise DeviceError( "Type to Siri is on in the TV's settings, so it does not listen: type it instead" )
+		await self.write_text( text , "set" )
+		await asyncio.sleep( SIRI_TYPE_SECONDS )
+		# Done is under the letters. A Return key closes the keyboard unsent.
+		await self.press( "down" , "tap" )
+		await asyncio.sleep( SIRI_TYPE_SECONDS )
+		await self.press( "select" , "tap" )
+		if not await self._typing_becomes( False , SIRI_SENT_SECONDS ):
+			raise DeviceError( "the keyboard of Siri did not close: what was typed may not be sent" )
+
+	def _typing( self ) -> bool:
+		return self._read( lambda: self.atv.keyboard.text_focus_state ) == KeyboardFocusState.Focused
+
+	async def _typing_becomes( self , wanted: bool , seconds: float ) -> bool:
+		loop = asyncio.get_running_loop()
+		until = loop.time() + seconds
+		while self._typing() != wanted:
+			if loop.time() >= until:
+				return False
+			await asyncio.sleep( 0.05 )
+		return True
 
 	async def _step_volume( self , step: int ) -> None:
 		"""A HomePod takes its volume buttons and does nothing with them."""

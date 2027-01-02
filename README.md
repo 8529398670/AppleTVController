@@ -9,6 +9,13 @@ schedules, history, and links that open on a TV. Python, with [pyatv](https://py
 - [NOTES.md](NOTES.md): what was learned about the devices
 - [config/api.md](config/api.md) and [config/mcp.md](config/mcp.md): the API and the MCP tools
 
+## Optional: the DeepLink app
+
+[DeepLink](https://testflight.apple.com/join/7jcRh9fo) is a free TestFlight beta for the Apple TV, made by
+[someone else](https://celerityapps.com/deeplinks). It opens links and plays video addresses sent to it over the
+network. Nothing here needs it, and this project does not use it yet. [docs/tv/DeepLink.md](docs/tv/DeepLink.md) has how to
+install it, what it takes, and its limits: it has no password, and it answers only while it is on the screen.
+
 ## TCM's list of current films
 
 `GET /api/tcm/films` (MCP tool `tcm_films`) gives the films on Watch TCM now to anything with an API key.

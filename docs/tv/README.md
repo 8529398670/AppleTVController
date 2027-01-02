@@ -18,6 +18,8 @@ the apps' makers, so an update can change it.
 | [Twitch](Twitch.md) | `tv.twitch` | no link | the app searches and opens the stream, 40 s |
 | [YouTube](YouTube.md) | `com.google.ios.youtube` | `youtube://`, rewritten by the app | nothing |
 
+[DeepLink](DeepLink.md) is an optional app that takes links over the network and plays video addresses.
+
 Any other link is handed to the TV as it is. Installed on Family Room, with no link tried: AMC, CBS, CNN,
 discovery+, ESPN, HBO Max, NBA, NBC, Pandora, Paramount+, PBS, Podcasts, SiriusXM, Spectrum TV, YouTube TV.
 
