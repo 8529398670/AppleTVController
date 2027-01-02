@@ -197,6 +197,16 @@ Spoken to over MRP (`app/devices/siri.py`, and `ask_siri` in `app/devices/apple.
   https://support.apple.com/guide/tv/atvbb96a3e3f/tvos and https://support.apple.com/guide/tv/atvbd4af2c21/18.0/tvos/18.0
 - The microphone button of the page needs HTTPS.
 
+## Inside the Apple TV's own code
+tvOS 26.5, from the simulator on the M1, read 2027-01-02. `xcrun otool -arch arm64 -tV` shows the code.
+
+- `usr/libexec/tvremoted` answers the Companion requests. Each has a handler there, with the fields that it reads. Look there first
+  when a request is accepted and nothing happens.
+- It can take part in the actors and songs that Apple's player shows for a scene ("timed metadata", `TVRCTimedMetadata`). Which request
+  hands it out is not found.
+- `PineBoardServices` has the system's own actions: the control center's sound, sleep timer and speaker panels, the profile picker, Dolby
+  Atmos, eARC, and matching the picture's range and frame rate. No request from outside was found that reaches them.
+
 ## Companion requests pyatv never sends
 Every command, with its status, is in [docs/COMMANDS.md](docs/COMMANDS.md).
 
@@ -210,7 +220,7 @@ Named in `TVRemoteCore.framework`, and sent as `_send_command( name , fields )`.
 | `FetchSiriRemoteInfo` | The remote that is paired: serial number, firmware, whether it is connected |
 | `FetchSupportedActionsEvent` , `FetchCurrentNowPlayingInfoEvent` | Answered, empty while nothing played |
 | `ToggleReduceLoudSounds` | Switches Reduce Loud Sounds, with the field `ReduceLoundSoundsEnabled`, Apple's spelling. Empty answer. See "Sound options" in [docs/COMMANDS.md](docs/COMMANDS.md) |
-| `ToggleSystemAppearance` | Accepted with an empty answer, four times, and no event followed. What it did is not confirmed. It may need a field too: `SystemAppearanceLight` is named beside it |
+| `ToggleSystemAppearance` | Accepted with an empty answer, four times, and no event followed. It did nothing: the TV's code (`tvremoted`, tvOS 26.5) reads the field `SystemAppearanceLight`, true or false, and ignores a request without it. To be sent with it |
 
 Named there and not sent: `AddToUpNextEvent`, `RemoveFromUpNextEvent`, `MarkAsWatchedEvent`, `PlayMediaEvent` (the first takes
 `IdentifierKey`), `SwitchUserAccountEvent`, `SwitchActiveUserAccountEvent` (`SwitchAccountID`), `ToggleCaptions` and

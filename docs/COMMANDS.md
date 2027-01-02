@@ -26,14 +26,16 @@ Sent as `_send_command( name , fields )` on the connection for apps and typing. 
 | `FetchSiriRemoteInfo` | Works | The paired remote: serial number, firmware, whether it is connected, and whether Find My can find it (`supportsFindMy`) |
 | `FetchSupportedActionsEvent` , `FetchCurrentNowPlayingInfoEvent` | Works | Empty while nothing played. To be asked again during a film |
 | `ToggleReduceLoudSounds` | In the app | Takes `ReduceLoundSoundsEnabled`, true or false, spelled that way. Empty answer either way. See "Sound options" |
-| `ToggleSystemAppearance` | Accepted | Light or dark. Empty answer, not seen |
+| `ToggleSystemAppearance` | Not tried with its field | Light or dark. Takes `SystemAppearanceLight`, true for light. Sent without it so far, which the TV's code ignores, though it answers |
 | `AddToUpNextEvent` | Not tried | Takes `IdentifierKey` |
 | `RemoveFromUpNextEvent` | Not tried | Changes the account's list, so ask first |
 | `MarkAsWatchedEvent` | Not tried | Changes what counts as watched, so ask first |
 | `PlayMediaEvent` | Not tried | |
 | `SwitchUserAccountEvent` , `SwitchActiveUserAccountEvent` | Not tried | The TV's own profile (`SwitchAccountID`). Changes who is signed in, so ask first |
-| `ToggleFindingMode` | Not tried | Finding a lost remote (`FindingModeEnabledKey`) |
-| `FetchMediaControlStatus` | Works | Answers `MediaControlFlags`, 256 with YouTube open and nothing playing (Family Room, 2027-01-02). To be asked again during a film |
+| `ToggleFindingMode` | Not tried | Finding a lost remote. Takes `FindingModeEnabledKey`, true or false |
+| `_gcStart` , `_gcStop` , event `_hidGC` | Not tried | A game controller: see "Game controller" |
+| `PublishPresenceEvent` | Not tried | Tells the TV who is near |
+| `FetchMediaControlStatus` | Works | Answers `MediaControlFlags`, what can be controlled now: 1 play, 2 pause, 4 next, 8 previous, 16 fast forward, 32 rewind, 256 volume, 512 and 1024 skip (pyatv's list). 256 with nothing playing (Family Room, 2027-01-02) |
 
 The TV sends by itself: `TopShelfItems` (the app in front), `_iMC` (media), and the keyboard opening.
 
@@ -44,6 +46,21 @@ screensaver, 12 sleep, 13 wake, 14 play or pause, 15 channel up, 16 channel down
 ### Media commands (`_mcc`)
 1 play, 2 pause, 3 next, 4 previous, 5 get volume, 6 set volume, 7 skip by seconds, 8 and 9 fast forward begin and end, 10 and
 11 rewind begin and end, 12 get captions, 13 set captions. The captions ones are in the app.
+
+### Game controller
+From the TV's own code (`tvremoted`, tvOS 26.5). Nothing of it has been sent. `_gcStart` and `_gcStop` begin and end it, and the event
+`_hidGC` carries the buttons: `_gcBtA`, `_gcBtB`, `_gcBtX`, `_gcBtY`, `_gcBtHome`, `_gcBtMenu`, `_gcBtOptions`, the direction pad
+(`_gcDU`, `_gcDD`, `_gcDL`, `_gcDR`), both sticks (`_gcLThx`, `_gcLThy`, `_gcLThB`, and the same with `R`) and four shoulder buttons.
+What values they take is not worked out.
+
+### Pages of the TV's Settings
+Links named in tvOS 26.5. That one opens when sent from outside is not tried: TVSettings marks `prefs` as private.
+
+- In `TVSettings` and `PineBoard`: `prefs:root=VOLUME`, `WirelessAudioSync`, `LANGUAGE`, `REGION`, `USERS`, `Home`,
+  `SoftwareUpdate&activate=true&animate=true`, `Restrictions`.
+- Found elsewhere in tvOS: `ScreenSaver`, `ACCESSIBILITY&path=DISPLAY_AND_TEXT`, `GAMECENTER`.
+- Page names in `TVSettings` with no link seen: `ACCESSIBILITY`, `APPS`, `AUDIO_OUTPUT_LINK`, `CEC_TV`, `SUBSCRIPTIONS`, `TV_PROVIDER`.
+- `music://nowplaying` is in `PineBoard`, for the Music app's player.
 
 ## Playback commands (MRP)
 Inside message 1, `SendCommand`. An app lists the ones it offers in `supportedCommands`, and others mostly do nothing. Apple's own player

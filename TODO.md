@@ -61,7 +61,7 @@ The names and numbers are in [docs/COMMANDS.md](docs/COMMANDS.md).
 
 **1. Seen at once, with somebody at the TV**
 
-- [ ] Light and dark: Companion `ToggleSystemAppearance`. The switch is accepted, not seen
+- [ ] Light and dark: Companion `ToggleSystemAppearance` with `SystemAppearanceLight`. The field was missing until now
 - [ ] Page up: Companion button 18. Page down, 19, is used by pyatv
 - [ ] Volume by a step: MRP `AdjustVolume` (125)
 - [ ] Fading the sound: MRP `AudioFade` (106), for the sleep timer and "Headphones start quiet"
@@ -72,17 +72,21 @@ The names and numbers are in [docs/COMMANDS.md](docs/COMMANDS.md).
 - [ ] Speed: `ChangePlaybackRate` (20) with 1.5. Tubi offers only 8 to 96 times, both ways, and 1.5 changed nothing on a paused film
 - [ ] Fast forward and rewind, begin and end (9 to 12), for holding a button. Next and previous chapter (25, 26)
 - [ ] Audio language, with a title that has more than one (`EnableLanguageOption`)
-- [ ] `FetchMediaControlStatus`, `FetchSupportedActionsEvent` and `FetchCurrentNowPlayingInfoEvent` again: the first answered 256 and the
-      others nothing, with nothing playing
+- [ ] `FetchMediaControlStatus`, `FetchSupportedActionsEvent` and `FetchCurrentNowPlayingInfoEvent` again: the first says what can be
+      controlled, and the others answered nothing, with nothing playing
 
 **3. The remote and the TV**
 
-- [ ] Finding a lost remote: Companion `ToggleFindingMode`. The TV says whether Find My can find its remote
+- [ ] Finding a lost remote: Companion `ToggleFindingMode` with `FindingModeEnabledKey`. The TV says whether Find My can find its remote
 - [ ] The app in front, on the Remote screen and in automations. `TopShelfItems` names it at any time, also when nothing plays. Needs
       nobody at the TV
 - [ ] The paired remote's firmware and whether it is connected, on the TV's page (`FetchSiriRemoteInfo` works)
-- [ ] Opening a page of the TV's Settings by link (`prefs:root=...`), first of all its sound page. The level Isolate of Enhance Dialogue
+- [ ] Opening a page of the TV's Settings by link, first `prefs:root=VOLUME`, then `WirelessAudioSync` and `ScreenSaver`.
+      The level Isolate of Enhance Dialogue
       might be set there
+
+- [ ] A game controller from the app, for games (`_gcStart`, `_hidGC`). Its values are to be worked out first
+- [ ] Actors and songs of the scene that plays, if the request for them is found
 
 **4. Music**
 
