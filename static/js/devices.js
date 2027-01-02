@@ -78,12 +78,13 @@ const Devices = {
 			return House.button( I18n.get( missing ? "devices.pair_" + protocol : "devices.pair_again" ) , missing ? "primary" : "secondary" , () => ( missing ? this.pairAll( device ) : this.pair( device , protocol ) ) );
 		}).filter( Boolean ).sort( ( one , other ) => other.classList.contains( "btn-outline-primary" ) - one.classList.contains( "btn-outline-primary" ) );
 		const disney = device.paired.includes( "companion" ) ? [ House.button( I18n.get( "devices.disney_button" ) , "secondary" , () => this.disneyProfile( device ) ) ] : [];
+		const soft = device.kind === "apple_tv" && device.paired.includes( "airplay" ) ? [ House.button( I18n.get( "devices.soft_button" ) , "secondary" , () => this.softSleep( device ) ) ] : [];
 		return Dom.el( "tr" , { attrs: { "data-key": "device-" + device.id } , children: [
 			Dom.el( "td" , { children: [ Dom.editable( device.name , { label: I18n.get( "devices.table_name" ) , maxLength: 60 , save: ( name ) => this.rename( device , name ) } ) ] } ),
 			Dom.el( "td" , { children: [ Dom.el( "div" , { text: this.kindText( device ) } ) , Dom.el( "div" , { class: "small text-body-secondary" , text: device.address } ) ] } ),
 			Dom.el( "td" , { children: [ Dom.badge( I18n.get( "devices." + device.status ) , tone ),
 				...notes.map( ( note ) => Dom.el( "div" , { class: "small text-body-secondary" , text: note } ) ) ] } ),
-			Dom.el( "td" , { children: [ Dom.rowActions( device.name , [ ...pairing , ...disney , House.button( I18n.get( "devices.forget" ) , "danger" , () => this.forget( device ) ) ] ) ] } ),
+			Dom.el( "td" , { children: [ Dom.rowActions( device.name , [ ...pairing , ...disney , ...soft , House.button( I18n.get( "devices.forget" ) , "danger" , () => this.forget( device ) ) ] ) ] } ),
 		]});
 	},
 
@@ -117,6 +118,23 @@ const Devices = {
 		});
 		if ( !done || after === before ) return;
 		Undo.record( { label: I18n.get( "undo.disney_profile" ) , toast: true , undo: () => set( before ) , redo: () => set( after ) } );
+	},
+
+	async softSleep( device ) {
+		const before = device.soft_sleep;
+		const set = async ( on ) => {
+			await Api.deviceDo( device.id , "soft-sleep" , { on: on } );
+			await this.refresh();
+		};
+		let after = before;
+		const done = await Dom.form( {
+			title: House.fill( "devices.soft_heading" , { name: device.name } ),
+			fields: [ { name: "ending" , type: "select" , label: I18n.get( "devices.soft_label" ) , help: I18n.get( "devices.soft_help" ) , value: before ? "fade" : "once",
+				options: [ "once" , "fade" ].map( ( each ) => ( { value: each , label: I18n.get( "devices.soft_" + each ) } ) ) } ],
+			save: async ( values ) => { after = values.ending === "fade"; await set( after ); return true; },
+		});
+		if ( !done || after === before ) return;
+		Undo.record( { label: I18n.get( "undo.soft_sleep" ) , toast: true , undo: () => set( before ) , redo: () => set( after ) } );
 	},
 
 	// Its pairing is kept for the few minutes it can be put back in.

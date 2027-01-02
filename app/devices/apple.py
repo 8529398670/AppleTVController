@@ -104,6 +104,7 @@ ABILITIES: dict[ str , FeatureName ] = {
 	# Needs the same connection as the list of apps, and no more than that.
 	"captions": FeatureName.AppList ,
 	"reduce_loud_sounds": FeatureName.AppList ,
+	"appearance": FeatureName.AppList ,
 }
 
 # The TV's caption setting in the numbers of its Companion protocol, which pyatv
@@ -117,6 +118,14 @@ CAPTIONS_FIELD = "_mcs"
 LOUD_SOUNDS , LOUD_SOUNDS_FIELD = "ToggleReduceLoudSounds" , "ReduceLoundSoundsEnabled"
 # Between the two it is sent, as it was when that was seen to work.
 LOUD_SOUNDS_SECONDS = 0.5
+
+# Light or dark over Companion. Without its field the TV answers and does nothing.
+APPEARANCE , APPEARANCE_FIELD = "ToggleSystemAppearance" , "SystemAppearanceLight"
+
+# The TV fades out over the time its answer gives, then pauses by itself, which
+# took up to a second more.
+FADE_OUT = 0
+FADE_MAX_SECONDS , FADE_PAUSE_SECONDS = 3.0 , 1.0
 
 # The mute key of a USB keyboard: HID's consumer page, and its usage there.
 MUTE_KEY = ( 0x0C , 0xE2 )
@@ -594,6 +603,24 @@ class AppleConnection( Connection ):
 			if index:
 				await asyncio.sleep( LOUD_SOUNDS_SECONDS )
 			await _ask( asyncio.wait_for( api._send_command( LOUD_SOUNDS , { LOUD_SOUNDS_FIELD: value } ) , QUEUE_SECONDS ) )
+
+	async def set_appearance( self , light: bool ) -> None:
+		api = self._read( lambda: self.atv.apps.main_instance.api )
+		if api is None:
+			raise NotSupportedError()
+		await _ask( asyncio.wait_for( api._send_command( APPEARANCE , { APPEARANCE_FIELD: light } ) , QUEUE_SECONDS ) )
+
+	async def fade_out( self ) -> None:
+		players = None if self.target.kind == KIND_HOMEPOD else self._read( self._players )
+		if players is None:
+			raise NotSupportedError()
+		request = messages.create( protobuf.ProtocolMessage.AUDIO_FADE_MESSAGE )
+		protobuf.extract_inner( request ).fadeType = FADE_OUT
+		answer = await _ask( asyncio.wait_for( players.protocol.send_and_receive( request ) , QUEUE_SECONDS ) )
+		if answer.type != protobuf.ProtocolMessage.AUDIO_FADE_RESPONSE_MESSAGE:
+			raise DeviceError( "the device did not fade its sound" )
+		seconds = protobuf.extract_inner( answer ).fadeDuration / 1000
+		await asyncio.sleep( min( max( seconds , 0 ) , FADE_MAX_SECONDS ) + FADE_PAUSE_SECONDS )
 
 	async def set_noise_control( self , mode: str ) -> None:
 		players = self._read( self._players )

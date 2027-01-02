@@ -39,6 +39,7 @@ const Remote = {
 		});
 		this.sleepMenu();
 		this.loudMenu();
+		this.appearanceMenu();
 		this.noiseMenu();
 		Siri.init();
 		Dom.get( "remote-speakers" ).addEventListener( "show.bs.dropdown" , () => this.openSpeakers() );
@@ -232,6 +233,18 @@ const Remote = {
 
 	async loud( setting ) {
 		if ( await this.send( "reduce-loud-sounds" , { on: setting === "on" } ) ) Dom.toast( House.fill( "remote.loud_sent" , { setting: I18n.get( "remote.loud_" + setting ) } ) , "ok" );
+	},
+
+	// ---- light and dark ----
+
+	// Neither is marked as on: the TV never says which one is.
+	appearanceMenu() {
+		Dom.swap( Dom.get( "remote-appearance-menu" ) , ...[ "light" , "dark" ].map( ( mode ) => Dom.el( "li" , { children: [
+			Dom.el( "button" , { class: "dropdown-item" , text: I18n.get( "remote.appearance_" + mode ) , attrs: { type: "button" } , on: { click: () => this.appearance( mode ) } } ) ] } ) ) );
+	},
+
+	async appearance( mode ) {
+		if ( await this.send( "appearance" , { mode: mode } ) ) Dom.toast( House.fill( "remote.appearance_sent" , { mode: I18n.get( "remote.appearance_" + mode ) } ) , "ok" );
 	},
 
 	// ---- Enhance Dialogue ----
@@ -557,6 +570,7 @@ const Remote = {
 		Dom.text( Dom.get( "remote-power-text" ) , I18n.get( on ? "remote.turn_off" : "remote.turn_on" ) );
 		Dom.show( Dom.get( "remote-sleep" ).parentElement , tv );
 		Dom.text( Dom.get( "remote-sleep-text" ) , device.sleep_at ? House.fill( "remote.sleep_at" , { time: House.clock( device.sleep_at ) } ) : I18n.get( "remote.sleep" ) );
+		Dom.show( Dom.get( "remote-appearance" ) , tv && device.can.includes( "appearance" ) && App.currentUser.role !== "viewer" );
 		const headphones = Dom.get( "remote-headphones" );
 		Dom.show( headphones , device.headphones.length > 0 );
 		Dom.text( headphones.querySelector( "span" ) , device.headphones.join( ", " ) );

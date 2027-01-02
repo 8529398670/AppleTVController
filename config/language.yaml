@@ -179,6 +179,7 @@ undo:
   edit_headphones: "headphone settings changed"
   rename_device: "device name changed"
   disney_profile: "Disney+ profile changed"
+  soft_sleep: "sleep timer ending changed"
   favorites: "pinned apps changed"
   edit_scene: "scene changed"
   edit_automation: "automation changed"
@@ -1201,6 +1202,10 @@ remote:
   sleep_off: "Cancel the timer"
   sleep_set: "{device} switches off at {time}."
   sleep_cancelled: "Sleep timer cancelled."
+  appearance: "Light or dark"
+  appearance_light: "Light"
+  appearance_dark: "Dark"
+  appearance_sent: "Sent to the TV: {mode}"
   offline: "{device} does not answer. It may be unplugged or off the network."
   connecting: "Connecting to {device}…"
   unpaired: "{device} has not been paired yet."
@@ -1354,6 +1359,7 @@ steps:
   volume: "Set the volume"
   speakers: "Choose the speakers"
   power: "Turn on or off"
+  appearance: "Light or dark mode"
   siri: "Ask Siri"
   wait: "Wait"
   scene: "Run a scene"
@@ -1384,6 +1390,8 @@ steps:
   speakers_gone: "another speaker"
   said_power_on: "turn on"
   said_power_off: "turn off"
+  said_appearance_light: "light mode"
+  said_appearance_dark: "dark mode"
   said_siri: "ask Siri: {text}"
   said_wait: "wait {seconds} s"
   said_scene: "scene {name}"
@@ -1605,6 +1613,12 @@ devices:
   disney_first: "Choose the 1st profile"
   # {number} is 2 to 7.
   disney_nth: "Choose profile {number} from the left"
+  soft_button: "Sleep timer ending"
+  soft_heading: "Sleep timer on {name}"
+  soft_label: "When the time is up"
+  soft_help: "The fade takes about a second. What plays is then paused, and the TV turns off."
+  soft_once: "Turn off at once"
+  soft_fade: "Fade the sound, then turn off"
 
 # The Headphones card of the Devices screen.
 headphones:

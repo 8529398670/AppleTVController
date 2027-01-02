@@ -2360,6 +2360,14 @@
                   "description": "webhook: sent with the automation.fired event. Not inside a scene.",
                   "type": "string"
                 },
+                "mode": {
+                  "description": "appearance: how the Apple TV's screens look.",
+                  "enum": [
+                    "light",
+                    "dark"
+                  ],
+                  "type": "string"
+                },
                 "on": {
                   "description": "power: on or off.",
                   "type": "boolean"
@@ -2390,6 +2398,7 @@
                     "volume",
                     "speakers",
                     "power",
+                    "appearance",
                     "siri",
                     "wait",
                     "scene",
@@ -2632,6 +2641,14 @@
                   "description": "webhook: sent with the automation.fired event. Not inside a scene.",
                   "type": "string"
                 },
+                "mode": {
+                  "description": "appearance: how the Apple TV's screens look.",
+                  "enum": [
+                    "light",
+                    "dark"
+                  ],
+                  "type": "string"
+                },
                 "on": {
                   "description": "power: on or off.",
                   "type": "boolean"
@@ -2662,6 +2679,7 @@
                     "volume",
                     "speakers",
                     "power",
+                    "appearance",
                     "siri",
                     "wait",
                     "scene",
@@ -3346,6 +3364,40 @@
         "destructiveHint": false,
         "openWorldHint": false,
         "readOnlyHint": false,
+        "title": "Light or dark mode"
+      },
+      "description": "The Apple TV's own setting, which its apps follow where they have both. Where can has appearance. The TV never says which one is set, so there is no way to ask. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "device_id": {
+            "description": "The device's id, from GET /api/devices (devices_list over MCP).",
+            "type": "string"
+          },
+          "mode": {
+            "enum": [
+              "light",
+              "dark"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "device_id",
+          "mode"
+        ],
+        "type": "object"
+      },
+      "name": "device_set_appearance",
+      "route": "POST /api/devices/{device_id}/appearance",
+      "title": "Light or dark mode"
+    },
+    {
+      "adminOnly": false,
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
         "title": "Captions on, off or automatic"
       },
       "description": "Changes the Apple TV's own setting, and the captions of what plays now where its app allows it. Where can has captions. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.",
@@ -3604,6 +3656,36 @@
       "name": "device_set_shuffle",
       "route": "POST /api/devices/{device_id}/shuffle",
       "title": "Shuffle on or off"
+    },
+    {
+      "adminOnly": false,
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Fade the sound at the end of the sleep timer"
+      },
+      "description": "With it on, what plays on this Apple TV fades out over about a second and pauses, and then the TV is switched off. Off is how every device starts. A HomePod's timer is not changed by it.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "device_id": {
+            "description": "The device's id, from GET /api/devices (devices_list over MCP).",
+            "type": "string"
+          },
+          "on": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "device_id",
+          "on"
+        ],
+        "type": "object"
+      },
+      "name": "device_set_soft_sleep",
+      "route": "POST /api/devices/{device_id}/soft-sleep",
+      "title": "Fade the sound at the end of the sleep timer"
     },
     {
       "adminOnly": false,
@@ -5008,6 +5090,14 @@
                   "description": "webhook: sent with the automation.fired event. Not inside a scene.",
                   "type": "string"
                 },
+                "mode": {
+                  "description": "appearance: how the Apple TV's screens look.",
+                  "enum": [
+                    "light",
+                    "dark"
+                  ],
+                  "type": "string"
+                },
                 "on": {
                   "description": "power: on or off.",
                   "type": "boolean"
@@ -5038,6 +5128,7 @@
                     "volume",
                     "speakers",
                     "power",
+                    "appearance",
                     "siri",
                     "wait",
                     "scene",
@@ -5251,6 +5342,14 @@
                   "description": "webhook: sent with the automation.fired event. Not inside a scene.",
                   "type": "string"
                 },
+                "mode": {
+                  "description": "appearance: how the Apple TV's screens look.",
+                  "enum": [
+                    "light",
+                    "dark"
+                  ],
+                  "type": "string"
+                },
                 "on": {
                   "description": "power: on or off.",
                   "type": "boolean"
@@ -5281,6 +5380,7 @@
                     "volume",
                     "speakers",
                     "power",
+                    "appearance",
                     "siri",
                     "wait",
                     "scene",
@@ -5427,6 +5527,14 @@
                   "description": "webhook: sent with the automation.fired event. Not inside a scene.",
                   "type": "string"
                 },
+                "mode": {
+                  "description": "appearance: how the Apple TV's screens look.",
+                  "enum": [
+                    "light",
+                    "dark"
+                  ],
+                  "type": "string"
+                },
                 "on": {
                   "description": "power: on or off.",
                   "type": "boolean"
@@ -5457,6 +5565,7 @@
                     "volume",
                     "speakers",
                     "power",
+                    "appearance",
                     "siri",
                     "wait",
                     "scene",
@@ -5642,6 +5751,14 @@
                   "description": "webhook: sent with the automation.fired event. Not inside a scene.",
                   "type": "string"
                 },
+                "mode": {
+                  "description": "appearance: how the Apple TV's screens look.",
+                  "enum": [
+                    "light",
+                    "dark"
+                  ],
+                  "type": "string"
+                },
                 "on": {
                   "description": "power: on or off.",
                   "type": "boolean"
@@ -5672,6 +5789,7 @@
                     "volume",
                     "speakers",
                     "power",
+                    "appearance",
                     "siri",
                     "wait",
                     "scene",

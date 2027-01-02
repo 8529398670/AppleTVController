@@ -80,6 +80,7 @@ def add( store: Store , found: Found , name: str , manual: bool , user_id: int |
 		"paired": sorted( credentials or {} ) ,
 		"favorites": [] ,
 		"disney_profile": 0 ,
+		"soft_sleep": False ,
 		"apps": [] ,
 	} , user_id , MAX_DEVICES )
 
@@ -112,6 +113,10 @@ def set_favorites( store: Store , device_id: str , apps: list[ str ] ) -> Record
 
 def set_disney_profile( store: Store , device_id: str , profile: int ) -> Record | None:
 	return house.change( store , BUCKET_DEVICES , device_id , lambda record: record.update( disney_profile=profile ) )
+
+
+def set_soft_sleep( store: Store , device_id: str , on: bool ) -> Record | None:
+	return house.change( store , BUCKET_DEVICES , device_id , lambda record: record.update( soft_sleep=on ) )
 
 
 def parse_pyatv_conf( raw: str ) -> dict[ str , dict[ str , str ] ]:

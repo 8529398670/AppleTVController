@@ -5,6 +5,7 @@ after it. Two runs on one device wait their turn, so their buttons never mix."""
 from __future__ import annotations
 
 import asyncio
+from contextlib import suppress
 from typing import TYPE_CHECKING , Any
 
 from app.core.db import BUCKET_SCENES
@@ -90,7 +91,14 @@ async def _step( hub: "Hub" , link: "Link" , step: Step ) -> None:
 			return
 		await _ready( link , "turn_on" if step[ "on" ] else "turn_off" )
 		link.touched()
+		if step.get( "soft" ) and ( link.state[ "playing" ] or {} ).get( "state" ) == PLAYING:
+			# It is switched off all the same when it will not fade.
+			with suppress( DeviceError ):
+				await hub.connection( link.id ).fade_out()
 		await hub.connection( link.id ).set_power( step[ "on" ] )
+	elif kind == "appearance":
+		await _ready( link , "appearance" )
+		await hub.connection( link.id ).set_appearance( step[ "mode" ] == "light" )
 	elif kind == "siri":
 		await _ready( link , "siri" )
 		packets = await asyncio.to_thread( lambda: siri.encode( siri.speak( step[ "text" ] )[ :siri.RATE * 2 * siri.SECONDS_MAX ] ) )

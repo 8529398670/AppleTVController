@@ -26,7 +26,7 @@ Sent as `_send_command( name , fields )` on the connection for apps and typing. 
 | `FetchSiriRemoteInfo` | Works | The paired remote: serial number, firmware, whether it is connected, and whether Find My can find it (`supportsFindMy`) |
 | `FetchSupportedActionsEvent` , `FetchCurrentNowPlayingInfoEvent` | Works | Empty while nothing played. To be asked again during a film |
 | `ToggleReduceLoudSounds` | In the app | Takes `ReduceLoundSoundsEnabled`, true or false, spelled that way. Empty answer either way. See "Sound options" |
-| `ToggleSystemAppearance` | Not tried with its field | Light or dark. Takes `SystemAppearanceLight`, true for light. Sent without it so far, which the TV's code ignores, though it answers |
+| `ToggleSystemAppearance` | In the app | Light or dark, at once, also in an open app. Takes `SystemAppearanceLight`, true for light. Without it the TV's code ignores the request, though it answers |
 | `AddToUpNextEvent` | Not tried | Takes `IdentifierKey` |
 | `RemoveFromUpNextEvent` | Not tried | Changes the account's list, so ask first |
 | `MarkAsWatchedEvent` | Not tried | Changes what counts as watched, so ask first |
@@ -41,7 +41,8 @@ The TV sends by itself: `TopShelfItems` (the app in front), `_iMC` (media), and 
 
 ### Buttons (`_hidC`)
 1 up, 2 down, 3 left, 4 right, 5 menu, 6 select, 7 home, 8 volume up, 9 volume down, 10 Siri (does not make it record), 11
-screensaver, 12 sleep, 13 wake, 14 play or pause, 15 channel up, 16 channel down, 17 guide, 18 page up, 19 page down. 18 has not been tried.
+screensaver, 12 sleep, 13 wake, 14 play or pause, 15 channel up, 16 channel down, 17 guide, 18 mute,
+19 Control Center. pyatv names the last two page up and page down, and no page moved (on video, tvOS 27.3).
 
 ### Media commands (`_mcc`)
 1 play, 2 pause, 3 next, 4 previous, 5 get volume, 6 set volume, 7 skip by seconds, 8 and 9 fast forward begin and end, 10 and
@@ -219,15 +220,15 @@ The connection for the remote, what plays and the sound. Needs the first PIN.
 | 103 | `RemoveSyncedEndpoints` | - | |
 | 104 | `PlayerClientProperties` | - | |
 | 105 | `OriginClientProperties` | - | |
-| 106 | `AudioFade` | Not tried | Fade the sound |
-| 107 | `AudioFadeResponse` | - | |
+| 106 | `AudioFade` | In the app | The sleep timer's soft ending. `fadeType` 0 fades out over the time the answer gives (1000 ms), then the TV pauses what plays. 1 is fade in, accepted, effect not confirmed. See [NOTES.md](../NOTES.md) |
+| 107 | `AudioFadeResponse` | - | `fadeDuration` in ms |
 | 108 | `DiscoveryUpdateEndpoints` | - | |
 | 109 | `DiscoveryUpdateOutputDevices` | - | |
 | 110 | `SetListeningMode` | In the app | AirPods noise control |
 | 120 | `ConfigureConnection` | - | |
 | 121 | `CreateHostedEndpointRequest` | - | |
 | 122 | `CreateHostedEndpointResponse` | - | |
-| 125 | `AdjustVolume` | Not tried | Volume by a step |
+| 125 | `AdjustVolume` | Refused on HDMI | Volume by a step: 1 to 3 up (small, medium, large), 4 to 6 down. Not tried with HomePods or AirPods as the speakers |
 | 126 | `GetVolumeMuted` | No answer | Whether it is muted |
 | 127 | `GetVolumeMutedResult` | - | |
 | 128 | `MuteVolume` | Refused | Mute. The mute key works instead |

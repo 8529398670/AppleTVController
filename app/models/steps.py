@@ -8,6 +8,7 @@ or the one that set the automation off. What each type carries:
 	volume   level, 0 to 100, and fade: seconds to get there
 	speakers speakers: what an Apple TV plays through
 	power    on
+	appearance mode: light or dark, for an Apple TV
 	siri     text: what to ask the Siri of an Apple TV
 	wait     seconds
 	scene    scene_id: another scene's steps (not inside a scene)
@@ -28,7 +29,8 @@ MAX_WAIT_SECONDS = 120
 MESSAGE_MAX = 200
 MAX_FADE_SECONDS = 60
 MAX_SPEAKERS = 16
-TYPES = ( "press" , "app" , "volume" , "speakers" , "power" , "siri" , "wait" , "scene" , "webhook" )
+TYPES = ( "press" , "app" , "volume" , "speakers" , "power" , "appearance" , "siri" , "wait" , "scene" , "webhook" )
+APPEARANCES = ( "light" , "dark" )
 Step = dict[ str , Any ]
 
 
@@ -75,6 +77,10 @@ def check( store: Store , steps: list[ Step ] , scenes: bool ) -> list[ Step ]:
 			kept[ "speakers" ] = list( wanted )
 		elif kind == "power":
 			kept[ "on" ] = _need( step , "on" , bool , where )
+		elif kind == "appearance":
+			kept[ "mode" ] = _need( step , "mode" , str , where )
+			if kept[ "mode" ] not in APPEARANCES:
+				raise HouseError( f"{where}: mode must be light or dark" )
 		elif kind == "siri":
 			kept[ "text" ] = " ".join( _need( step , "text" , str , where ).split() )
 			if not 1 <= len( kept[ "text" ] ) <= siri.TEXT_MAX:

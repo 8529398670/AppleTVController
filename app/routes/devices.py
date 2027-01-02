@@ -164,9 +164,10 @@ class Device( Reply ):
 	group: Annotated[ str , Meta( description="Devices with the same one play the same sound together. Empty when it does not say." ) ]
 	app: AppName | None
 	typing: Annotated[ bool , Meta( description="A text field is open on the screen." ) ]
-	can: Annotated[ list[ str ] , Meta( description="What works right now: button names, and set_volume, speakers, shuffle, captions, reduce_loud_sounds, enhance_dialogue, noise_control, seek, turn_on, turn_off, apps, launch, up_next, type, artwork." ) ]
+	can: Annotated[ list[ str ] , Meta( description="What works right now: button names, and set_volume, speakers, shuffle, captions, reduce_loud_sounds, appearance, enhance_dialogue, noise_control, seek, turn_on, turn_off, apps, launch, up_next, type, artwork." ) ]
 	favorites: list[ AppName ]
 	disney_profile: Annotated[ int , Meta( description="Which profile, counted from the left, is chosen when Disney+ asks who is watching after a link. 0 leaves that to a person." ) ]
+	soft_sleep: Annotated[ bool , Meta( description="Whether its sleep timer fades the sound out before switching it off." ) ]
 	sleep_at: Annotated[ DateTime | None , Meta( description="When its sleep timer runs out." ) ]
 
 
@@ -204,6 +205,7 @@ def row( request: Request , record: Record , timers: dict[ str , str ] ) -> Devi
 		typing=state[ "typing" ] , can=state[ "can" ] ,
 		favorites=[ AppName( id=each , name=names.get( each , each ) ) for each in record[ "favorites" ] ] ,
 		disney_profile=record.get( "disney_profile" ) or 0 ,
+		soft_sleep=bool( record.get( "soft_sleep" ) ) ,
 		sleep_at=timers.get( record[ "id" ] ) ,
 	)
 
@@ -582,6 +584,21 @@ def set_reduce_loud_sounds( request: Request , body: SetReduceLoudSounds ) -> Ok
 	return OkReply( ok=True )
 
 
+class SetAppearance( DevicePath ):
+	mode: Literal[ "light" , "dark" ]
+
+
+@route(
+	"POST /api/devices/{device_id}/appearance" , summary="Light or dark mode" ,
+	tag="Devices" , feature="devices" , errors=( 409 , ) ,
+	description="The Apple TV's own setting, which its apps follow where they have both. Where can has appearance. The TV never says which one is set, so there is no way to ask. " + NEEDS ,
+	mcp="device_set_appearance" , enabled=devices_on ,
+)
+def set_appearance( request: Request , body: SetAppearance ) -> OkReply:
+	_do( request , body.device_id , lambda connection: connection.set_appearance( body.mode == "light" ) )
+	return OkReply( ok=True )
+
+
 class SetEnhanceDialogue( DevicePath ):
 	level: Annotated[ Literal[ "enhance_more" , "enhance" , "off" ] , Meta( description="In Prime Video: High, Medium and Off." ) ]
 
@@ -769,6 +786,26 @@ def set_disney_profile( request: Request , body: SetDisneyProfile ) -> Device:
 	device_or_404( request , body.device_id )
 	try:
 		models.set_disney_profile( house_store( request ) , body.device_id , body.profile )
+	except HouseError as error:
+		raise refusal( error ) from None
+	_resync( request )
+	return _one( request , body.device_id )
+
+
+class SetSoftSleep( DevicePath ):
+	on: bool
+
+
+@route(
+	"POST /api/devices/{device_id}/soft-sleep" , summary="Fade the sound at the end of the sleep timer" ,
+	tag="Devices" , feature="devices" ,
+	description="With it on, what plays on this Apple TV fades out over about a second and pauses, and then the TV is switched off. Off is how every device starts. A HomePod's timer is not changed by it." ,
+	mcp="device_set_soft_sleep" , enabled=devices_on ,
+)
+def set_soft_sleep( request: Request , body: SetSoftSleep ) -> Device:
+	device_or_404( request , body.device_id )
+	try:
+		models.set_soft_sleep( house_store( request ) , body.device_id , body.on )
 	except HouseError as error:
 		raise refusal( error ) from None
 	_resync( request )

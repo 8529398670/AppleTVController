@@ -61,10 +61,11 @@ The names and numbers are in [docs/COMMANDS.md](docs/COMMANDS.md).
 
 **1. Seen at once, with somebody at the TV**
 
-- [ ] Light and dark: Companion `ToggleSystemAppearance` with `SystemAppearanceLight`. The field was missing until now
-- [ ] Page up: Companion button 18. Page down, 19, is used by pyatv
-- [ ] Volume by a step: MRP `AdjustVolume` (125)
-- [ ] Fading the sound: MRP `AudioFade` (106), for the sleep timer and "Headphones start quiet"
+- [x] Light and dark: Companion `ToggleSystemAppearance` with `SystemAppearanceLight`. Works, on video 2027-01-02. In the app
+- [x] Page up: Companion button 18. It is mute, and 19 is Control Center. No page moves, on video 2027-01-02
+- [ ] Volume by a step: MRP `AdjustVolume` (125). Refused over HDMI 2027-01-02. To be tried with a HomePod or AirPods
+- [x] Fading the sound: MRP `AudioFade` (106). Fades out over a second and pauses, 2027-01-02. In the app for the sleep timer, per TV.
+      It could also be a softer pause. Fade in is not needed
 
 **2. While a series or film plays**
 

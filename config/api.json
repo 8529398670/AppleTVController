@@ -491,7 +491,7 @@
             ]
           },
           "can": {
-            "description": "What works right now: button names, and set_volume, speakers, shuffle, captions, reduce_loud_sounds, enhance_dialogue, noise_control, seek, turn_on, turn_off, apps, launch, up_next, type, artwork.",
+            "description": "What works right now: button names, and set_volume, speakers, shuffle, captions, reduce_loud_sounds, appearance, enhance_dialogue, noise_control, seek, turn_on, turn_off, apps, launch, up_next, type, artwork.",
             "items": {
               "type": "string"
             },
@@ -580,6 +580,10 @@
               "null"
             ]
           },
+          "soft_sleep": {
+            "description": "Whether its sleep timer fades the sound out before switching it off.",
+            "type": "boolean"
+          },
           "status": {
             "enum": [
               "connected",
@@ -634,6 +638,7 @@
           "playing",
           "power",
           "sleep_at",
+          "soft_sleep",
           "status",
           "system",
           "typing",
@@ -2672,6 +2677,14 @@
             "description": "webhook: sent with the automation.fired event. Not inside a scene.",
             "type": "string"
           },
+          "mode": {
+            "description": "appearance: how the Apple TV's screens look.",
+            "enum": [
+              "light",
+              "dark"
+            ],
+            "type": "string"
+          },
           "on": {
             "description": "power: on or off.",
             "type": "boolean"
@@ -2702,6 +2715,7 @@
               "volume",
               "speakers",
               "power",
+              "appearance",
               "siri",
               "wait",
               "scene",
@@ -12532,6 +12546,104 @@
       },
       "x-feature": "devices"
     },
+    "/api/devices/{device_id}/appearance": {
+      "post": {
+        "description": "The Apple TV's own setting, which its apps follow where they have both. Where can has appearance. The TV never says which one is set, so there is no way to ask. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.",
+        "operationId": "post_api_devices_device_id_appearance",
+        "parameters": [
+          {
+            "description": "The device's id, from GET /api/devices (devices_list over MCP).",
+            "in": "path",
+            "name": "device_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "csrf_token": {
+                    "description": "From GET /api/me. Browser sessions only.",
+                    "type": "string"
+                  },
+                  "mode": {
+                    "enum": [
+                      "light",
+                      "dark"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "mode"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Light or dark mode",
+        "tags": [
+          "Devices"
+        ]
+      },
+      "x-feature": "devices"
+    },
     "/api/devices/{device_id}/apps": {
       "get": {
         "description": "Needs the companion pairing. The list is kept, so it is there while the device sleeps.",
@@ -14694,6 +14806,89 @@
           }
         ],
         "summary": "Switch it off in a while",
+        "tags": [
+          "Devices"
+        ]
+      },
+      "x-feature": "devices"
+    },
+    "/api/devices/{device_id}/soft-sleep": {
+      "post": {
+        "description": "With it on, what plays on this Apple TV fades out over about a second and pauses, and then the TV is switched off. Off is how every device starts. A HomePod's timer is not changed by it.",
+        "operationId": "post_api_devices_device_id_soft_sleep",
+        "parameters": [
+          {
+            "description": "The device's id, from GET /api/devices (devices_list over MCP).",
+            "in": "path",
+            "name": "device_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "csrf_token": {
+                    "description": "From GET /api/me. Browser sessions only.",
+                    "type": "string"
+                  },
+                  "on": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "on"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Device"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Fade the sound at the end of the sleep timer",
         "tags": [
           "Devices"
         ]

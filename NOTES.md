@@ -91,7 +91,7 @@ Tested 2026-12-31 on the Family Room Apple TV 4K (gen 3), tvOS 27.3, with pyatv 
 | Type | Message | Field | Value |
 |---|---|---|---|
 | 110 | SetListeningMode (AirPods noise control) | 92 | text, below |
-| 125 | AdjustVolume | 97 | number, meaning not worked out |
+| 125 | AdjustVolume | 97 | 1 number: 1 to 3 up (small, medium, large), 4 to 6 down; 2 id of the speaker |
 | 126 / 127 | GetVolumeMuted and its answer | 98 | none |
 | 128 | MuteVolume | 116 | true or false |
 | 130 | SetConversationDetectionEnabled | 118 | true or false |
@@ -220,7 +220,7 @@ Named in `TVRemoteCore.framework`, and sent as `_send_command( name , fields )`.
 | `FetchSiriRemoteInfo` | The remote that is paired: serial number, firmware, whether it is connected |
 | `FetchSupportedActionsEvent` , `FetchCurrentNowPlayingInfoEvent` | Answered, empty while nothing played |
 | `ToggleReduceLoudSounds` | Switches Reduce Loud Sounds, with the field `ReduceLoundSoundsEnabled`, Apple's spelling. Empty answer. See "Sound options" in [docs/COMMANDS.md](docs/COMMANDS.md) |
-| `ToggleSystemAppearance` | Accepted with an empty answer, four times, and no event followed. It did nothing: the TV's code (`tvremoted`, tvOS 26.5) reads the field `SystemAppearanceLight`, true or false, and ignores a request without it. To be sent with it |
+| `ToggleSystemAppearance` | Accepted with an empty answer, four times, and no event followed. It did nothing: the TV's code (`tvremoted`, tvOS 26.5) reads the field `SystemAppearanceLight`, true or false, and ignores a request without it. Sent with it on 2027-01-02, light and dark twice each, and it works: on video, the TV app turned light and dark each time within a second. The TV did not say which was set before |
 
 Named there and not sent: `AddToUpNextEvent`, `RemoveFromUpNextEvent`, `MarkAsWatchedEvent`, `PlayMediaEvent` (the first takes
 `IdentifierKey`), `SwitchUserAccountEvent`, `SwitchActiveUserAccountEvent` (`SwitchAccountID`), `ToggleCaptions` and
@@ -244,13 +244,31 @@ macOS has 97 MRP types and pyatv names 83.
 
 - **Work, and pyatv never sends them:** listening mode (110), the microphone (28 to 31), volume and its abilities (49, 62).
 - **Refused:** mute (128) and conversation awareness (130). **No answer:** whether it is muted (126).
-- **Not tried, and may be of use:** AdjustVolume (125), AudioFade (106), SetHiliteMode (40), the playback session ones (70 to
+- **Not tried, and may be of use:** SetHiliteMode (40), the playback session ones (70 to
   76), which move what plays to another device, RequestGroupSession (132), SetDiscoveryMode (101), and
   PromptForRouteAuthorization (59).
 - **Not tried, and of no clear use here:** game controllers (18 to 22, 35), application connections (133 to 136), hosted
   endpoints (121, 122).
 - The rest is what pyatv uses already, answers to the above, or news that the TV sends by itself.
 - **Commands** inside SendCommand are a list of their own, and only those that an app offers can work: `supportedCommands`.
+
+## Companion buttons 18 and 19
+Family Room, tvOS 27.3, filmed 2027-01-02, in the TV app's library. pyatv names them page up and page down.
+
+- **19** opened Control Center. Pressed again while it was open, nothing visible changed.
+- **18** showed the mute sign. Pressed again 4 s later, it showed volume 24. So it mutes and brings the sound back.
+- No page moved with either. Control Center stayed open, and the next press of Home only closed it.
+
+## Sound fade and volume steps
+Family Room, tvOS 27.3, sound over HDMI, a YouTube video, 2027-01-02.
+
+- **AudioFade (106, field 88), `fadeType` 0:** answered by 107 with `fadeDuration` 1000. What plays pauses about a second later. Seen
+  three times. Naming the app in `playerPath` makes no difference.
+- **`fadeType` 1:** an empty answer. What it does is not known, and it is not needed: play after a fade out started the video
+  again within a second, without it. Twice the connection that sent the fade went on saying paused, while a new one said playing.
+- **AdjustVolume (125, field 97):** refused, with and without the speaker's id: error 37, "Output device volume control is only
+  possible if the endpoint is picked or remote controllable", and 36, the same for the endpoint. The names of the steps are from
+  MediaRemote in tvOS 26.5, in the order they are listed there.
 
 ## Closing every app
 `close_all` in `app/devices/apple.py`. Family Room, tvOS 27.3, 2027-01-01.

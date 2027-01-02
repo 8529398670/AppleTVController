@@ -4540,6 +4540,7 @@ Does its steps whether or not it is switched on, and whatever its conditions say
 | GET | [`/api/devices/found`](#get-apidevicesfound) | Devices on the network that are not added | browser session or API key, anyone signed in |
 | POST | [`/api/devices/import`](#post-apidevicesimport) | Bring over pairings made with pyatv | browser session only, anyone signed in |
 | GET | [`/api/devices/{device_id}`](#get-apidevicesdevice_id) | One device | browser session or API key, anyone signed in |
+| POST | [`/api/devices/{device_id}/appearance`](#post-apidevicesdevice_idappearance) | Light or dark mode | browser session or API key, anyone signed in |
 | GET | [`/api/devices/{device_id}/apps`](#get-apidevicesdevice_idapps) | The apps on an Apple TV | browser session or API key, anyone signed in |
 | GET | [`/api/devices/{device_id}/artwork`](#get-apidevicesdevice_idartwork) | The picture of what is playing | browser session or API key, anyone signed in |
 | GET | [`/api/devices/{device_id}/captions`](#get-apidevicesdevice_idcaptions) | Whether captions show | browser session or API key, anyone signed in |
@@ -4564,6 +4565,7 @@ Does its steps whether or not it is switched on, and whatever its conditions say
 | POST | [`/api/devices/{device_id}/shuffle`](#post-apidevicesdevice_idshuffle) | Shuffle on or off | browser session or API key, anyone signed in |
 | POST | [`/api/devices/{device_id}/siri`](#post-apidevicesdevice_idsiri) | Ask the Siri of an Apple TV | browser session or API key, anyone signed in |
 | POST | [`/api/devices/{device_id}/sleep-timer`](#post-apidevicesdevice_idsleep-timer) | Switch it off in a while | browser session or API key, anyone signed in |
+| POST | [`/api/devices/{device_id}/soft-sleep`](#post-apidevicesdevice_idsoft-sleep) | Fade the sound at the end of the sleep timer | browser session or API key, anyone signed in |
 | GET | [`/api/devices/{device_id}/speakers`](#get-apidevicesdevice_idspeakers) | What an Apple TV can play through | browser session or API key, anyone signed in |
 | POST | [`/api/devices/{device_id}/speakers`](#post-apidevicesdevice_idspeakers) | Choose what an Apple TV plays through | browser session or API key, anyone signed in |
 | GET | [`/api/devices/{device_id}/text`](#get-apidevicesdevice_idtext) | What is typed in the open text field | browser session or API key, anyone signed in |
@@ -4704,6 +4706,37 @@ The same as its entry in GET /api/devices.
 **Reply 200**: Success
 
 [`Device`](#device).
+
+### POST /api/devices/{device_id}/appearance
+
+Light or dark mode
+
+The Apple TV's own setting, which its apps follow where they have both. Where can has appearance. The TV never says which one is set, so there is no way to ask. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.
+
+|  |  |
+|---|---|
+| Who may call | browser session or API key, anyone signed in |
+| MCP tool | [`device_set_appearance`](mcp.md#device_set_appearance) |
+| Errors | 400, 401, 403, 404, 409, 429, 503 |
+
+**Parameters**
+
+| Name | In | Type | Required | Limits | Description |
+|---|---|---|---|---|---|
+| `device_id` | path | string | yes |  | The device's id, from GET /api/devices (devices_list over MCP). |
+
+**Request body**
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `csrf_token` | string | no |  | From GET /api/me. Browser sessions only. |
+| `mode` | string | yes | one of `light`, `dark` |  |
+
+**Reply 200**: Success
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `ok` | boolean | yes |  |  |
 
 ### GET /api/devices/{device_id}/apps
 
@@ -5401,6 +5434,35 @@ An Apple TV goes to sleep, a HomePod stops playing, within half a minute of the 
 |---|---|---|---|---|
 | `csrf_token` | string | no |  | From GET /api/me. Browser sessions only. |
 | `minutes` | integer | yes | 0 to 720 | From now, up to 720. 0 takes the timer away. |
+
+**Reply 200**: Success
+
+[`Device`](#device).
+
+### POST /api/devices/{device_id}/soft-sleep
+
+Fade the sound at the end of the sleep timer
+
+With it on, what plays on this Apple TV fades out over about a second and pauses, and then the TV is switched off. Off is how every device starts. A HomePod's timer is not changed by it.
+
+|  |  |
+|---|---|
+| Who may call | browser session or API key, anyone signed in |
+| MCP tool | [`device_set_soft_sleep`](mcp.md#device_set_soft_sleep) |
+| Errors | 400, 401, 403, 404, 429, 503 |
+
+**Parameters**
+
+| Name | In | Type | Required | Limits | Description |
+|---|---|---|---|---|---|
+| `device_id` | path | string | yes |  | The device's id, from GET /api/devices (devices_list over MCP). |
+
+**Request body**
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `csrf_token` | string | no |  | From GET /api/me. Browser sessions only. |
+| `on` | boolean | yes |  |  |
 
 **Reply 200**: Success
 
@@ -6872,7 +6934,7 @@ The shapes the routes above refer to by name.
 |---|---|---|---|---|
 | `address` | string | yes |  |  |
 | `app` | [`App`](#app) or null | yes |  |  |
-| `can` | array of string | yes |  | What works right now: button names, and set_volume, speakers, shuffle, captions, reduce_loud_sounds, enhance_dialogue, noise_control, seek, turn_on, turn_off, apps, launch, up_next, type, artwork. |
+| `can` | array of string | yes |  | What works right now: button names, and set_volume, speakers, shuffle, captions, reduce_loud_sounds, appearance, enhance_dialogue, noise_control, seek, turn_on, turn_off, apps, launch, up_next, type, artwork. |
 | `disney_profile` | integer | yes |  | Which profile, counted from the left, is chosen when Disney+ asks who is watching after a link. 0 leaves that to a person. |
 | `error` | string | yes |  |  |
 | `favorites` | array of [`App`](#app) | yes |  |  |
@@ -6888,6 +6950,7 @@ The shapes the routes above refer to by name.
 | `playing` | [`Playing`](#playing) or null | yes |  |  |
 | `power` | boolean or null | yes |  | null when it does not say. |
 | `sleep_at` | string (date-time) or null | yes |  | When its sleep timer runs out. |
+| `soft_sleep` | boolean | yes |  | Whether its sleep timer fades the sound out before switching it off. |
 | `status` | string | yes | one of `connected`, `connecting`, `offline`, `unpaired` |  |
 | `system` | string | yes |  | Its software version, once it has been connected to. |
 | `typing` | boolean | yes |  | A text field is open on the screen. |
@@ -7402,12 +7465,13 @@ One of these:
 | `fade` | number | no |  | volume: seconds to get there, up to 60. Left out: at once. |
 | `level` | number | no |  | volume: 0 to 100. |
 | `message` | string | no |  | webhook: sent with the automation.fired event. Not inside a scene. |
+| `mode` | string | no | one of `light`, `dark` | appearance: how the Apple TV's screens look. |
 | `on` | boolean | no |  | power: on or off. |
 | `scene_id` | string | no |  | scene: whose steps to do. Not inside a scene. |
 | `seconds` | number | no |  | wait: up to 120 in all. |
 | `speakers` | array of string | no |  | speakers: what the Apple TV plays through, by the ids from GET /api/devices/{device_id}/speakers. |
 | `text` | string | no |  | siri: what to ask the Apple TV's Siri, such as: Play Yesterday by The Beatles. |
-| `type` | string | yes | one of `press`, `app`, `volume`, `speakers`, `power`, `siri`, `wait`, `scene`, `webhook` |  |
+| `type` | string | yes | one of `press`, `app`, `volume`, `speakers`, `power`, `appearance`, `siri`, `wait`, `scene`, `webhook` |  |
 
 ### Theme
 

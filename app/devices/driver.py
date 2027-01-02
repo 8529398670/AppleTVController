@@ -132,6 +132,14 @@ class Connection( ABC ):
 	async def set_reduce_loud_sounds( self , on: bool ) -> None:
 		raise NotSupportedError()
 
+	async def set_appearance( self , light: bool ) -> None:
+		"""Light or dark, for the whole device."""
+		raise NotSupportedError()
+
+	async def fade_out( self ) -> None:
+		"""Fade the sound of what plays and pause it. Returns once it is done."""
+		raise NotSupportedError()
+
 	async def set_noise_control( self , mode: str ) -> None:
 		"""For the headphones connected to it."""
 		raise NotSupportedError()

@@ -123,6 +123,7 @@ const House = {
 			volume: () => this.fill( step.fade ? "steps.said_fade" : "steps.said_volume" , { level: Math.round( step.level ) , seconds: step.fade } ),
 			speakers: () => this.fill( "steps.said_speakers" , { names: step.speakers.map( ( each ) => this.speakerName( each ) ).join( ", " ) } ),
 			power: () => I18n.get( step.on ? "steps.said_power_on" : "steps.said_power_off" ),
+			appearance: () => I18n.get( "steps.said_appearance_" + step.mode ),
 			siri: () => this.fill( "steps.said_siri" , { text: step.text } ),
 			wait: () => this.fill( "steps.said_wait" , { seconds: step.seconds } ),
 			scene: () => this.fill( "steps.said_scene" , { name: this.sceneName( step.scene_id ) } ),
@@ -223,7 +224,7 @@ const House = {
 	},
 
 	stepRow( step , options , on ) {
-		const types = [ "press" , "app" , "volume" , "speakers" , "power" , "siri" , "wait" ].concat( options.scenes ? [ "scene" , "webhook" ] : [] );
+		const types = [ "press" , "app" , "volume" , "speakers" , "power" , "appearance" , "siri" , "wait" ].concat( options.scenes ? [ "scene" , "webhook" ] : [] );
 		const type = this.select( types.map( ( name ) => ( { value: name , label: I18n.get( "steps." + name ) } ) ) , step.type );
 		const fields = Dom.el( "div" , { class: "row g-2 mt-0" } );
 		let read = () => ( {} );
@@ -294,6 +295,10 @@ const House = {
 		if ( type === "power" ) {
 			const on = this.select( [ { value: "on" , label: I18n.get( "steps.power_on" ) } , { value: "off" , label: I18n.get( "steps.power_off" ) } ] , step.on === false ? "off" : "on" );
 			return { controls: [ this.stepControl( "steps.power_label" , on ) , where ] , read: () => onDevice( { on: on.value === "on" } ) };
+		}
+		if ( type === "appearance" ) {
+			const mode = this.select( [ "light" , "dark" ].map( ( name ) => ( { value: name , label: I18n.get( "remote.appearance_" + name ) } ) ) , step.mode || "dark" );
+			return { controls: [ this.stepControl( "steps.power_label" , mode ) , where ] , read: () => onDevice( { mode: mode.value } ) };
 		}
 		if ( type === "siri" ) {
 			const text = this.input( "text" , step.text || "" , { maxlength: "200" , placeholder: I18n.get( "steps.text_help" ) , required: "" } );

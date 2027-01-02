@@ -82,6 +82,7 @@ Every tool POST /mcp offers. Written by scripts/api_docs.sh from the registered 
 | [`device_rename`](#device_rename) | [`POST /api/devices/{device_id}/rename`](api.md#post-apidevicesdevice_idrename) | any key | Rename a device |
 | [`device_restore`](#device_restore) | [`POST /api/devices/{device_id}/restore`](api.md#post-apidevicesdevice_idrestore) | any key | Put back a forgotten device |
 | [`device_seek`](#device_seek) | [`POST /api/devices/{device_id}/seek`](api.md#post-apidevicesdevice_idseek) | any key | Go to a moment in what is playing |
+| [`device_set_appearance`](#device_set_appearance) | [`POST /api/devices/{device_id}/appearance`](api.md#post-apidevicesdevice_idappearance) | any key | Light or dark mode |
 | [`device_set_captions`](#device_set_captions) | [`POST /api/devices/{device_id}/captions`](api.md#post-apidevicesdevice_idcaptions) | any key | Captions on, off or automatic |
 | [`device_set_disney_profile`](#device_set_disney_profile) | [`POST /api/devices/{device_id}/disney-profile`](api.md#post-apidevicesdevice_iddisney-profile) | any key | Choose the Disney+ profile links use |
 | [`device_set_enhance_dialogue`](#device_set_enhance_dialogue) | [`POST /api/devices/{device_id}/enhance-dialogue`](api.md#post-apidevicesdevice_idenhance-dialogue) | any key | Set Enhance Dialogue |
@@ -90,6 +91,7 @@ Every tool POST /mcp offers. Written by scripts/api_docs.sh from the registered 
 | [`device_set_power`](#device_set_power) | [`POST /api/devices/{device_id}/power`](api.md#post-apidevicesdevice_idpower) | any key | Switch it on or off |
 | [`device_set_reduce_loud_sounds`](#device_set_reduce_loud_sounds) | [`POST /api/devices/{device_id}/reduce-loud-sounds`](api.md#post-apidevicesdevice_idreduce-loud-sounds) | any key | Reduce Loud Sounds on or off |
 | [`device_set_shuffle`](#device_set_shuffle) | [`POST /api/devices/{device_id}/shuffle`](api.md#post-apidevicesdevice_idshuffle) | any key | Shuffle on or off |
+| [`device_set_soft_sleep`](#device_set_soft_sleep) | [`POST /api/devices/{device_id}/soft-sleep`](api.md#post-apidevicesdevice_idsoft-sleep) | any key | Fade the sound at the end of the sleep timer |
 | [`device_set_speakers`](#device_set_speakers) | [`POST /api/devices/{device_id}/speakers`](api.md#post-apidevicesdevice_idspeakers) | any key | Choose what an Apple TV plays through |
 | [`device_set_volume`](#device_set_volume) | [`POST /api/devices/{device_id}/volume`](api.md#post-apidevicesdevice_idvolume) | any key | Set the volume |
 | [`device_sleep_timer`](#device_sleep_timer) | [`POST /api/devices/{device_id}/sleep-timer`](api.md#post-apidevicesdevice_idsleep-timer) | any key | Switch it off in a while |
@@ -1024,12 +1026,13 @@ Steps that name no device are done on the one that set it off. What an automatio
 | `steps[].fade` | number | no |  | volume: seconds to get there, up to 60. Left out: at once. |
 | `steps[].level` | number | no |  | volume: 0 to 100. |
 | `steps[].message` | string | no |  | webhook: sent with the automation.fired event. Not inside a scene. |
+| `steps[].mode` | string | no | one of `light`, `dark` | appearance: how the Apple TV's screens look. |
 | `steps[].on` | boolean | no |  | power: on or off. |
 | `steps[].scene_id` | string | no |  | scene: whose steps to do. Not inside a scene. |
 | `steps[].seconds` | number | no |  | wait: up to 120 in all. |
 | `steps[].speakers` | array of string | no |  | speakers: what the Apple TV plays through, by the ids from GET /api/devices/{device_id}/speakers. |
 | `steps[].text` | string | no |  | siri: what to ask the Apple TV's Siri, such as: Play Yesterday by The Beatles. |
-| `steps[].type` | string | yes | one of `press`, `app`, `volume`, `speakers`, `power`, `siri`, `wait`, `scene`, `webhook` |  |
+| `steps[].type` | string | yes | one of `press`, `app`, `volume`, `speakers`, `power`, `appearance`, `siri`, `wait`, `scene`, `webhook` |  |
 | `trigger` | string | yes | one of `headphones_connected`, `headphones_disconnected`, `playing_started`, `playing_paused`, `playing_stopped`, `app_opened`, `power_on`, `power_off` |  |
 | `zone` | string | yes |  | An IANA time zone, like America/New_York. |
 
@@ -1113,12 +1116,13 @@ Everything about it is replaced by what you send.
 | `steps[].fade` | number | no |  | volume: seconds to get there, up to 60. Left out: at once. |
 | `steps[].level` | number | no |  | volume: 0 to 100. |
 | `steps[].message` | string | no |  | webhook: sent with the automation.fired event. Not inside a scene. |
+| `steps[].mode` | string | no | one of `light`, `dark` | appearance: how the Apple TV's screens look. |
 | `steps[].on` | boolean | no |  | power: on or off. |
 | `steps[].scene_id` | string | no |  | scene: whose steps to do. Not inside a scene. |
 | `steps[].seconds` | number | no |  | wait: up to 120 in all. |
 | `steps[].speakers` | array of string | no |  | speakers: what the Apple TV plays through, by the ids from GET /api/devices/{device_id}/speakers. |
 | `steps[].text` | string | no |  | siri: what to ask the Apple TV's Siri, such as: Play Yesterday by The Beatles. |
-| `steps[].type` | string | yes | one of `press`, `app`, `volume`, `speakers`, `power`, `siri`, `wait`, `scene`, `webhook` |  |
+| `steps[].type` | string | yes | one of `press`, `app`, `volume`, `speakers`, `power`, `appearance`, `siri`, `wait`, `scene`, `webhook` |  |
 | `trigger` | string | yes | one of `headphones_connected`, `headphones_disconnected`, `playing_started`, `playing_paused`, `playing_stopped`, `app_opened`, `power_on`, `power_off` |  |
 | `version` | integer or null | no |  | The version you were looking at: a 409 when somebody changed it since. Left out, the edit goes through. |
 | `zone` | string | yes |  | An IANA time zone, like America/New_York. |
@@ -1457,6 +1461,23 @@ Answers 409, with the reason, when the device is asleep, out of reach or cannot 
 | `device_id` | string | yes |  | The device's id, from GET /api/devices (devices_list over MCP). |
 | `position` | integer | yes | 0 to 86400 | Seconds from the start. |
 
+## device_set_appearance
+
+The Apple TV's own setting, which its apps follow where they have both. Where can has appearance. The TV never says which one is set, so there is no way to ask. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.
+
+|  |  |
+|---|---|
+| Route | [`POST /api/devices/{device_id}/appearance`](api.md#post-apidevicesdevice_idappearance) |
+| Read only | no |
+| Destructive | no |
+
+**Arguments**
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `device_id` | string | yes |  | The device's id, from GET /api/devices (devices_list over MCP). |
+| `mode` | string | yes | one of `light`, `dark` |  |
+
 ## device_set_captions
 
 Changes the Apple TV's own setting, and the captions of what plays now where its app allows it. Where can has captions. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.
@@ -1583,6 +1604,23 @@ For the playlist or album that plays, where can has shuffle. Answers 409, with t
 |  |  |
 |---|---|
 | Route | [`POST /api/devices/{device_id}/shuffle`](api.md#post-apidevicesdevice_idshuffle) |
+| Read only | no |
+| Destructive | no |
+
+**Arguments**
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `device_id` | string | yes |  | The device's id, from GET /api/devices (devices_list over MCP). |
+| `on` | boolean | yes |  |  |
+
+## device_set_soft_sleep
+
+With it on, what plays on this Apple TV fades out over about a second and pauses, and then the TV is switched off. Off is how every device starts. A HomePod's timer is not changed by it.
+
+|  |  |
+|---|---|
+| Route | [`POST /api/devices/{device_id}/soft-sleep`](api.md#post-apidevicesdevice_idsoft-sleep) |
 | Read only | no |
 | Destructive | no |
 
@@ -2284,12 +2322,13 @@ A button for several steps: open an app, set the volume, wait, press.
 | `steps[].fade` | number | no |  | volume: seconds to get there, up to 60. Left out: at once. |
 | `steps[].level` | number | no |  | volume: 0 to 100. |
 | `steps[].message` | string | no |  | webhook: sent with the automation.fired event. Not inside a scene. |
+| `steps[].mode` | string | no | one of `light`, `dark` | appearance: how the Apple TV's screens look. |
 | `steps[].on` | boolean | no |  | power: on or off. |
 | `steps[].scene_id` | string | no |  | scene: whose steps to do. Not inside a scene. |
 | `steps[].seconds` | number | no |  | wait: up to 120 in all. |
 | `steps[].speakers` | array of string | no |  | speakers: what the Apple TV plays through, by the ids from GET /api/devices/{device_id}/speakers. |
 | `steps[].text` | string | no |  | siri: what to ask the Apple TV's Siri, such as: Play Yesterday by The Beatles. |
-| `steps[].type` | string | yes | one of `press`, `app`, `volume`, `speakers`, `power`, `siri`, `wait`, `scene`, `webhook` |  |
+| `steps[].type` | string | yes | one of `press`, `app`, `volume`, `speakers`, `power`, `appearance`, `siri`, `wait`, `scene`, `webhook` |  |
 
 ## scene_delete
 
@@ -2366,12 +2405,13 @@ Everything about it is replaced by what you send.
 | `steps[].fade` | number | no |  | volume: seconds to get there, up to 60. Left out: at once. |
 | `steps[].level` | number | no |  | volume: 0 to 100. |
 | `steps[].message` | string | no |  | webhook: sent with the automation.fired event. Not inside a scene. |
+| `steps[].mode` | string | no | one of `light`, `dark` | appearance: how the Apple TV's screens look. |
 | `steps[].on` | boolean | no |  | power: on or off. |
 | `steps[].scene_id` | string | no |  | scene: whose steps to do. Not inside a scene. |
 | `steps[].seconds` | number | no |  | wait: up to 120 in all. |
 | `steps[].speakers` | array of string | no |  | speakers: what the Apple TV plays through, by the ids from GET /api/devices/{device_id}/speakers. |
 | `steps[].text` | string | no |  | siri: what to ask the Apple TV's Siri, such as: Play Yesterday by The Beatles. |
-| `steps[].type` | string | yes | one of `press`, `app`, `volume`, `speakers`, `power`, `siri`, `wait`, `scene`, `webhook` |  |
+| `steps[].type` | string | yes | one of `press`, `app`, `volume`, `speakers`, `power`, `appearance`, `siri`, `wait`, `scene`, `webhook` |  |
 | `version` | integer or null | no |  | The version you were looking at: a 409 when somebody changed it since. Left out, the edit goes through. |
 
 ## scenes_list
@@ -2415,12 +2455,13 @@ Weekly, with days and time, or once, with at. It starts within half a minute of 
 | `steps[].fade` | number | no |  | volume: seconds to get there, up to 60. Left out: at once. |
 | `steps[].level` | number | no |  | volume: 0 to 100. |
 | `steps[].message` | string | no |  | webhook: sent with the automation.fired event. Not inside a scene. |
+| `steps[].mode` | string | no | one of `light`, `dark` | appearance: how the Apple TV's screens look. |
 | `steps[].on` | boolean | no |  | power: on or off. |
 | `steps[].scene_id` | string | no |  | scene: whose steps to do. Not inside a scene. |
 | `steps[].seconds` | number | no |  | wait: up to 120 in all. |
 | `steps[].speakers` | array of string | no |  | speakers: what the Apple TV plays through, by the ids from GET /api/devices/{device_id}/speakers. |
 | `steps[].text` | string | no |  | siri: what to ask the Apple TV's Siri, such as: Play Yesterday by The Beatles. |
-| `steps[].type` | string | yes | one of `press`, `app`, `volume`, `speakers`, `power`, `siri`, `wait`, `scene`, `webhook` |  |
+| `steps[].type` | string | yes | one of `press`, `app`, `volume`, `speakers`, `power`, `appearance`, `siri`, `wait`, `scene`, `webhook` |  |
 | `time` | string | no |  | Like 21:30, as a clock in zone shows it. |
 | `zone` | string | yes |  | An IANA time zone, like America/New_York. |
 
@@ -2483,12 +2524,13 @@ Everything about it is replaced by what you send.
 | `steps[].fade` | number | no |  | volume: seconds to get there, up to 60. Left out: at once. |
 | `steps[].level` | number | no |  | volume: 0 to 100. |
 | `steps[].message` | string | no |  | webhook: sent with the automation.fired event. Not inside a scene. |
+| `steps[].mode` | string | no | one of `light`, `dark` | appearance: how the Apple TV's screens look. |
 | `steps[].on` | boolean | no |  | power: on or off. |
 | `steps[].scene_id` | string | no |  | scene: whose steps to do. Not inside a scene. |
 | `steps[].seconds` | number | no |  | wait: up to 120 in all. |
 | `steps[].speakers` | array of string | no |  | speakers: what the Apple TV plays through, by the ids from GET /api/devices/{device_id}/speakers. |
 | `steps[].text` | string | no |  | siri: what to ask the Apple TV's Siri, such as: Play Yesterday by The Beatles. |
-| `steps[].type` | string | yes | one of `press`, `app`, `volume`, `speakers`, `power`, `siri`, `wait`, `scene`, `webhook` |  |
+| `steps[].type` | string | yes | one of `press`, `app`, `volume`, `speakers`, `power`, `appearance`, `siri`, `wait`, `scene`, `webhook` |  |
 | `time` | string | no |  | Like 21:30, as a clock in zone shows it. |
 | `version` | integer or null | no |  | The version you were looking at: a 409 when somebody changed it since. Left out, the edit goes through. |
 | `zone` | string | yes |  | An IANA time zone, like America/New_York. |

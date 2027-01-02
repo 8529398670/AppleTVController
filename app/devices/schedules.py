@@ -19,7 +19,11 @@ TOPIC = "schedules"
 
 
 async def fire( hub: "Hub" , record: Record ) -> None:
-	result = await runner.run( hub , record[ "name" ] , record[ "steps" ] , record.get( "device_id" ) or "" )
+	steps = record[ "steps" ]
+	link = hub.links.get( record.get( "device_id" ) or "" )
+	if record[ "sleep" ] and link is not None and link.record.get( "soft_sleep" ):
+		steps = [ { ** step , "soft": True } for step in steps ]
+	result = await runner.run( hub , record[ "name" ] , steps , record.get( "device_id" ) or "" )
 	if not record[ "sleep" ]:
 		hub.later( lambda store: house.note( store , BUCKET_SCHEDULES , record[ "id" ] , { "last_at": to_iso( utc_now() ) , "last_result": result } ) )
 	hub.later( lambda _store: hub.tell( TOPIC ) )
