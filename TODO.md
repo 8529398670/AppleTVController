@@ -51,7 +51,7 @@ done (2027-01-01): see "Captions" in [NOTES.md](NOTES.md), which also says how t
 | Up Next, more | Add, remove and mark as watched: Companion names them, untried (docs/COMMANDS.md) |
 | Up Next | Built: the card on the Remote, with a button that plays each one ("Up Next" in NOTES.md) |
 | Switching profile | The TV's profiles can be read. Switching is untried |
-| Enhance Dialogue, more | Built for Apple's TV app, with the remote's buttons. To do: a way to know whether a film has it, and the apps with a player of their own, app by app. Asked for 2027-01-02. See "Sound options" in [docs/COMMANDS.md](docs/COMMANDS.md) |
+| Enhance Dialogue, more | Built for Apple's TV app, with the remote's buttons. To do: a way to know whether a film has it ("What Enhance Dialogue needs" there has what Apple's code looks at), and the apps with a player of their own, app by app. Asked for 2027-01-02. See "Sound options" in [docs/COMMANDS.md](docs/COMMANDS.md) |
 | YouTube's Stable Volume and Voice Boost | Last of the sound options, if at all: nothing says which one is on, short of a picture of the screen. See [docs/tv/YouTube.md](docs/tv/YouTube.md) |
 | Light or dark | The switch is accepted. To be seen at the TV |
 | The app in front | `TopShelfItems` names it at any time, also when nothing plays. To be shown on the Remote screen and used in automations; for now only closing apps uses it |

@@ -249,8 +249,7 @@ Reduce Loud Sounds and Enhance Dialogue (Enhance, Enhance More), in the audio me
 - Disney+ shows neither option in its player, yet `ToggleReduceLoudSounds` switches Reduce Loud Sounds there: turned off and on twice while
   Tangled played on Family Room, 2027-01-02, and noticed each time.
 - Watch TCM uses Apple's player. Its menu has Reduce Loud Sounds, and Enhance Dialogue greyed out in every film looked at, My Man
-  Godfrey among them, 2027-01-02. Apple's player asks whether the audio is eligible (`hasEnhancedDialogueEligibleAudio` in AVKit). That
-  it takes more than mono or stereo sound is a guess.
+  Godfrey among them, 2027-01-02. See "What Enhance Dialogue needs" below.
 - YouTube has Stable Volume and Voice Boost, one at a time. What is set stays for every video until it is changed. Not built. See
   [docs/tv/YouTube.md](tv/YouTube.md).
 - Enhance Dialogue with the buttons, while a film plays in Apple's TV app: up, right, OK, OK opens its list, on the level that is set. Up 3
@@ -258,6 +257,25 @@ Reduce Loud Sounds and Enhance Dialogue (Enhance, Enhance More), in the audio me
   three were seen to work on Family Room, 2027-01-02. The app does this in `app/devices/enhance.py`.
 - A film without Enhance Dialogue has another menu, where the same presses choose something else. The TV does not say which kind plays.
 - To test: Pirates of the Caribbean: The Curse of the Black Pearl, in Apple's app, has all of them.
+
+### What Enhance Dialogue needs
+Seen on Family Room, 2027-01-02: Pirates in Apple's TV app has it. In Watch TCM, with the same kind of player, it is greyed out. The TV tells
+us nothing about it, so this is from the tvOS 26.5 simulator's code.
+
+What the code looks at:
+
+| What | Where | About |
+|---|---|---|
+| `isEnhanceDialogueAvailable` | `AVGlobalUserSettings`, read by the sound menu | The TV as a whole. `AudioSession` also has `currentRouteSupportsEnhanceDialogue`, so what it plays through may count |
+| The audio mode is `AVAudioSessionModeMoviePlayback` | Read by the sound menu (`AVUnifiedPlayerAudioAdjustmentsMenuProvider`) | The app, which chooses its own mode |
+| `isEligibleForDSPBasedEnhancedDialogue` | `AVPlayerItem`, read by the player as `hasEnhancedDialogueEligibleAudio` | The video that plays |
+| "channel count %d is too high to enable" | A log line in `AudioToolbox` | The sound: too many channels rule it out |
+
+Not known, only guessed:
+
+- TCM's app may not set the movie mode. That would grey it out for all of its films, which is what was seen.
+- Or the old films' soundtracks do not qualify, such as mono ones. What makes a soundtrack eligible was not found in the code.
+- To tell them apart: a recent film with surround sound in Watch TCM, or an old mono film in Apple's TV app.
 
 ## Where the names are
 - `probes/mediaremote/output` is macOS 15.8.4, and `output/macos26` is macOS 26.2, from the M1. The newer one is used here.
