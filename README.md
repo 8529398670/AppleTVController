@@ -7,6 +7,7 @@ schedules, history, and links that open on a TV. Python, with [pyatv](https://py
 - [TODO.md](TODO.md): replacing pyatv with our own code
 - [docs/tv](docs/tv/README.md): what each TV app does with a link, one page for each app
 - [NOTES.md](NOTES.md): what was learned about the devices
+- [docs/COMMANDS.md](docs/COMMANDS.md): every command an Apple TV takes that we know of, and whether it was tried
 - [config/api.md](config/api.md) and [config/mcp.md](config/mcp.md): the API and the MCP tools
 
 ## Optional: an Apple TV in another house, through Tailscale

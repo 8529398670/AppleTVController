@@ -48,9 +48,10 @@ done (2027-01-01): see "Captions" in [NOTES.md](NOTES.md), which also says how t
 | The DeepLink app | Use it from this app when it is installed: launch it, wait, then send the link. It would play video addresses, which no app here takes. See [docs/tv/DeepLink.md](docs/tv/DeepLink.md) |
 | AirPods battery | MRP `batteryLevel`. Not sent when looked for (NOTES.md) |
 | What Siri can do | Plays songs and opens apps. To be tried while something plays: skipping by a time, from the beginning, "What did she say?", captions |
+| Up Next, more | Add, remove and mark as watched: Companion names them, untried (docs/COMMANDS.md) |
 | Up Next | Built: the card on the Remote, with a button that plays each one ("Up Next" in NOTES.md) |
 | Switching profile | The TV's profiles can be read. Switching is untried |
-| Reduce loud sounds, enhance dialogue | Asked for 2027-01-02, as options for each TV, shown where it has them. Companion `ToggleReduceLoudSounds` is accepted, and Siri answers about it. The player's audio menu has Reduce Loud Sounds and Enhance Dialogue (Enhance, Enhance More), not for every video. Pirates of the Caribbean, bought in Apple's app, has all of them: use it to test. To find: reading what is chosen, and anything for enhance dialogue |
+| Reduce loud sounds, enhance dialogue | Asked for 2027-01-02, as options for each TV, shown where it has them. Companion `ToggleReduceLoudSounds` is accepted, and Siri answers about it. The player's audio menu has Reduce Loud Sounds and Enhance Dialogue (Enhance, Enhance More), not for every video. Pirates of the Caribbean, bought in Apple's app, has all of them: use it to test. What was found is under "Sound options" in [docs/COMMANDS.md](docs/COMMANDS.md). Next: see whether `ToggleReduceLoudSounds` switches, and ask Siri for enhance dialogue, with somebody at the TV. Apps with a player of their own need their own way |
 | Light or dark | The switch is accepted. To be seen at the TV |
 | The app in front | `TopShelfItems` names it at any time, also when nothing plays. To be shown on the Remote screen and used in automations; for now only closing apps uses it |
 | Page up | Companion button 18, `PageUp`. Page down, 19, is used by pyatv |

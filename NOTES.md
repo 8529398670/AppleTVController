@@ -198,6 +198,8 @@ Spoken to over MRP (`app/devices/siri.py`, and `ask_siri` in `app/devices/apple.
 - The microphone button of the page needs HTTPS.
 
 ## Companion requests pyatv never sends
+Every command, with its status, is in [docs/COMMANDS.md](docs/COMMANDS.md).
+
 Named in `TVRemoteCore.framework`, and sent as `_send_command( name , fields )`. Family Room, tvOS 27.3, 2027-01-01.
 
 | Request | Answer |

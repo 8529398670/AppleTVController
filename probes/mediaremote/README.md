@@ -5,7 +5,8 @@ frameworks, and send nothing to any device. What was learned from them is in "MR
 [NOTES.md](../../NOTES.md).
 
 Everything in `output/` came from **macOS 15.8.4 (24H326)** on an Intel Mac, 2027-01-01. The framework is private and
-changes between versions, so run them again after an update and compare.
+changes between versions, so run them again after an update and compare. `output/macos26/` is the same from **macOS 26.2
+(25C56)** on an M1, 2027-01-02, for `names.m` and `commands.m`. It adds the commands 147 and 149 and the messages 78, 137 and 138.
 
 ## Running them
 
