@@ -98,10 +98,14 @@ Tested 2026-12-31 on the Family Room Apple TV 4K (gen 3), tvOS 27.3, with pyatv 
 
 - Listening modes are `AVOutputDeviceBluetoothListeningMode` followed by `Normal`, `ActiveNoiseCancellation`,
   `AudioTransparency` or `Automatic`.
+- **SetListeningMode works** on Family Room with AirPods Pro 3, 2027-01-01 (`probes/listening_mode.py`), sent with the
+  AirPods' Bluetooth address as `outputDeviceUID`. Transparency was confirmed by ear. The other three got the same
+  reply without an error, and have not been confirmed by ear. The reply does not name the mode, and the TV does not
+  report it before or after, so the app cannot show which mode is on.
 - **Asked on Family Room, 2027-01-01, without AirPods** (`probes/mrp_ask.py`): GetVolume (49) and
   GetVolumeControlCapabilities (62) are answered. GetVolumeMuted without a device is understood and refused: "Endpoint
   volume control is only possible if the endpoint is picked or remote controllable". With the TV's own ID it gets no
-  answer. Nothing that changes something has been sent yet, so 110, 125, 128 and 130 are untried.
+  answer. 125, 128 and 130 are untried.
 - With AirPods on, the TV's own entry said `supportsConversationDetection` and `supportsHeadTrackedSpatialAudio`.
   The AirPods' mode and battery were still not in it.
 - **Commands an app offers** are in its `supportedCommands`. Tubi offers `ChangePlaybackRate`, `NextInContext` and
