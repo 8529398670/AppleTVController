@@ -61,7 +61,7 @@ scripts/run.sh                # or run it without Docker (its own, separate data
   is on, so neither is marked. Seen on Family Room in Apple's TV app, and in
   Disney+ and Peacock, whose players show no such option. Other apps are not tried.
 - Enhance Dialogue (Enhance More, Enhance, Off) is on the Remote screen while a film plays in Apple's TV app or Tubi, in the API and in MCP. The
-  server presses through the TV's sound menu, which takes about 10 seconds. It cannot tell a film that has no Enhance Dialogue.
+  server presses through the TV's sound menu, which takes about 12 seconds. It cannot tell a film that has no Enhance Dialogue.
 - AirPods noise control (Noise Cancellation, Transparency, Automatic, Off) is on the Remote screen while AirPods are
   connected to that Apple TV, in the API and in MCP. The TV never says which mode is on, so none is marked.
 - Mute is a button on the Remote screen of an Apple TV, the M key, a step in scenes, and `mute` in the API and in MCP.

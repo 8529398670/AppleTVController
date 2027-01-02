@@ -5,8 +5,11 @@ Apple's TV app and Tubi both use that player, with the same menu.
 No command is known for it: docs/COMMANDS.md, "Sound options", has what was
 tried. Nothing says what the menu shows, so this is counted, not seen:
 
-	1. up and right to the sound button, OK for its menu, OK for Enhance
-	   Dialogue. Its list opens on the level that is set
+	1. up to the player's buttons, 3 left to the first of them, 1 right to the
+	   sound button. Without the left, a second time soon after the first starts
+	   on the sound button and ends on picture in picture
+	   OK for its menu, OK for Enhance Dialogue. Its list opens on the level
+	   that is set
 	2. 3 up is the top whatever was set: Enhance More. 3 down is the bottom: Off.
 	   Enhance is 1 down from the top. Then OK
 	3. Back once, which closes the menu. The film plays on throughout
@@ -40,7 +43,7 @@ def possible( app: dict[ str , str ] | None , playing: dict[ str , Any ] | None 
 
 
 def presses( level: str ) -> list[ str ]:
-	return [ "up" , "right" , "select" , "select" ] + LEVELS[ level ] + [ "select" , "menu" ]
+	return [ "up" , "left" , "left" , "left" , "right" , "select" , "select" ] + LEVELS[ level ] + [ "select" , "menu" ]
 
 
 async def choose( connection: Connection , level: str , wanted: Callable[ [] , bool ] ) -> None:

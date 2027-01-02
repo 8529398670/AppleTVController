@@ -8,7 +8,7 @@ from app.devices import enhance
 from app.devices.driver import DeviceError , NotSupportedError
 from app.devices.hub import Link
 
-OPEN = [ "up" , "right" , "select" , "select" ]
+OPEN = [ "up" , "left" , "left" , "left" , "right" , "select" , "select" ]
 
 
 def state( app: str = "com.apple.TVWatchList" , playing: str = "playing" , media: str = "video" ) -> dict[ str , Any ]:

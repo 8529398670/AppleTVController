@@ -589,7 +589,7 @@ class SetEnhanceDialogue( DevicePath ):
 @route(
 	"POST /api/devices/{device_id}/enhance-dialogue" , summary="Set Enhance Dialogue" ,
 	tag="Devices" , feature="devices" , errors=( 409 , ) ,
-	description="Presses the remote's buttons through the sound menu of Apple's player, as there is no command for it: the answer comes after about 10 seconds, or 16 right after another press, and nothing else should press buttons on that TV meanwhile. Where can has enhance_dialogue, which is while a film or show plays in Apple's TV app or Tubi. Use it only for one that has Enhance Dialogue in its sound menu, which the TV does not say: with any other, or during an ad, the presses choose something else there. " + NEEDS ,
+	description="Presses the remote's buttons through the sound menu of Apple's player, as there is no command for it: the answer comes after about 12 seconds, or 18 right after another press, and nothing else should press buttons on that TV meanwhile. Where can has enhance_dialogue, which is while a film or show plays in Apple's TV app or Tubi. Use it only for one that has Enhance Dialogue in its sound menu, which the TV does not say: with any other, or during an ad, the presses choose something else there. " + NEEDS ,
 	mcp="device_set_enhance_dialogue" , enabled=devices_on ,
 )
 def set_enhance_dialogue( request: Request , body: SetEnhanceDialogue ) -> OkReply:
