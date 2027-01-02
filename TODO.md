@@ -51,7 +51,8 @@ done (2027-01-01): see "Captions" in [NOTES.md](NOTES.md), which also says how t
 | Up Next, more | Add, remove and mark as watched: Companion names them, untried (docs/COMMANDS.md) |
 | Up Next | Built: the card on the Remote, with a button that plays each one ("Up Next" in NOTES.md) |
 | Switching profile | The TV's profiles can be read. Switching is untried |
-| Enhance dialogue | Asked for 2027-01-02, as an option for each TV, shown where it has it. Reduce Loud Sounds is built. No command for Enhance Dialogue is found and Siri refuses it, so next are the buttons: the player's audio menu (Enhance, Enhance More, not for every video) or the TV's Settings. Pirates of the Caribbean, bought in Apple's app, has all of them: use it to test. See "Sound options" in [docs/COMMANDS.md](docs/COMMANDS.md). Apps with a player of their own need their own way |
+| Enhance Dialogue, more | Built for Apple's TV app, with the remote's buttons. To do: a way to know whether a film has it, and the apps with a player of their own, app by app. Asked for 2027-01-02. See "Sound options" in [docs/COMMANDS.md](docs/COMMANDS.md) |
+| YouTube's Stable Volume and Voice Boost | Last of the sound options, if at all: nothing says which one is on, short of a picture of the screen. See [docs/tv/YouTube.md](docs/tv/YouTube.md) |
 | Light or dark | The switch is accepted. To be seen at the TV |
 | The app in front | `TopShelfItems` names it at any time, also when nothing plays. To be shown on the Remote screen and used in automations; for now only closing apps uses it |
 | Page up | Companion button 18, `PageUp`. Page down, 19, is used by pyatv |

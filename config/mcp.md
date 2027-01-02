@@ -84,6 +84,7 @@ Every tool POST /mcp offers. Written by scripts/api_docs.sh from the registered 
 | [`device_seek`](#device_seek) | [`POST /api/devices/{device_id}/seek`](api.md#post-apidevicesdevice_idseek) | any key | Go to a moment in what is playing |
 | [`device_set_captions`](#device_set_captions) | [`POST /api/devices/{device_id}/captions`](api.md#post-apidevicesdevice_idcaptions) | any key | Captions on, off or automatic |
 | [`device_set_disney_profile`](#device_set_disney_profile) | [`POST /api/devices/{device_id}/disney-profile`](api.md#post-apidevicesdevice_iddisney-profile) | any key | Choose the Disney+ profile links use |
+| [`device_set_enhance_dialogue`](#device_set_enhance_dialogue) | [`POST /api/devices/{device_id}/enhance-dialogue`](api.md#post-apidevicesdevice_idenhance-dialogue) | any key | Set Enhance Dialogue |
 | [`device_set_favorites`](#device_set_favorites) | [`POST /api/devices/{device_id}/favorites`](api.md#post-apidevicesdevice_idfavorites) | any key | Choose the apps shown on the remote |
 | [`device_set_noise_control`](#device_set_noise_control) | [`POST /api/devices/{device_id}/noise-control`](api.md#post-apidevicesdevice_idnoise-control) | any key | Noise control of the AirPods connected to it |
 | [`device_set_power`](#device_set_power) | [`POST /api/devices/{device_id}/power`](api.md#post-apidevicesdevice_idpower) | any key | Switch it on or off |
@@ -1490,6 +1491,23 @@ A closed Disney+ asks who is watching before it plays a link. With a profile set
 | `device_id` | string | yes |  | The device's id, from GET /api/devices (devices_list over MCP). |
 | `profile` | integer | yes | 0 to 7 | 1 is the first from the left, up to 7. 0 leaves it to a person. |
 
+## device_set_enhance_dialogue
+
+Presses the remote's buttons through the sound menu of Apple's TV app, as there is no command for it: the answer comes after about 10 seconds, or 16 right after another press, and nothing else should press buttons on that TV meanwhile. Where can has enhance_dialogue, which is while a film or show plays in that app. Use it only for one that has Enhance Dialogue in its sound menu, which the TV does not say: with any other, the presses choose something else there. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.
+
+|  |  |
+|---|---|
+| Route | [`POST /api/devices/{device_id}/enhance-dialogue`](api.md#post-apidevicesdevice_idenhance-dialogue) |
+| Read only | no |
+| Destructive | no |
+
+**Arguments**
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `device_id` | string | yes |  | The device's id, from GET /api/devices (devices_list over MCP). |
+| `level` | string | yes | one of `enhance_more`, `enhance`, `off` |  |
+
 ## device_set_favorites
 
 For everyone in the house.
@@ -1543,7 +1561,7 @@ Apple TVs only: a HomePod has no off. Answers 409, with the reason, when the dev
 
 ## device_set_reduce_loud_sounds
 
-The Apple TV's own setting. Apps with a player of their own may not follow it. Where can has reduce_loud_sounds. The TV never says whether it is on, so there is no way to ask. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.
+The Apple TV's own setting. It works in Disney+ too, whose player does not show it; other apps with a player of their own may not follow it. Where can has reduce_loud_sounds. The TV never says whether it is on, so there is no way to ask. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.
 
 |  |  |
 |---|---|

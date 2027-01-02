@@ -491,7 +491,7 @@
             ]
           },
           "can": {
-            "description": "What works right now: button names, and set_volume, speakers, shuffle, captions, reduce_loud_sounds, noise_control, seek, turn_on, turn_off, apps, launch, up_next, type, artwork.",
+            "description": "What works right now: button names, and set_volume, speakers, shuffle, captions, reduce_loud_sounds, enhance_dialogue, noise_control, seek, turn_on, turn_off, apps, launch, up_next, type, artwork.",
             "items": {
               "type": "string"
             },
@@ -13096,6 +13096,105 @@
       },
       "x-feature": "devices"
     },
+    "/api/devices/{device_id}/enhance-dialogue": {
+      "post": {
+        "description": "Presses the remote's buttons through the sound menu of Apple's TV app, as there is no command for it: the answer comes after about 10 seconds, or 16 right after another press, and nothing else should press buttons on that TV meanwhile. Where can has enhance_dialogue, which is while a film or show plays in that app. Use it only for one that has Enhance Dialogue in its sound menu, which the TV does not say: with any other, the presses choose something else there. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.",
+        "operationId": "post_api_devices_device_id_enhance_dialogue",
+        "parameters": [
+          {
+            "description": "The device's id, from GET /api/devices (devices_list over MCP).",
+            "in": "path",
+            "name": "device_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "csrf_token": {
+                    "description": "From GET /api/me. Browser sessions only.",
+                    "type": "string"
+                  },
+                  "level": {
+                    "enum": [
+                      "enhance_more",
+                      "enhance",
+                      "off"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "level"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Set Enhance Dialogue",
+        "tags": [
+          "Devices"
+        ]
+      },
+      "x-feature": "devices"
+    },
     "/api/devices/{device_id}/favorites": {
       "post": {
         "description": "For everyone in the house.",
@@ -13959,7 +14058,7 @@
     },
     "/api/devices/{device_id}/reduce-loud-sounds": {
       "post": {
-        "description": "The Apple TV's own setting. Apps with a player of their own may not follow it. Where can has reduce_loud_sounds. The TV never says whether it is on, so there is no way to ask. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.",
+        "description": "The Apple TV's own setting. It works in Disney+ too, whose player does not show it; other apps with a player of their own may not follow it. Where can has reduce_loud_sounds. The TV never says whether it is on, so there is no way to ask. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.",
         "operationId": "post_api_devices_device_id_reduce_loud_sounds",
         "parameters": [
           {

@@ -233,7 +233,7 @@ Reduce Loud Sounds and Enhance Dialogue (Enhance, Enhance More), in the audio me
 | Companion | **Works**: `ToggleReduceLoudSounds` with `ReduceLoundSoundsEnabled` true or false | No name found |
 | MRP | No name found | Command 147: no answer from Apple's player |
 | Siri | Works: "Turn on reduce loud sounds" | "Turn on enhance dialogue": "I don't have the answer for that". tvOS has the actions `com.apple.TVPAudioVideoSettings.enableEnhanceDialog`, `disableEnhanceDialog` and `setEnhanceDialogueLevel` |
-| Buttons, in the player's menu | Not tried | Not tried |
+| Buttons, in the player's menu | Not tried | **Works**, in the app: see below |
 
 - Without `ReduceLoundSoundsEnabled` the request is accepted and nothing changes.
 - Seen on Family Room (tvOS 27.3), 2027-01-02, with Pirates playing: after false, Siri said "OK, I turned on Reduce Loud Sounds". After
@@ -246,6 +246,14 @@ Reduce Loud Sounds and Enhance Dialogue (Enhance, Enhance More), in the audio me
   Whether such a link works from outside, and the name for that page, are not tried.
 - The level is a setting of the TV itself in Apple's code (`AVGlobalUserSettings`, `enhanceDialogueLevel`).
 - Some apps have a player of their own, with options of their own. Those need the buttons, app by app.
+- Disney+ shows neither option in its player, yet `ToggleReduceLoudSounds` switches Reduce Loud Sounds there: turned off and on twice while
+  Tangled played on Family Room, 2027-01-02, and noticed each time.
+- YouTube has Stable Volume and Voice Boost, one at a time. What is set stays for every video until it is changed. Not built. See
+  [docs/tv/YouTube.md](tv/YouTube.md).
+- Enhance Dialogue with the buttons, while a film plays in Apple's TV app: up, right, OK, OK opens its list, on the level that is set. Up 3
+  times is the top, Enhance More; 1 down is Enhance, 2 down is Off. Then OK, and Back once to close the menu. At 0.8 seconds a press all
+  three were seen to work on Family Room, 2027-01-02. The app does this in `app/devices/enhance.py`.
+- A film without Enhance Dialogue has another menu, where the same presses choose something else. The TV does not say which kind plays.
 - To test: Pirates of the Caribbean: The Curse of the Black Pearl, in Apple's app, has all of them.
 
 ## Where the names are

@@ -39,6 +39,7 @@ const Remote = {
 		});
 		this.sleepMenu();
 		this.loudMenu();
+		this.enhanceMenu();
 		this.noiseMenu();
 		Siri.init();
 		Dom.get( "remote-speakers" ).addEventListener( "show.bs.dropdown" , () => this.openSpeakers() );
@@ -232,6 +233,23 @@ const Remote = {
 
 	async loud( setting ) {
 		if ( await this.send( "reduce-loud-sounds" , { on: setting === "on" } ) ) Dom.toast( House.fill( "remote.loud_sent" , { setting: I18n.get( "remote.loud_" + setting ) } ) , "ok" );
+	},
+
+	// ---- Enhance Dialogue ----
+
+	// None is marked as on here either.
+	enhanceMenu() {
+		Dom.swap( Dom.get( "remote-enhance-menu" ) , ...[ "enhance_more" , "enhance" , "off" ].map( ( level ) => Dom.el( "li" , { children: [
+			Dom.el( "button" , { class: "dropdown-item" , text: I18n.get( "remote.enhance_" + level ) , attrs: { type: "button" } , on: { click: () => this.enhance( level ) } } ) ] } ) ) );
+	},
+
+	// It takes a while: the server presses through the TV's menu.
+	async enhance( level ) {
+		const button = Dom.get( "remote-enhance-button" );
+		button.disabled = true;
+		Dom.toast( I18n.get( "remote.enhance_busy" ) , "ok" );
+		if ( await this.send( "enhance-dialogue" , { level: level } ) ) Dom.toast( House.fill( "remote.enhance_sent" , { level: I18n.get( "remote.enhance_" + level ) } ) , "ok" );
+		button.disabled = false;
 	},
 
 	// ---- AirPods noise control ----
@@ -649,6 +667,7 @@ const Remote = {
 		Dom.show( Dom.get( "remote-captions" ) , device.kind === "apple_tv" && device.can.includes( "captions" ) && App.currentUser.role !== "viewer" );
 		Dom.show( Dom.get( "remote-siri-card" ) , device.kind === "apple_tv" && device.can.includes( "siri" ) && App.currentUser.role !== "viewer" );
 		Dom.show( Dom.get( "remote-loud" ) , device.kind === "apple_tv" && device.can.includes( "reduce_loud_sounds" ) && App.currentUser.role !== "viewer" );
+		Dom.show( Dom.get( "remote-enhance" ) , device.kind === "apple_tv" && device.can.includes( "enhance_dialogue" ) && App.currentUser.role !== "viewer" );
 		Dom.show( Dom.get( "remote-noise" ) , device.kind === "apple_tv" && device.can.includes( "noise_control" ) && App.currentUser.role !== "viewer" );
 		Dom.show( Dom.get( "remote-speakers" ) , device.kind === "apple_tv" && device.can.includes( "speakers" ) && App.currentUser.role !== "viewer" );
 		volume.disabled = !exact || App.currentUser.role === "viewer";

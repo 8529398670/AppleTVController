@@ -28,7 +28,7 @@ from urllib.parse import urlsplit
 from app.core import changes , config_live , instances , logs , webhooks
 from app.core.db import BUCKET_DEVICES , Record , Store
 from app.core.graceful import run_abandonable
-from app.devices import disney , recorder , rules , spotify , tcm , twitch
+from app.devices import disney , enhance , recorder , rules , spotify , tcm , twitch
 from app.devices.apple import AppleDriver
 from app.devices.discovery import Discovery
 from app.devices.driver import (
@@ -147,8 +147,11 @@ class Link:
 
 	# Being walked through an app's menus, which a second link would derail.
 	_walking = False
-	# Goes up whenever somebody presses or opens something.
+	# Goes up whenever somebody presses or opens something, and when that was.
 	_touched = 0
+	_touched_at = float( "-inf" )
+	# Enhance Dialogue is being set, which takes the remote's buttons too.
+	_enhancing = False
 
 	def __init__( self , hub: "Hub" , record: Record , credentials: dict[ str , str ] ) -> None:
 		self.hub = hub
@@ -301,6 +304,7 @@ class Link:
 		start. None given leaves the sound where it is."""
 		if self._walking:
 			raise NotSupportedError( "it is still opening another link" )
+		self.touched()
 		before = self._playing_from()
 		channel , item , film = twitch.channel( app ) , spotify.item( app ) , tcm.film_id( app )
 		if channel or item or film:
@@ -333,6 +337,28 @@ class Link:
 		"""A button was pressed, or something opened: nothing that was waiting
 		to press one by itself may do so any more."""
 		self._touched += 1
+		self._touched_at = time.monotonic()
+
+	async def enhance_dialogue( self , level: str ) -> None:
+		if self._walking or self._enhancing:
+			raise DeviceError( "buttons are already being pressed on it for something else" )
+		connection = self.hub.connection( self.id )
+		if not self._can_enhance():
+			raise NotSupportedError( "Enhance Dialogue can be set while a film plays in Apple's TV app" )
+		rest = self._touched_at + enhance.HIDDEN_SECONDS - time.monotonic()
+		self.touched()
+		mine = self._touched
+		self._enhancing = True
+		try:
+			if rest > 0:
+				await asyncio.sleep( rest )
+			await enhance.choose( connection , level , lambda: mine == self._touched and self.connection is connection and self._can_enhance() )
+		finally:
+			self._enhancing = False
+			self._touched_at = time.monotonic()
+
+	def _can_enhance( self ) -> bool:
+		return enhance.possible( self.state[ "app" ] , self.state[ "playing" ] )
 
 	async def open( self , app: str ) -> None:
 		"""As it is, past the question Disney+ asks when this device says how."""

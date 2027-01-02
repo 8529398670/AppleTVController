@@ -164,7 +164,7 @@ class Device( Reply ):
 	group: Annotated[ str , Meta( description="Devices with the same one play the same sound together. Empty when it does not say." ) ]
 	app: AppName | None
 	typing: Annotated[ bool , Meta( description="A text field is open on the screen." ) ]
-	can: Annotated[ list[ str ] , Meta( description="What works right now: button names, and set_volume, speakers, shuffle, captions, reduce_loud_sounds, noise_control, seek, turn_on, turn_off, apps, launch, up_next, type, artwork." ) ]
+	can: Annotated[ list[ str ] , Meta( description="What works right now: button names, and set_volume, speakers, shuffle, captions, reduce_loud_sounds, enhance_dialogue, noise_control, seek, turn_on, turn_off, apps, launch, up_next, type, artwork." ) ]
 	favorites: list[ AppName ]
 	disney_profile: Annotated[ int , Meta( description="Which profile, counted from the left, is chosen when Disney+ asks who is watching after a link. 0 leaves that to a person." ) ]
 	sleep_at: Annotated[ DateTime | None , Meta( description="When its sleep timer runs out." ) ]
@@ -574,11 +574,31 @@ class SetReduceLoudSounds( DevicePath ):
 @route(
 	"POST /api/devices/{device_id}/reduce-loud-sounds" , summary="Reduce Loud Sounds on or off" ,
 	tag="Devices" , feature="devices" , errors=( 409 , ) ,
-	description="The Apple TV's own setting. Apps with a player of their own may not follow it. Where can has reduce_loud_sounds. The TV never says whether it is on, so there is no way to ask. " + NEEDS ,
+	description="The Apple TV's own setting. It works in Disney+ too, whose player does not show it; other apps with a player of their own may not follow it. Where can has reduce_loud_sounds. The TV never says whether it is on, so there is no way to ask. " + NEEDS ,
 	mcp="device_set_reduce_loud_sounds" , enabled=devices_on ,
 )
 def set_reduce_loud_sounds( request: Request , body: SetReduceLoudSounds ) -> OkReply:
 	_do( request , body.device_id , lambda connection: connection.set_reduce_loud_sounds( body.on ) )
+	return OkReply( ok=True )
+
+
+class SetEnhanceDialogue( DevicePath ):
+	level: Literal[ "enhance_more" , "enhance" , "off" ]
+
+
+@route(
+	"POST /api/devices/{device_id}/enhance-dialogue" , summary="Set Enhance Dialogue" ,
+	tag="Devices" , feature="devices" , errors=( 409 , ) ,
+	description="Presses the remote's buttons through the sound menu of Apple's TV app, as there is no command for it: the answer comes after about 10 seconds, or 16 right after another press, and nothing else should press buttons on that TV meanwhile. Where can has enhance_dialogue, which is while a film or show plays in that app. Use it only for one that has Enhance Dialogue in its sound menu, which the TV does not say: with any other, the presses choose something else there. " + NEEDS ,
+	mcp="device_set_enhance_dialogue" , enabled=devices_on ,
+)
+def set_enhance_dialogue( request: Request , body: SetEnhanceDialogue ) -> OkReply:
+	device_or_404( request , body.device_id )
+	hub = hub_of( request )
+	try:
+		hub.call( lambda: hub.link( body.device_id ).enhance_dialogue( body.level ) , SLOW_SECONDS )
+	except DeviceError as error:
+		raise refusal( error ) from None
 	return OkReply( ok=True )
 
 

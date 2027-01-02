@@ -26,7 +26,7 @@ from pyatv.interface import AudioListener , BaseConfig , DeviceListener , Keyboa
 from pyatv.protocols.companion.api import MediaControlCommand
 from pyatv.protocols.mrp import messages , protobuf
 
-from app.devices import caption_track , collection , direct , discovery , noise_control , prime , siri , up_next
+from app.devices import caption_track , collection , direct , discovery , enhance , noise_control , prime , siri , up_next
 from app.devices.driver import (
 	IDLE ,
 	KIND_APPLE_TV ,
@@ -381,6 +381,9 @@ class AppleConnection( Connection ):
 			can.append( "siri" )
 		if "apps" in can:
 			can += [ "close_apps" , "up_next" ]
+		front = None if app is None or not app.identifier else { "id": app.identifier , "name": app.name or app.identifier }
+		if "select" in can and enhance.possible( front , self._playing ):
+			can.append( "enhance_dialogue" )
 		if speaker:
 			can = [ name for name in can if name in SPEAKER_CAN ]
 		volume = self.volume
@@ -397,7 +400,7 @@ class AppleConnection( Connection ):
 			"volume": volume ,
 			"outputs": heard ,
 			"playing": self._playing ,
-			"app": None if app is None or not app.identifier else { "id": app.identifier , "name": app.name or app.identifier } ,
+			"app": front ,
 			"typing": focus == KeyboardFocusState.Focused ,
 			"can": sorted( can ) ,
 		}

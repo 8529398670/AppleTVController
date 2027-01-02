@@ -3415,6 +3415,41 @@
         "destructiveHint": false,
         "openWorldHint": false,
         "readOnlyHint": false,
+        "title": "Set Enhance Dialogue"
+      },
+      "description": "Presses the remote's buttons through the sound menu of Apple's TV app, as there is no command for it: the answer comes after about 10 seconds, or 16 right after another press, and nothing else should press buttons on that TV meanwhile. Where can has enhance_dialogue, which is while a film or show plays in that app. Use it only for one that has Enhance Dialogue in its sound menu, which the TV does not say: with any other, the presses choose something else there. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "device_id": {
+            "description": "The device's id, from GET /api/devices (devices_list over MCP).",
+            "type": "string"
+          },
+          "level": {
+            "enum": [
+              "enhance_more",
+              "enhance",
+              "off"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "device_id",
+          "level"
+        ],
+        "type": "object"
+      },
+      "name": "device_set_enhance_dialogue",
+      "route": "POST /api/devices/{device_id}/enhance-dialogue",
+      "title": "Set Enhance Dialogue"
+    },
+    {
+      "adminOnly": false,
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
         "title": "Choose the apps shown on the remote"
       },
       "description": "For everyone in the house.",
@@ -3517,7 +3552,7 @@
         "readOnlyHint": false,
         "title": "Reduce Loud Sounds on or off"
       },
-      "description": "The Apple TV's own setting. Apps with a player of their own may not follow it. Where can has reduce_loud_sounds. The TV never says whether it is on, so there is no way to ask. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.",
+      "description": "The Apple TV's own setting. It works in Disney+ too, whose player does not show it; other apps with a player of their own may not follow it. Where can has reduce_loud_sounds. The TV never says whether it is on, so there is no way to ask. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
