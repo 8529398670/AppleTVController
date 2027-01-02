@@ -248,6 +248,7 @@ Reduce Loud Sounds and Enhance Dialogue (Enhance, Enhance More), in the audio me
 - Some apps have a player of their own, with options of their own. Those need the buttons, app by app.
 - Disney+ shows neither option in its player, yet `ToggleReduceLoudSounds` switches Reduce Loud Sounds there: turned off and on twice while
   Tangled played on Family Room, 2027-01-02, and noticed each time.
+- Peacock is the same: no sound options found in it, and the switch was noticed each time, 2027-01-02.
 - Watch TCM uses Apple's player. Its menu has Reduce Loud Sounds, and Enhance Dialogue greyed out in every film looked at, My Man
   Godfrey among them, 2027-01-02. See "What Enhance Dialogue needs" below.
 - YouTube has Stable Volume and Voice Boost, one at a time. What is set stays for every video until it is changed. Not built. See

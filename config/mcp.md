@@ -1561,7 +1561,7 @@ Apple TVs only: a HomePod has no off. Answers 409, with the reason, when the dev
 
 ## device_set_reduce_loud_sounds
 
-The Apple TV's own setting. It works in Disney+ too, whose player does not show it; other apps with a player of their own may not follow it. Where can has reduce_loud_sounds. The TV never says whether it is on, so there is no way to ask. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.
+The Apple TV's own setting. It works in Disney+ and Peacock too, whose players do not show it; other apps with a player of their own may not follow it. Where can has reduce_loud_sounds. The TV never says whether it is on, so there is no way to ask. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.
 
 |  |  |
 |---|---|

@@ -14058,7 +14058,7 @@
     },
     "/api/devices/{device_id}/reduce-loud-sounds": {
       "post": {
-        "description": "The Apple TV's own setting. It works in Disney+ too, whose player does not show it; other apps with a player of their own may not follow it. Where can has reduce_loud_sounds. The TV never says whether it is on, so there is no way to ask. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.",
+        "description": "The Apple TV's own setting. It works in Disney+ and Peacock too, whose players do not show it; other apps with a player of their own may not follow it. Where can has reduce_loud_sounds. The TV never says whether it is on, so there is no way to ask. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.",
         "operationId": "post_api_devices_device_id_reduce_loud_sounds",
         "parameters": [
           {

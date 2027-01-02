@@ -5198,7 +5198,7 @@ The next songs, up to 20, without the one that plays now. Empty when the app kee
 
 Reduce Loud Sounds on or off
 
-The Apple TV's own setting. It works in Disney+ too, whose player does not show it; other apps with a player of their own may not follow it. Where can has reduce_loud_sounds. The TV never says whether it is on, so there is no way to ask. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.
+The Apple TV's own setting. It works in Disney+ and Peacock too, whose players do not show it; other apps with a player of their own may not follow it. Where can has reduce_loud_sounds. The TV never says whether it is on, so there is no way to ask. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.
 
 |  |  |
 |---|---|
