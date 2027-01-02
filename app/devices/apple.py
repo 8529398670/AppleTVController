@@ -24,7 +24,7 @@ from pyatv.interface import AudioListener , BaseConfig , DeviceListener , Keyboa
 from pyatv.protocols.companion.api import MediaControlCommand
 from pyatv.protocols.mrp import messages , protobuf
 
-from app.devices import caption_track , collection , discovery , prime
+from app.devices import caption_track , collection , discovery , noise_control , prime
 from app.devices.driver import (
 	IDLE ,
 	KIND_APPLE_TV ,
@@ -325,6 +325,9 @@ class AppleConnection( Connection ):
 		focus = self._read( lambda: self.atv.keyboard.text_focus_state )
 		can = [ name for name , ( _method , feature , _holds ) in BUTTONS.items() if self._read( lambda wanted=feature: self._has( wanted ) , False ) ]
 		can += [ name for name , feature in ABILITIES.items() if self._read( lambda wanted=feature: self._has( wanted ) , False ) ]
+		heard = [ { "id": each.identifier , "name": each.name or "" } for each in outputs ]
+		if noise_control.headphones( heard ):
+			can.append( "noise_control" )
 		speaker = self.target.kind == KIND_HOMEPOD
 		if speaker:
 			can = [ name for name in can if name in SPEAKER_CAN ]
@@ -340,7 +343,7 @@ class AppleConnection( Connection ):
 		return {
 			"power": None if speaker else { PowerState.On: True , PowerState.Off: False }.get( power ) ,
 			"volume": volume ,
-			"outputs": [ { "id": each.identifier , "name": each.name or "" } for each in outputs ] ,
+			"outputs": heard ,
 			"playing": self._playing ,
 			"app": None if app is None or not app.identifier else { "id": app.identifier , "name": app.name or app.identifier } ,
 			"typing": focus == KeyboardFocusState.Focused ,
@@ -438,6 +441,16 @@ class AppleConnection( Connection ):
 		protobuf.extract_inner( request ).options.languageOption = caption_track.archive( track )
 		answer = await _ask( asyncio.wait_for( self._players().protocol.send_and_receive( request ) , QUEUE_SECONDS ) )
 		return protobuf.extract_inner( answer ).handlerReturnStatus == protobuf.HandlerReturnStatus.Success
+
+	async def set_noise_control( self , mode: str ) -> None:
+		players = self._read( self._players )
+		worn = noise_control.headphones( self.state()[ "outputs" ] )
+		if players is None or not worn:
+			raise NotSupportedError( "no AirPods are connected to it" )
+		for each in worn:
+			answer = await _ask( asyncio.wait_for( players.protocol.send_and_receive( noise_control.message( mode , each ) ) , QUEUE_SECONDS ) )
+			if answer.errorDescription:
+				raise DeviceError( f"the device refused: {answer.errorDescription}" )
 
 	async def apps( self ) -> list[ dict[ str , str ] ]:
 		listed = await _ask( self.atv.apps.app_list() )

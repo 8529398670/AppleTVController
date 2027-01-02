@@ -158,7 +158,7 @@ class Device( Reply ):
 	group: Annotated[ str , Meta( description="Devices with the same one play the same sound together. Empty when it does not say." ) ]
 	app: AppName | None
 	typing: Annotated[ bool , Meta( description="A text field is open on the screen." ) ]
-	can: Annotated[ list[ str ] , Meta( description="What works right now: button names, and set_volume, speakers, shuffle, captions, seek, turn_on, turn_off, apps, launch, type, artwork." ) ]
+	can: Annotated[ list[ str ] , Meta( description="What works right now: button names, and set_volume, speakers, shuffle, captions, noise_control, seek, turn_on, turn_off, apps, launch, type, artwork." ) ]
 	favorites: list[ AppName ]
 	sleep_at: Annotated[ DateTime | None , Meta( description="When its sleep timer runs out." ) ]
 
@@ -482,6 +482,21 @@ class SetCaptions( DevicePath ):
 )
 def set_captions( request: Request , body: SetCaptions ) -> OkReply:
 	_do( request , body.device_id , lambda connection: connection.set_captions( body.setting ) )
+	return OkReply( ok=True )
+
+
+class SetNoiseControl( DevicePath ):
+	mode: Literal[ "noise_cancellation" , "transparency" , "automatic" , "off" ]
+
+
+@route(
+	"POST /api/devices/{device_id}/noise-control" , summary="Noise control of the AirPods connected to it" ,
+	tag="Devices" , feature="devices" , errors=( 409 , ) ,
+	description="Where can has noise_control, which is while AirPods are connected to the Apple TV. The TV never says which mode is on, so there is no way to ask. " + NEEDS ,
+	mcp="device_set_noise_control" , enabled=devices_on ,
+)
+def set_noise_control( request: Request , body: SetNoiseControl ) -> OkReply:
+	_do( request , body.device_id , lambda connection: connection.set_noise_control( body.mode ) )
 	return OkReply( ok=True )
 
 

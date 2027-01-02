@@ -98,7 +98,7 @@ Tested 2026-12-31 on the Family Room Apple TV 4K (gen 3), tvOS 27.3, with pyatv 
 
 - Listening modes are `AVOutputDeviceBluetoothListeningMode` followed by `Normal`, `ActiveNoiseCancellation`,
   `AudioTransparency` or `Automatic`.
-- **SetListeningMode works** on Family Room with AirPods Pro 3, 2027-01-01 (`probes/listening_mode.py`), sent with the
+- **SetListeningMode works** on Family Room with AirPods Pro 3, 2027-01-01 (`probes/listening_mode.py`, and `app/devices/noise_control.py` in the app), sent with the
   AirPods' Bluetooth address as `outputDeviceUID`. Transparency was confirmed by ear. The other three got the same
   reply without an error, and have not been confirmed by ear. The reply does not name the mode, and the TV does not
   report it before or after, so the app cannot show which mode is on.

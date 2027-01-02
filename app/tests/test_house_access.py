@@ -10,7 +10,7 @@ from unittest import mock
 
 from pyatv.protocols.mrp import protobuf
 
-from app.devices import caption_track , collection
+from app.devices import caption_track , collection , noise_control
 from app.devices.apple import AppleConnection , tv_link
 from app.devices import page , prime , spotify , tcm , twitch
 from app.devices.driver import DeviceError , NotSupportedError
@@ -397,6 +397,38 @@ class CaptionsTest( unittest.IsolatedAsyncioTestCase ):
 		connection.atv = SimpleNamespace()
 		with self.assertRaises( NotSupportedError ):
 			await connection.captions()
+
+
+class NoiseControlTest( unittest.IsolatedAsyncioTestCase ):
+	PODS , TV , SPEAKER = "34:0E:22:00:00:01" , "0B49DB8C-0000-4000-8000-000000000000" , "A06E1C6A-0000-4000-8000-000000000000"
+
+	def connection( self , outputs: list[ str ] , refusal: str = "" ) -> tuple[ AppleConnection , mock.AsyncMock ]:
+		sent = mock.AsyncMock( return_value=protobuf.ProtocolMessage( errorDescription=refusal ) )
+		found = AppleConnection.__new__( AppleConnection )
+		found.state = lambda: { "outputs": [ { "id": each , "name": "" } for each in outputs ] }
+		found._players = lambda: SimpleNamespace( protocol=SimpleNamespace( send_and_receive=sent ) )
+		return found , sent
+
+	async def test_what_is_sent( self ) -> None:
+		connection , sent = self.connection( [ self.TV , self.PODS , self.SPEAKER ] )
+		for mode , name in noise_control.MODES.items():
+			with self.subTest( mode ):
+				sent.reset_mock()
+				await connection.set_noise_control( mode )
+				text = b"AVOutputDeviceBluetoothListeningMode" + name.encode()
+				inner = b"\x0a" + bytes( [ len( text ) ] ) + text + b"\x12\x11" + self.PODS.encode()
+				# Type 110, and field 92, as Apple's own code writes them.
+				self.assertIn( b"\xe2\x05" + bytes( [ len( inner ) ] ) + inner , sent.await_args.args[ 0 ].SerializeToString() )
+				self.assertIn( b"\x08\x6e" , sent.await_args.args[ 0 ].SerializeToString() )
+				self.assertEqual( sent.await_count , 1 )
+
+	async def test_without_airpods_and_refused( self ) -> None:
+		connection , sent = self.connection( [ self.TV , self.SPEAKER ] )
+		with self.assertRaises( NotSupportedError ):
+			await connection.set_noise_control( "off" )
+		sent.assert_not_awaited()
+		with self.assertRaisesRegex( DeviceError , "not now" ):
+			await self.connection( [ self.PODS ] , "not now" )[ 0 ].set_noise_control( "off" )
 
 
 class LinkTest( unittest.TestCase ):

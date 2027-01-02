@@ -55,6 +55,8 @@ scripts/run.sh                # or run it without Docker (its own, separate data
 - Captions can be set to on, off or automatic, on the Remote screen of an Apple TV, in the API and in MCP.
   It changes the TV's setting and the film that plays. Seen on screen in Tubi only; other apps are not tried.
   pyatv cannot do this: see "Captions" in [NOTES.md](NOTES.md).
+- AirPods noise control (Noise Cancellation, Transparency, Automatic, Off) is on the Remote screen while AirPods are
+  connected to that Apple TV, in the API and in MCP. The TV never says which mode is on, so none is marked.
 - What is particular to each TV app is in [docs/tv](docs/tv/README.md), one page for each.
 - Back up `data/` and `config/secret.key` together. The pairing keys are in there, encrypted.
 - docker-autodeploy deploys every push. After a change to the `docker:` settings or

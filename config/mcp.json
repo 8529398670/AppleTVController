@@ -3337,6 +3337,42 @@
         "destructiveHint": false,
         "openWorldHint": false,
         "readOnlyHint": false,
+        "title": "Noise control of the AirPods connected to it"
+      },
+      "description": "Where can has noise_control, which is while AirPods are connected to the Apple TV. The TV never says which mode is on, so there is no way to ask. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "device_id": {
+            "description": "The device's id, from GET /api/devices (devices_list over MCP).",
+            "type": "string"
+          },
+          "mode": {
+            "enum": [
+              "noise_cancellation",
+              "transparency",
+              "automatic",
+              "off"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "device_id",
+          "mode"
+        ],
+        "type": "object"
+      },
+      "name": "device_set_noise_control",
+      "route": "POST /api/devices/{device_id}/noise-control",
+      "title": "Noise control of the AirPods connected to it"
+    },
+    {
+      "adminOnly": false,
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
         "title": "Switch it on or off"
       },
       "description": "Apple TVs only: a HomePod has no off. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.",

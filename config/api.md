@@ -4546,6 +4546,7 @@ Does its steps whether or not it is switched on, and whatever its conditions say
 | POST | [`/api/devices/{device_id}/delete`](#post-apidevicesdevice_iddelete) | Forget a device | browser session or API key, anyone signed in |
 | POST | [`/api/devices/{device_id}/favorites`](#post-apidevicesdevice_idfavorites) | Choose the apps shown on the remote | browser session or API key, anyone signed in |
 | POST | [`/api/devices/{device_id}/launch`](#post-apidevicesdevice_idlaunch) | Open an app or a link | browser session or API key, anyone signed in |
+| POST | [`/api/devices/{device_id}/noise-control`](#post-apidevicesdevice_idnoise-control) | Noise control of the AirPods connected to it | browser session or API key, anyone signed in |
 | POST | [`/api/devices/{device_id}/pair`](#post-apidevicesdevice_idpair) | Show a PIN on the device | browser session or API key, anyone signed in |
 | POST | [`/api/devices/{device_id}/pair/cancel`](#post-apidevicesdevice_idpaircancel) | Stop pairing | browser session or API key, anyone signed in |
 | POST | [`/api/devices/{device_id}/pair/finish`](#post-apidevicesdevice_idpairfinish) | Finish pairing with the PIN | browser session or API key, anyone signed in |
@@ -4880,6 +4881,37 @@ Needs the companion pairing. A Twitch channel (https://www.twitch.tv/name) is lo
 | `csrf_token` | string | no |  | From GET /api/me. Browser sessions only. |
 | `shuffle` | boolean | no |  | Shuffle the playlist or album once it plays. Does nothing when the app cannot shuffle. |
 | `speakers` | array of string | no |  | Play it through these: ids from GET /api/devices/{device_id}/speakers, homepods for every HomePod in the house, or everywhere for the other Apple TVs too. Left out: wherever its sound goes now. |
+
+**Reply 200**: Success
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `ok` | boolean | yes |  |  |
+
+### POST /api/devices/{device_id}/noise-control
+
+Noise control of the AirPods connected to it
+
+Where can has noise_control, which is while AirPods are connected to the Apple TV. The TV never says which mode is on, so there is no way to ask. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.
+
+|  |  |
+|---|---|
+| Who may call | browser session or API key, anyone signed in |
+| MCP tool | [`device_set_noise_control`](mcp.md#device_set_noise_control) |
+| Errors | 400, 401, 403, 404, 409, 429, 503 |
+
+**Parameters**
+
+| Name | In | Type | Required | Limits | Description |
+|---|---|---|---|---|---|
+| `device_id` | path | string | yes |  | The device's id, from GET /api/devices (devices_list over MCP). |
+
+**Request body**
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `csrf_token` | string | no |  | From GET /api/me. Browser sessions only. |
+| `mode` | string | yes | one of `noise_cancellation`, `transparency`, `automatic`, `off` |  |
 
 **Reply 200**: Success
 
@@ -6427,7 +6459,7 @@ The shapes the routes above refer to by name.
 |---|---|---|---|---|
 | `address` | string | yes |  |  |
 | `app` | [`App`](#app) or null | yes |  |  |
-| `can` | array of string | yes |  | What works right now: button names, and set_volume, speakers, shuffle, captions, seek, turn_on, turn_off, apps, launch, type, artwork. |
+| `can` | array of string | yes |  | What works right now: button names, and set_volume, speakers, shuffle, captions, noise_control, seek, turn_on, turn_off, apps, launch, type, artwork. |
 | `error` | string | yes |  |  |
 | `favorites` | array of [`App`](#app) | yes |  |  |
 | `group` | string | yes |  | Devices with the same one play the same sound together. Empty when it does not say. |

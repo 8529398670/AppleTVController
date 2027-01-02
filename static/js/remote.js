@@ -37,6 +37,7 @@ const Remote = {
 			return this.send( "power" , { on: !this.isOn( device ) } );
 		});
 		this.sleepMenu();
+		this.noiseMenu();
 		Dom.get( "remote-speakers" ).addEventListener( "show.bs.dropdown" , () => this.openSpeakers() );
 		Dom.get( "remote-captions" ).addEventListener( "show.bs.dropdown" , () => this.openCaptions() );
 		Changes.watch( "devices" , { screen: "remote" , refresh: () => this.refresh() } );
@@ -216,6 +217,18 @@ const Remote = {
 					on: { click: () => this.send( "captions" , { setting: setting } ) } ,
 				} ) ] } ) ) );
 		} catch ( error ) { note( Dom.worded( error ) ); }
+	},
+
+	// ---- AirPods noise control ----
+
+	// None is marked as on: the TV never says which one is.
+	noiseMenu() {
+		Dom.swap( Dom.get( "remote-noise-menu" ) , ...[ "noise_cancellation" , "transparency" , "automatic" , "off" ].map( ( mode ) => Dom.el( "li" , { children: [
+			Dom.el( "button" , { class: "dropdown-item" , text: I18n.get( "remote.noise_" + mode ) , attrs: { type: "button" } , on: { click: () => this.noise( mode ) } } ) ] } ) ) );
+	},
+
+	async noise( mode ) {
+		if ( await this.send( "noise-control" , { mode: mode } ) ) Dom.toast( House.fill( "remote.noise_sent" , { mode: I18n.get( "remote.noise_" + mode ) } ) , "ok" );
 	},
 
 	// ---- what a TV plays through ----
@@ -610,6 +623,7 @@ const Remote = {
 		const volume = Dom.get( "remote-volume" );
 		const exact = device.can.includes( "set_volume" );
 		Dom.show( Dom.get( "remote-captions" ) , device.kind === "apple_tv" && device.can.includes( "captions" ) && App.currentUser.role !== "viewer" );
+		Dom.show( Dom.get( "remote-noise" ) , device.kind === "apple_tv" && device.can.includes( "noise_control" ) && App.currentUser.role !== "viewer" );
 		Dom.show( Dom.get( "remote-speakers" ) , device.kind === "apple_tv" && device.can.includes( "speakers" ) && App.currentUser.role !== "viewer" );
 		volume.disabled = !exact || App.currentUser.role === "viewer";
 		volume.value = device.volume === null ? 0 : device.volume;

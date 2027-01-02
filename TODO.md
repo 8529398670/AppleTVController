@@ -34,13 +34,12 @@ Apple TVs (DMAP) can wait, as the app uses neither.
 ### Then: what pyatv does not do
 
 Found by reading pyatv 0.18.0's files: the protocols have names for these, and pyatv offers no way to use them.
-Only AirPods noise control has been tried, and a name does not prove that the TV answers. Captions were the first one
+Nothing in the table has been tried, and a name does not prove that the TV answers. Captions were the first one
 done (2027-01-01): see "Captions" in [NOTES.md](NOTES.md), which also says how the missing names were found.
 
 | Wanted | Lead |
 |---|---|
 | Choosing the audio or subtitle language | MRP `availableLanguageOptions`, `EnableLanguageOption`, `DisableLanguageOption` |
-| AirPods noise control | MRP `SetListeningMode` (110). Works from `probes/listening_mode.py`, not in the app yet. The TV never says which mode is on |
 | Mute | MRP `MuteVolume` (128). Untried: the TV wants AirPods or another output it can control |
 | Conversation awareness | MRP `SetConversationDetectionEnabled` (130). Untried |
 | Playback speed, next episode | MRP commands `ChangePlaybackRate` and `NextInContext`, which Tubi offers. Untried |

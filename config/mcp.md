@@ -82,6 +82,7 @@ Every tool POST /mcp offers. Written by scripts/api_docs.sh from the registered 
 | [`device_seek`](#device_seek) | [`POST /api/devices/{device_id}/seek`](api.md#post-apidevicesdevice_idseek) | any key | Go to a moment in what is playing |
 | [`device_set_captions`](#device_set_captions) | [`POST /api/devices/{device_id}/captions`](api.md#post-apidevicesdevice_idcaptions) | any key | Captions on, off or automatic |
 | [`device_set_favorites`](#device_set_favorites) | [`POST /api/devices/{device_id}/favorites`](api.md#post-apidevicesdevice_idfavorites) | any key | Choose the apps shown on the remote |
+| [`device_set_noise_control`](#device_set_noise_control) | [`POST /api/devices/{device_id}/noise-control`](api.md#post-apidevicesdevice_idnoise-control) | any key | Noise control of the AirPods connected to it |
 | [`device_set_power`](#device_set_power) | [`POST /api/devices/{device_id}/power`](api.md#post-apidevicesdevice_idpower) | any key | Switch it on or off |
 | [`device_set_shuffle`](#device_set_shuffle) | [`POST /api/devices/{device_id}/shuffle`](api.md#post-apidevicesdevice_idshuffle) | any key | Shuffle on or off |
 | [`device_set_speakers`](#device_set_speakers) | [`POST /api/devices/{device_id}/speakers`](api.md#post-apidevicesdevice_idspeakers) | any key | Choose what an Apple TV plays through |
@@ -1440,6 +1441,23 @@ For everyone in the house.
 |---|---|---|---|---|
 | `apps` | array of string | yes |  | App ids, in the order to show them. Up to 24. |
 | `device_id` | string | yes |  | The device's id, from GET /api/devices (devices_list over MCP). |
+
+## device_set_noise_control
+
+Where can has noise_control, which is while AirPods are connected to the Apple TV. The TV never says which mode is on, so there is no way to ask. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.
+
+|  |  |
+|---|---|
+| Route | [`POST /api/devices/{device_id}/noise-control`](api.md#post-apidevicesdevice_idnoise-control) |
+| Read only | no |
+| Destructive | no |
+
+**Arguments**
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `device_id` | string | yes |  | The device's id, from GET /api/devices (devices_list over MCP). |
+| `mode` | string | yes | one of `noise_cancellation`, `transparency`, `automatic`, `off` |  |
 
 ## device_set_power
 
