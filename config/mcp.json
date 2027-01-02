@@ -3382,6 +3382,39 @@
         "destructiveHint": false,
         "openWorldHint": false,
         "readOnlyHint": false,
+        "title": "Choose the Disney+ profile links use"
+      },
+      "description": "A closed Disney+ asks who is watching before it plays a link. With a profile set, that is answered by itself, on this device only. An open Disney+ does not ask.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "device_id": {
+            "description": "The device's id, from GET /api/devices (devices_list over MCP).",
+            "type": "string"
+          },
+          "profile": {
+            "description": "1 is the first from the left, up to 7. 0 leaves it to a person.",
+            "maximum": 7,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "device_id",
+          "profile"
+        ],
+        "type": "object"
+      },
+      "name": "device_set_disney_profile",
+      "route": "POST /api/devices/{device_id}/disney-profile",
+      "title": "Choose the Disney+ profile links use"
+    },
+    {
+      "adminOnly": false,
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
         "title": "Choose the apps shown on the remote"
       },
       "description": "For everyone in the house.",

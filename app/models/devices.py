@@ -79,6 +79,7 @@ def add( store: Store , found: Found , name: str , manual: bool , user_id: int |
 		"credentials": _seal( store , credentials or {} ) ,
 		"paired": sorted( credentials or {} ) ,
 		"favorites": [] ,
+		"disney_profile": 0 ,
 		"apps": [] ,
 	} , user_id , MAX_DEVICES )
 
@@ -107,6 +108,10 @@ def set_favorites( store: Store , device_id: str , apps: list[ str ] ) -> Record
 		raise HouseError( f"at most {MAX_FAVORITES} favorites" )
 	cleaned = list( dict.fromkeys( clean_app( each ) for each in apps ) )
 	return house.change( store , BUCKET_DEVICES , device_id , lambda record: record.update( favorites=cleaned ) )
+
+
+def set_disney_profile( store: Store , device_id: str , profile: int ) -> Record | None:
+	return house.change( store , BUCKET_DEVICES , device_id , lambda record: record.update( disney_profile=profile ) )
 
 
 def parse_pyatv_conf( raw: str ) -> dict[ str , dict[ str , str ] ]:

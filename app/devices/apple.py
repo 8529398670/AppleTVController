@@ -598,19 +598,28 @@ class AppleConnection( Connection ):
 			self._front = name
 			self._fronted.set()
 
+	async def watch_front( self ) -> None:
+		api = self._read( lambda: self.atv.apps.main_instance.api )
+		if api is None or self.target.kind == KIND_HOMEPOD:
+			raise NotSupportedError()
+		if self._fronted is None:
+			self._fronted = asyncio.Event()
+			api.listen_to( SHELF_EVENT , self._heard_front )
+
+	def front( self ) -> str:
+		return self._front
+
+	def has_player( self , app: str ) -> bool:
+		return app in self._read( lambda: self._players()._clients , {} )
+
 	async def close_all( self ) -> None:
 		"""Closes every app. The TV does not say how many are open, but it names
 		the one that comes to the front. So a few are swiped away, and OK on the
 		card that is left opens an app, or Home when there is no other."""
-		api = self._read( lambda: self.atv.apps.main_instance.api )
-		if api is None or self.target.kind == KIND_HOMEPOD:
-			raise NotSupportedError()
+		await self.watch_front()
 		if self._closing.locked():
 			raise DeviceError( "its apps are being closed already" )
 		async with self._closing:
-			if self._fronted is None:
-				self._fronted = asyncio.Event()
-				api.listen_to( SHELF_EVENT , self._heard_front )
 			self._front = HOME_APP
 			await self.press( "home" , "tap" )
 			await asyncio.sleep( 1.5 )

@@ -83,6 +83,7 @@ Every tool POST /mcp offers. Written by scripts/api_docs.sh from the registered 
 | [`device_restore`](#device_restore) | [`POST /api/devices/{device_id}/restore`](api.md#post-apidevicesdevice_idrestore) | any key | Put back a forgotten device |
 | [`device_seek`](#device_seek) | [`POST /api/devices/{device_id}/seek`](api.md#post-apidevicesdevice_idseek) | any key | Go to a moment in what is playing |
 | [`device_set_captions`](#device_set_captions) | [`POST /api/devices/{device_id}/captions`](api.md#post-apidevicesdevice_idcaptions) | any key | Captions on, off or automatic |
+| [`device_set_disney_profile`](#device_set_disney_profile) | [`POST /api/devices/{device_id}/disney-profile`](api.md#post-apidevicesdevice_iddisney-profile) | any key | Choose the Disney+ profile links use |
 | [`device_set_favorites`](#device_set_favorites) | [`POST /api/devices/{device_id}/favorites`](api.md#post-apidevicesdevice_idfavorites) | any key | Choose the apps shown on the remote |
 | [`device_set_noise_control`](#device_set_noise_control) | [`POST /api/devices/{device_id}/noise-control`](api.md#post-apidevicesdevice_idnoise-control) | any key | Noise control of the AirPods connected to it |
 | [`device_set_power`](#device_set_power) | [`POST /api/devices/{device_id}/power`](api.md#post-apidevicesdevice_idpower) | any key | Switch it on or off |
@@ -1470,6 +1471,23 @@ Changes the Apple TV's own setting, and the captions of what plays now where its
 |---|---|---|---|---|
 | `device_id` | string | yes |  | The device's id, from GET /api/devices (devices_list over MCP). |
 | `setting` | string | yes | one of `on`, `off`, `auto` | off still shows the captions a film forces, such as for another language. auto leaves it to the TV. |
+
+## device_set_disney_profile
+
+A closed Disney+ asks who is watching before it plays a link. With a profile set, that is answered by itself, on this device only. An open Disney+ does not ask.
+
+|  |  |
+|---|---|
+| Route | [`POST /api/devices/{device_id}/disney-profile`](api.md#post-apidevicesdevice_iddisney-profile) |
+| Read only | no |
+| Destructive | no |
+
+**Arguments**
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `device_id` | string | yes |  | The device's id, from GET /api/devices (devices_list over MCP). |
+| `profile` | integer | yes | 0 to 7 | 1 is the first from the left, up to 7. 0 leaves it to a person. |
 
 ## device_set_favorites
 

@@ -4546,6 +4546,7 @@ Does its steps whether or not it is switched on, and whatever its conditions say
 | POST | [`/api/devices/{device_id}/captions`](#post-apidevicesdevice_idcaptions) | Captions on, off or automatic | browser session or API key, anyone signed in |
 | POST | [`/api/devices/{device_id}/close-apps`](#post-apidevicesdevice_idclose-apps) | Close every app on an Apple TV | browser session or API key, anyone signed in |
 | POST | [`/api/devices/{device_id}/delete`](#post-apidevicesdevice_iddelete) | Forget a device | browser session or API key, anyone signed in |
+| POST | [`/api/devices/{device_id}/disney-profile`](#post-apidevicesdevice_iddisney-profile) | Choose the Disney+ profile links use | browser session or API key, anyone signed in |
 | POST | [`/api/devices/{device_id}/favorites`](#post-apidevicesdevice_idfavorites) | Choose the apps shown on the remote | browser session or API key, anyone signed in |
 | POST | [`/api/devices/{device_id}/launch`](#post-apidevicesdevice_idlaunch) | Open an app or a link | browser session or API key, anyone signed in |
 | POST | [`/api/devices/{device_id}/noise-control`](#post-apidevicesdevice_idnoise-control) | Noise control of the AirPods connected to it | browser session or API key, anyone signed in |
@@ -4860,6 +4861,35 @@ Its pairing goes with it. It can be put back for a few minutes.
 | Field | Type | Required | Limits | Description |
 |---|---|---|---|---|
 | `ok` | boolean | yes |  |  |
+
+### POST /api/devices/{device_id}/disney-profile
+
+Choose the Disney+ profile links use
+
+A closed Disney+ asks who is watching before it plays a link. With a profile set, that is answered by itself, on this device only. An open Disney+ does not ask.
+
+|  |  |
+|---|---|
+| Who may call | browser session or API key, anyone signed in |
+| MCP tool | [`device_set_disney_profile`](mcp.md#device_set_disney_profile) |
+| Errors | 400, 401, 403, 404, 429, 503 |
+
+**Parameters**
+
+| Name | In | Type | Required | Limits | Description |
+|---|---|---|---|---|---|
+| `device_id` | path | string | yes |  | The device's id, from GET /api/devices (devices_list over MCP). |
+
+**Request body**
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `csrf_token` | string | no |  | From GET /api/me. Browser sessions only. |
+| `profile` | integer | yes | 0 to 7 | 1 is the first from the left, up to 7. 0 leaves it to a person. |
+
+**Reply 200**: Success
+
+[`Device`](#device).
 
 ### POST /api/devices/{device_id}/favorites
 
@@ -6779,6 +6809,7 @@ The shapes the routes above refer to by name.
 | `address` | string | yes |  |  |
 | `app` | [`App`](#app) or null | yes |  |  |
 | `can` | array of string | yes |  | What works right now: button names, and set_volume, speakers, shuffle, captions, noise_control, seek, turn_on, turn_off, apps, launch, up_next, type, artwork. |
+| `disney_profile` | integer | yes |  | Which profile, counted from the left, is chosen when Disney+ asks who is watching after a link. 0 leaves that to a person. |
 | `error` | string | yes |  |  |
 | `favorites` | array of [`App`](#app) | yes |  |  |
 | `group` | string | yes |  | Devices with the same one play the same sound together. Empty when it does not say. |

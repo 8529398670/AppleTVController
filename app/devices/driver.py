@@ -144,6 +144,18 @@ class Connection( ABC ):
 	@abstractmethod
 	async def launch( self , app: str ) -> None: ...
 
+	async def watch_front( self ) -> None:
+		"""Hear from now on which app is in front."""
+		raise NotSupportedError()
+
+	def front( self ) -> str:
+		"""The app in front, or empty until one came there since watch_front."""
+		return ""
+
+	def has_player( self , _app: str ) -> bool:
+		"""Whether that app has told the device of something it plays or could."""
+		return False
+
 	async def close_all( self ) -> None:
 		"""Close every app on it."""
 		raise NotSupportedError()

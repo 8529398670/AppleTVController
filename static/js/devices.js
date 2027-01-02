@@ -77,12 +77,13 @@ const Devices = {
 			if ( missing && protocol === "companion" && device.unpaired.includes( "airplay" ) ) return null;
 			return House.button( I18n.get( missing ? "devices.pair_" + protocol : "devices.pair_again" ) , missing ? "primary" : "secondary" , () => ( missing ? this.pairAll( device ) : this.pair( device , protocol ) ) );
 		}).filter( Boolean ).sort( ( one , other ) => other.classList.contains( "btn-outline-primary" ) - one.classList.contains( "btn-outline-primary" ) );
+		const disney = device.paired.includes( "companion" ) ? [ House.button( I18n.get( "devices.disney_button" ) , "secondary" , () => this.disneyProfile( device ) ) ] : [];
 		return Dom.el( "tr" , { attrs: { "data-key": "device-" + device.id } , children: [
 			Dom.el( "td" , { children: [ Dom.editable( device.name , { label: I18n.get( "devices.table_name" ) , maxLength: 60 , save: ( name ) => this.rename( device , name ) } ) ] } ),
 			Dom.el( "td" , { children: [ Dom.el( "div" , { text: this.kindText( device ) } ) , Dom.el( "div" , { class: "small text-body-secondary" , text: device.address } ) ] } ),
 			Dom.el( "td" , { children: [ Dom.badge( I18n.get( "devices." + device.status ) , tone ),
 				...notes.map( ( note ) => Dom.el( "div" , { class: "small text-body-secondary" , text: note } ) ) ] } ),
-			Dom.el( "td" , { children: [ Dom.rowActions( device.name , [ ...pairing , House.button( I18n.get( "devices.forget" ) , "danger" , () => this.forget( device ) ) ] ) ] } ),
+			Dom.el( "td" , { children: [ Dom.rowActions( device.name , [ ...pairing , ...disney , House.button( I18n.get( "devices.forget" ) , "danger" , () => this.forget( device ) ) ] ) ] } ),
 		]});
 	},
 
@@ -98,6 +99,24 @@ const Devices = {
 		Undo.record( { label: I18n.get( "undo.rename_device" ) , toast: true,
 			undo: async () => { await set( previous , name ); this.paint(); },
 			redo: async () => { await set( name , previous ); this.paint(); } } );
+	},
+
+	async disneyProfile( device ) {
+		const before = device.disney_profile;
+		const set = async ( profile ) => {
+			await Api.deviceDo( device.id , "disney-profile" , { profile: profile } );
+			await this.refresh();
+		};
+		const words = ( number ) => ( number === 0 ? I18n.get( "devices.disney_none" ) : number === 1 ? I18n.get( "devices.disney_first" ) : House.fill( "devices.disney_nth" , { number: number } ) );
+		let after = before;
+		const done = await Dom.form( {
+			title: House.fill( "devices.disney_heading" , { name: device.name } ),
+			fields: [ { name: "profile" , type: "select" , label: I18n.get( "devices.disney_label" ) , help: I18n.get( "devices.disney_help" ) , value: String( before ),
+				options: [ 0 , 1 , 2 , 3 , 4 , 5 , 6 , 7 ].map( ( number ) => ( { value: String( number ) , label: words( number ) } ) ) } ],
+			save: async ( values ) => { after = Number( values.profile ); await set( after ); return true; },
+		});
+		if ( !done || after === before ) return;
+		Undo.record( { label: I18n.get( "undo.disney_profile" ) , toast: true , undo: () => set( before ) , redo: () => set( after ) } );
 	},
 
 	// Its pairing is kept for the few minutes it can be put back in.

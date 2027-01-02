@@ -497,6 +497,10 @@
             },
             "type": "array"
           },
+          "disney_profile": {
+            "description": "Which profile, counted from the left, is chosen when Disney+ asks who is watching after a link. 0 leaves that to a person.",
+            "type": "integer"
+          },
           "error": {
             "type": "string"
           },
@@ -615,6 +619,7 @@
           "address",
           "app",
           "can",
+          "disney_profile",
           "error",
           "favorites",
           "group",
@@ -12999,6 +13004,92 @@
           }
         ],
         "summary": "Forget a device",
+        "tags": [
+          "Devices"
+        ]
+      },
+      "x-feature": "devices"
+    },
+    "/api/devices/{device_id}/disney-profile": {
+      "post": {
+        "description": "A closed Disney+ asks who is watching before it plays a link. With a profile set, that is answered by itself, on this device only. An open Disney+ does not ask.",
+        "operationId": "post_api_devices_device_id_disney_profile",
+        "parameters": [
+          {
+            "description": "The device's id, from GET /api/devices (devices_list over MCP).",
+            "in": "path",
+            "name": "device_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "csrf_token": {
+                    "description": "From GET /api/me. Browser sessions only.",
+                    "type": "string"
+                  },
+                  "profile": {
+                    "description": "1 is the first from the left, up to 7. 0 leaves it to a person.",
+                    "maximum": 7,
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "profile"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Device"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Choose the Disney+ profile links use",
         "tags": [
           "Devices"
         ]

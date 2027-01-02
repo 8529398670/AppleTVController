@@ -50,7 +50,8 @@ done (2027-01-01): see "Captions" in [NOTES.md](NOTES.md), which also says how t
 | What Siri can do | Plays songs and opens apps. To be tried while something plays: skipping by a time, from the beginning, "What did she say?", captions |
 | Up Next | Built: the card on the Remote, with a button that plays each one ("Up Next" in NOTES.md) |
 | Switching profile | The TV's profiles can be read. Switching is untried |
-| Light or dark, reduce loud sounds | The switches are accepted. To be seen or heard at the TV |
+| Reduce loud sounds, enhance dialogue | Asked for 2027-01-02, as options for each TV, shown where it has them. Companion `ToggleReduceLoudSounds` is accepted, and Siri answers about it. The player's audio menu has Reduce Loud Sounds and Enhance Dialogue (Enhance, Enhance More), not for every video. Pirates of the Caribbean, bought in Apple's app, has all of them: use it to test. To find: reading what is chosen, and anything for enhance dialogue |
+| Light or dark | The switch is accepted. To be seen at the TV |
 | The app in front | `TopShelfItems` names it at any time, also when nothing plays. To be shown on the Remote screen and used in automations; for now only closing apps uses it |
 | Page up | Companion button 18, `PageUp`. Page down, 19, is used by pyatv |
 | Anything else | Listed from Apple's own code: see "MRP messages pyatv never sends" in [NOTES.md](NOTES.md) |

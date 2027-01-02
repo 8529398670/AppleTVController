@@ -69,6 +69,7 @@ async def _step( hub: "Hub" , link: "Link" , step: Step ) -> None:
 		if link.connection is not None and ( ( step[ "button" ] in ( "pause" , "stop" ) and doing != PLAYING ) or ( step[ "button" ] == "play" and doing == PLAYING ) ):
 			return
 		await _ready( link , step[ "button" ] )
+		link.touched()
 		await hub.connection( link.id ).press( step[ "button" ] , step[ "action" ] )
 	elif kind == "volume":
 		await _ready( link , "set_volume" )
@@ -83,11 +84,12 @@ async def _step( hub: "Hub" , link: "Link" , step: Step ) -> None:
 		if twitch.channel( step[ "app" ] ) or spotify.item( step[ "app" ] ) or tcm.film_id( step[ "app" ] ):
 			await link.launch( step[ "app" ] , [] )
 		else:
-			await hub.connection( link.id ).launch( step[ "app" ] )
+			await link.open( step[ "app" ] )
 	elif kind == "power":
 		if link.state[ "power" ] is step[ "on" ]:
 			return
 		await _ready( link , "turn_on" if step[ "on" ] else "turn_off" )
+		link.touched()
 		await hub.connection( link.id ).set_power( step[ "on" ] )
 	elif kind == "siri":
 		await _ready( link , "siri" )

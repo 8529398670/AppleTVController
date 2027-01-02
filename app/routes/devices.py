@@ -22,7 +22,7 @@ from app.apidocs import Request as RequestType
 from app.core.db import BUCKET_DEVICES , BUCKET_SCHEDULES , BUCKET_USERS , Record , Store
 from app.core.logs import KIND_ADMIN
 from app.core.security import Guard , actor_from , binding_from , manager_from , scope_from
-from app.devices import apple , siri , up_next
+from app.devices import apple , disney , siri , up_next
 from app.devices.driver import Found , blank_state
 from app.devices.headphones import KIND_HEADPHONES
 from app.devices.driver import DeviceError , NotConnectedError , NotSupportedError
@@ -166,6 +166,7 @@ class Device( Reply ):
 	typing: Annotated[ bool , Meta( description="A text field is open on the screen." ) ]
 	can: Annotated[ list[ str ] , Meta( description="What works right now: button names, and set_volume, speakers, shuffle, captions, noise_control, seek, turn_on, turn_off, apps, launch, up_next, type, artwork." ) ]
 	favorites: list[ AppName ]
+	disney_profile: Annotated[ int , Meta( description="Which profile, counted from the left, is chosen when Disney+ asks who is watching after a link. 0 leaves that to a person." ) ]
 	sleep_at: Annotated[ DateTime | None , Meta( description="When its sleep timer runs out." ) ]
 
 
@@ -202,6 +203,7 @@ def row( request: Request , record: Record , timers: dict[ str , str ] ) -> Devi
 		app=AppName( id=app[ "id" ] , name=app[ "name" ] ) if app else None ,
 		typing=state[ "typing" ] , can=state[ "can" ] ,
 		favorites=[ AppName( id=each , name=names.get( each , each ) ) for each in record[ "favorites" ] ] ,
+		disney_profile=record.get( "disney_profile" ) or 0 ,
 		sleep_at=timers.get( record[ "id" ] ) ,
 	)
 
@@ -397,10 +399,12 @@ class Press( DevicePath ):
 def press( request: Request , body: Press ) -> OkReply:
 	if body.action != "tap" and body.button not in apple.HOLDABLE:
 		raise Refused( 400 , "that button can only be pressed once" )
-	if body.button in ( "volume_up" , "volume_down" , "mute" ):
-		link = hub_of( request ).links.get( body.device_id )
-		if link is not None:
+	link = hub_of( request ).links.get( body.device_id )
+	if link is not None:
+		if body.button in ( "volume_up" , "volume_down" , "mute" ):
 			link.stop_fade()
+		else:
+			link.touched()
 	_do( request , body.device_id , lambda connection: connection.press( body.button , body.action ) )
 	return OkReply( ok=True )
 
@@ -502,6 +506,9 @@ class SetPower( DevicePath ):
 	mcp="device_set_power" , enabled=devices_on ,
 )
 def set_power( request: Request , body: SetPower ) -> OkReply:
+	link = hub_of( request ).links.get( body.device_id )
+	if link is not None:
+		link.touched()
 	_do( request , body.device_id , lambda connection: connection.set_power( body.on ) )
 	return OkReply( ok=True )
 
@@ -707,6 +714,26 @@ def set_favorites( request: Request , body: SetFavorites ) -> Device:
 	device_or_404( request , body.device_id )
 	try:
 		models.set_favorites( house_store( request ) , body.device_id , body.apps )
+	except HouseError as error:
+		raise refusal( error ) from None
+	_resync( request )
+	return _one( request , body.device_id )
+
+
+class SetDisneyProfile( DevicePath ):
+	profile: Annotated[ int , Meta( ge=0 , le=disney.MAX_PROFILE , description="1 is the first from the left, up to 7. 0 leaves it to a person." , extra={ "error": "profile must be 0 to 7" } ) ]
+
+
+@route(
+	"POST /api/devices/{device_id}/disney-profile" , summary="Choose the Disney+ profile links use" ,
+	tag="Devices" , feature="devices" ,
+	description="A closed Disney+ asks who is watching before it plays a link. With a profile set, that is answered by itself, on this device only. An open Disney+ does not ask." ,
+	mcp="device_set_disney_profile" , enabled=devices_on ,
+)
+def set_disney_profile( request: Request , body: SetDisneyProfile ) -> Device:
+	device_or_404( request , body.device_id )
+	try:
+		models.set_disney_profile( house_store( request ) , body.device_id , body.profile )
 	except HouseError as error:
 		raise refusal( error ) from None
 	_resync( request )

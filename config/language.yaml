@@ -178,6 +178,7 @@ undo:
   deleted_headphones: "headphones forgotten"
   edit_headphones: "headphone settings changed"
   rename_device: "device name changed"
+  disney_profile: "Disney+ profile changed"
   favorites: "pinned apps changed"
   edit_scene: "scene changed"
   edit_automation: "automation changed"
@@ -1581,6 +1582,14 @@ devices:
   # {problem} is what the TV said.
   pin_again: "It did not work: {problem}. The TV shows a new PIN now."
   paired: "{name} is paired."
+  disney_button: "Disney+ profile"
+  disney_heading: "Disney+ profile on {name}"
+  disney_label: "When Disney+ asks who is watching"
+  disney_help: "For links, Up Next, scenes and schedules. Count from the left on the TV. It takes about 8 seconds, and a button pressed in the app meanwhile stops it."
+  disney_none: "Leave it to me"
+  disney_first: "Choose the 1st profile"
+  # {number} is 2 to 7.
+  disney_nth: "Choose profile {number} from the left"
 
 # The Headphones card of the Devices screen.
 headphones:

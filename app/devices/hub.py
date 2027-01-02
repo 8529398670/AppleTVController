@@ -28,7 +28,7 @@ from urllib.parse import urlsplit
 from app.core import changes , config_live , instances , logs , webhooks
 from app.core.db import BUCKET_DEVICES , Record , Store
 from app.core.graceful import run_abandonable
-from app.devices import recorder , rules , spotify , tcm , twitch
+from app.devices import disney , recorder , rules , spotify , tcm , twitch
 from app.devices.apple import AppleDriver
 from app.devices.discovery import Discovery
 from app.devices.driver import (
@@ -147,6 +147,8 @@ class Link:
 
 	# Being walked through an app's menus, which a second link would derail.
 	_walking = False
+	# Goes up whenever somebody presses or opens something.
+	_touched = 0
 
 	def __init__( self , hub: "Hub" , record: Record , credentials: dict[ str , str ] ) -> None:
 		self.hub = hub
@@ -321,11 +323,36 @@ class Link:
 		if speakers:
 			await self._wake_up()
 			await self.set_speakers( speakers )
-		await self.hub.connection( self.id ).launch( app )
+		await self.open( app )
 		if opens_music( app ):
 			self.hub.spawn( self._start_opened( before ) )
 		if shuffle:
 			self.hub.spawn( self._shuffle_when_started( before ) )
+
+	def touched( self ) -> None:
+		"""A button was pressed, or something opened: nothing that was waiting
+		to press one by itself may do so any more."""
+		self._touched += 1
+
+	async def open( self , app: str ) -> None:
+		"""As it is, past the question Disney+ asks when this device says how."""
+		self.touched()
+		mine = self._touched
+		connection = self.hub.connection( self.id )
+		profile = self.record.get( "disney_profile" ) or 0
+		presses = disney.tries( app ) if profile else 0
+		if presses:
+			try:
+				await connection.watch_front()
+			except DeviceError:
+				presses = 0
+		await connection.launch( app )
+		if presses:
+			self.hub.spawn( self._choose_profile( connection , profile , presses , mine ) )
+
+	async def _choose_profile( self , connection: Connection , profile: int , presses: int , mine: int ) -> None:
+		with suppress( DeviceError ):
+			await disney.choose( connection , profile , presses , lambda: mine == self._touched and self.connection is connection )
 
 	async def _wake_up( self ) -> None:
 		if self.state[ "power" ] is False and "turn_on" in self.state[ "can" ]:
