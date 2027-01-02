@@ -18,6 +18,7 @@ from app.models.house import HouseError
 
 MAX_DEVICES = 40
 MAX_FAVORITES = 24
+TAILSCALE = ipaddress.IPv4Network( "100.64.0.0/10" )
 MAX_APPS = 400
 APP_MAX = 2000
 
@@ -28,14 +29,15 @@ class AlreadyAddedError( HouseError ):
 
 
 def clean_address( value: str ) -> str:
-	"""An address on a home network. Anything else is refused: this server
+	"""An address on a home network, or a Tailscale one (100.64.0.0/10), which
+	only this server's own tailnet has. Anything else is refused: this server
 	opens connections to it, and must not be a way to reach the rest."""
 	try:
 		address = ipaddress.IPv4Address( value.strip() )
 	except ValueError:
 		raise HouseError( "the address must be an IPv4 address like 192.168.1.20" ) from None
-	if not address.is_private or address.is_loopback or address.is_link_local or address.is_multicast or address.is_unspecified:
-		raise HouseError( "the address must be one on your home network" )
+	if not ( address.is_private or address in TAILSCALE ) or address.is_loopback or address.is_link_local or address.is_multicast or address.is_unspecified:
+		raise HouseError( "the address must be one on your home network, or a Tailscale address" )
 	return str( address )
 
 

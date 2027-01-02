@@ -4626,7 +4626,7 @@ By found_id or by address. An Apple TV then has to be paired; a HomePod works at
 
 | Field | Type | Required | Limits | Description |
 |---|---|---|---|---|
-| `address` | string | no |  | Or its IPv4 address, for one that is not found by itself. |
+| `address` | string | no |  | Or its IPv4 address, for one that is not found by itself. An Apple TV with the Tailscale app can be added by its Tailscale address (100.x.y.z) from anywhere. |
 | `csrf_token` | string | no |  | From GET /api/me. Browser sessions only. |
 | `found_id` | string | no |  | A found device's id, from GET /api/devices/found. |
 | `name` | string | no |  | Left out: what the device calls itself. |

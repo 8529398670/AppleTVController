@@ -9,6 +9,16 @@ schedules, history, and links that open on a TV. Python, with [pyatv](https://py
 - [NOTES.md](NOTES.md): what was learned about the devices
 - [config/api.md](config/api.md) and [config/mcp.md](config/mcp.md): the API and the MCP tools
 
+## Optional: an Apple TV in another house, through Tailscale
+An Apple TV can be controlled from a server that is somewhere else, with no port open on either side.
+
+1. Install the Tailscale app on the Apple TV, sign it in to the same tailnet as the server, and leave **Exit Node** at None. An exit
+   node that is gone takes the TV's internet away.
+2. On the Devices page press **Add by address** and type the address Tailscale shows on the TV (100.x.y.z).
+3. Pair it. Somebody has to read the codes off the TV.
+
+HomePods cannot run Tailscale. A TV already added at home stays as it is; the same TV is not added twice.
+
 ## Optional: the DeepLink app
 
 [DeepLink](https://testflight.apple.com/join/7jcRh9fo) is a free TestFlight beta for the Apple TV, made by

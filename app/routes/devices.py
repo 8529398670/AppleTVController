@@ -737,7 +737,7 @@ def list_found( request: Request ) -> FoundList:
 
 class AddDevice( RequestType ):
 	found_id: Annotated[ str , Meta( description="A found device's id, from GET /api/devices/found." ) ] = ""
-	address: Annotated[ str , Meta( description="Or its IPv4 address, for one that is not found by itself." ) ] = ""
+	address: Annotated[ str , Meta( description="Or its IPv4 address, for one that is not found by itself. An Apple TV with the Tailscale app can be added by its Tailscale address (100.x.y.z) from anywhere." ) ] = ""
 	name: Annotated[ str , Meta( description="Left out: what the device calls itself." ) ] = ""
 
 

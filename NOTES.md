@@ -144,6 +144,22 @@ traffic. Seen on macOS 15.8.4; it can differ in other versions.
   its start. The request `_siriStop` ends it, and the TV's `_siriEndpoint` says to stop. All of it was accepted from us on
   Family Room without an error, and Siri did nothing that could be measured. The app uses MRP instead, which works.
 
+## Through Tailscale
+An Apple TV with the Tailscale app, driven by its Tailscale address alone. Family Room, tvOS 27.3, 2027-01-01.
+
+- **Works**, with the pairing made at home: what plays, apps, buttons, play and pause, seeking, opening apps and links, artwork,
+  and typing to Siri. Every connection went to the 100.x address. The Tailscale app need not be in front. It also connected 25 s
+  after the TV was turned off, and play then worked.
+- **Finding it** (`app/devices/direct.py`): `pyatv.scan` of the 100.x address finds nothing, as the TV announces itself only at home.
+  `GET http://<address>:7000/info` gives its name and, in `txtAirPlay`, the whole AirPlay announcement. The Companion port (55264
+  that day) is in no answer, so ports 49152 to 65535 are tried: the one that answers the empty frame `01 00 00 00` with the same is
+  Companion. It took 6 s the first time and is then remembered. The result matches a scan at home: same services, 32 controls, 51 apps.
+- **Pairing starts there too,** AirPlay and Companion. It was cancelled before a code was typed.
+- **An exit node that is gone takes the TV's internet away.** Siri then opens apps, and songs and YouTube never load. Set Exit Node
+  to None in the Tailscale app.
+- Not tried: from outside the house (the server was on the same network, and Tailscale went straight to the TV), finishing a
+  pairing this way, and a whole night asleep. Tailscale's own page wants the TV to be a home hub to stay reachable asleep.
+
 ## Siri
 Spoken to over MRP (`app/devices/siri.py`, and `ask_siri` in `app/devices/apple.py`). Family Room, tvOS 27.3, 2027-01-01.
 

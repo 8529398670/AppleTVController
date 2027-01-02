@@ -1550,7 +1550,7 @@ devices:
   address_button: "Add by address"
   address_heading: "Add by address"
   address_label: "IP address"
-  address_help: "For a device that is not found by itself. It keeps this address, so give it a fixed one on your router."
+  address_help: "For a device that is not found by itself. It keeps this address, so give it a fixed one on your router. An Apple TV in another house works too: install Tailscale on it and use the address it shows there (100.x.y.z). This server has to be on the same tailnet."
   name_label: "Name"
   name_help: "Leave empty to use the device's own name."
   import_button: "Import pyatv.conf"

@@ -12181,7 +12181,7 @@
                 "additionalProperties": false,
                 "properties": {
                   "address": {
-                    "description": "Or its IPv4 address, for one that is not found by itself.",
+                    "description": "Or its IPv4 address, for one that is not found by itself. An Apple TV with the Tailscale app can be added by its Tailscale address (100.x.y.z) from anywhere.",
                     "type": "string"
                   },
                   "csrf_token": {

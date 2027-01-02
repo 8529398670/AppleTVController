@@ -26,7 +26,7 @@ from pyatv.interface import AudioListener , BaseConfig , DeviceListener , Keyboa
 from pyatv.protocols.companion.api import MediaControlCommand
 from pyatv.protocols.mrp import messages , protobuf
 
-from app.devices import caption_track , collection , discovery , noise_control , prime , siri
+from app.devices import caption_track , collection , direct , discovery , noise_control , prime , siri
 from app.devices.driver import (
 	IDLE ,
 	KIND_APPLE_TV ,
@@ -205,6 +205,8 @@ async def _ask[ T ]( work: Awaitable[ T ] ) -> T:
 
 
 async def find( address: str ) -> BaseConfig | None:
+	if direct.is_tailscale( address ):
+		return await direct.find( address )
 	loop = asyncio.get_running_loop()
 	for _try in range( SCAN_TRIES ):
 		configs = await pyatv.scan( loop , timeout=SCAN_SECONDS , hosts=[ address ] )
@@ -760,6 +762,9 @@ class AppleDriver( Driver ):
 		return ApplePairing( handler )
 
 	async def identify( self , address: str ) -> Found | None:
+		if direct.is_tailscale( address ):
+			described = await direct.describe( address )
+			return None if described is None else discovery.read( described[ 0 ] , address , dict( described[ 1 ] ) )
 		config = await find( address )
 		service = config.get_service( Protocol.AirPlay ) if config is not None else None
 		if config is None or service is None:
