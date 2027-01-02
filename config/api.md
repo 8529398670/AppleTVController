@@ -5063,7 +5063,7 @@ Answers 409, with the reason, when the device is asleep, out of reach or cannot 
 | Field | Type | Required | Limits | Description |
 |---|---|---|---|---|
 | `action` | string | no | one of `tap`, `double`, `hold`; default `tap` | Default tap. double and hold work for the arrows, select, menu and home. |
-| `button` | string | yes | one of `up`, `down`, `left`, `right`, `select`, `menu`, `home`, `top_menu`, `play`, `pause`, `play_pause`, `stop`, `next`, `previous`, `skip_forward`, `skip_backward`, `volume_up`, `volume_down`, `channel_up`, `channel_down`, `screensaver`, `guide`, `control_center` |  |
+| `button` | string | yes | one of `up`, `down`, `left`, `right`, `select`, `menu`, `home`, `top_menu`, `play`, `pause`, `play_pause`, `stop`, `next`, `previous`, `skip_forward`, `skip_backward`, `volume_up`, `volume_down`, `mute`, `channel_up`, `channel_down`, `screensaver`, `guide`, `control_center` |  |
 | `csrf_token` | string | no |  | From GET /api/me. Browser sessions only. |
 
 **Reply 200**: Success
@@ -6964,7 +6964,7 @@ One of these:
 |---|---|---|---|---|
 | `action` | string | no | one of `tap`, `double`, `hold` | press: default tap. |
 | `app` | string | no |  | app: an app's id, or a link one opens. |
-| `button` | string | no | one of `up`, `down`, `left`, `right`, `select`, `menu`, `home`, `top_menu`, `play`, `pause`, `play_pause`, `stop`, `next`, `previous`, `skip_forward`, `skip_backward`, `volume_up`, `volume_down`, `channel_up`, `channel_down`, `screensaver`, `guide`, `control_center` | press: which one. |
+| `button` | string | no | one of `up`, `down`, `left`, `right`, `select`, `menu`, `home`, `top_menu`, `play`, `pause`, `play_pause`, `stop`, `next`, `previous`, `skip_forward`, `skip_backward`, `volume_up`, `volume_down`, `mute`, `channel_up`, `channel_down`, `screensaver`, `guide`, `control_center` | press: which one. |
 | `device_id` | string | no |  | The device to do it on. Left out: the one the scene is run on, or the one that set the automation off. |
 | `fade` | number | no |  | volume: seconds to get there, up to 60. Left out: at once. |
 | `level` | number | no |  | volume: 0 to 100. |

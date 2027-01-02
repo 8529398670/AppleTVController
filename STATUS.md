@@ -57,6 +57,8 @@ scripts/run.sh                # or run it without Docker (its own, separate data
   pyatv cannot do this: see "Captions" in [NOTES.md](NOTES.md).
 - AirPods noise control (Noise Cancellation, Transparency, Automatic, Off) is on the Remote screen while AirPods are
   connected to that Apple TV, in the API and in MCP. The TV never says which mode is on, so none is marked.
+- Mute is a button on the Remote screen of an Apple TV, the M key, a step in scenes, and `mute` in the API and in MCP.
+  Pressing it again brings the sound back. The TV's own sound without AirPods is not tried.
 - What is particular to each TV app is in [docs/tv](docs/tv/README.md), one page for each.
 - Back up `data/` and `config/secret.key` together. The pairing keys are in there, encrypted.
 - docker-autodeploy deploys every push. After a change to the `docker:` settings or

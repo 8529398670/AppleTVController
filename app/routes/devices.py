@@ -41,7 +41,7 @@ QUEUE_MAX = 20
 
 Button = Literal[
 	"up" , "down" , "left" , "right" , "select" , "menu" , "home" , "top_menu" , "play" , "pause" , "play_pause" , "stop" , "next" , "previous" ,
-	"skip_forward" , "skip_backward" , "volume_up" , "volume_down" , "channel_up" , "channel_down" , "screensaver" , "guide" , "control_center" ,
+	"skip_forward" , "skip_backward" , "volume_up" , "volume_down" , "mute" , "channel_up" , "channel_down" , "screensaver" , "guide" , "control_center" ,
 ]
 Action = Literal[ "tap" , "double" , "hold" ]
 Protocol = Literal[ "airplay" , "companion" ]
@@ -323,7 +323,7 @@ class Press( DevicePath ):
 def press( request: Request , body: Press ) -> OkReply:
 	if body.action != "tap" and body.button not in apple.HOLDABLE:
 		raise Refused( 400 , "that button can only be pressed once" )
-	if body.button in ( "volume_up" , "volume_down" ):
+	if body.button in ( "volume_up" , "volume_down" , "mute" ):
 		link = hub_of( request ).links.get( body.device_id )
 		if link is not None:
 			link.stop_fade()

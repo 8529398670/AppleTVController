@@ -431,6 +431,30 @@ class NoiseControlTest( unittest.IsolatedAsyncioTestCase ):
 			await self.connection( [ self.PODS ] , "not now" )[ 0 ].set_noise_control( "off" )
 
 
+class MuteTest( unittest.IsolatedAsyncioTestCase ):
+	def connection( self , kind: str ) -> tuple[ AppleConnection , mock.AsyncMock ]:
+		sent = mock.AsyncMock()
+		found = AppleConnection.__new__( AppleConnection )
+		found.target = SimpleNamespace( kind=kind )
+		found._players = lambda: SimpleNamespace( protocol=SimpleNamespace( send=sent ) )
+		return found , sent
+
+	async def test_the_key_goes_down_and_up( self ) -> None:
+		connection , sent = self.connection( "apple_tv" )
+		await connection.press( "mute" , "tap" )
+		keys = [ protobuf.extract_inner( each.args[ 0 ] ).hidEventData for each in sent.await_args_list ]
+		self.assertEqual( len( keys ) , 2 )
+		self.assertIn( bytes.fromhex( "000c00e20001" ) , keys[ 0 ] )
+		self.assertIn( bytes.fromhex( "000c00e20000" ) , keys[ 1 ] )
+
+	async def test_not_held_and_not_on_a_homepod( self ) -> None:
+		for kind , action in ( ( "apple_tv" , "hold" ) , ( "homepod" , "tap" ) ):
+			connection , sent = self.connection( kind )
+			with self.subTest( kind ) , self.assertRaises( NotSupportedError ):
+				await connection.press( "mute" , action )
+			sent.assert_not_awaited()
+
+
 class LinkTest( unittest.TestCase ):
 	def test_what_the_tv_is_handed( self ) -> None:
 		for pasted , sent in (

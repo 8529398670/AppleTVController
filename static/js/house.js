@@ -13,7 +13,7 @@ const House = {
 	me: null,
 
 	BUTTONS: [ "up" , "down" , "left" , "right" , "select" , "menu" , "home" , "top_menu" , "play" , "pause" , "play_pause" , "stop" , "next" , "previous",
-		"skip_forward" , "skip_backward" , "volume_up" , "volume_down" , "channel_up" , "channel_down" , "screensaver" , "guide" , "control_center" ],
+		"skip_forward" , "skip_backward" , "volume_up" , "volume_down" , "mute" , "channel_up" , "channel_down" , "screensaver" , "guide" , "control_center" ],
 	// The ones that can be pressed twice or held.
 	HOLDABLE: [ "up" , "down" , "left" , "right" , "select" , "menu" , "home" ],
 

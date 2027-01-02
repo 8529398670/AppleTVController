@@ -76,6 +76,8 @@ BUTTONS: dict[ str , tuple[ str , FeatureName , bool ] ] = {
 	"skip_backward": ( "skip_backward" , FeatureName.SkipBackward , False ) ,
 	"volume_up": ( "volume_up" , FeatureName.VolumeUp , False ) ,
 	"volume_down": ( "volume_down" , FeatureName.VolumeDown , False ) ,
+	# pyatv has no method for it: see _mute.
+	"mute": ( "" , FeatureName.VolumeUp , False ) ,
 	"channel_up": ( "channel_up" , FeatureName.ChannelUp , False ) ,
 	"channel_down": ( "channel_down" , FeatureName.ChannelDown , False ) ,
 	"screensaver": ( "screensaver" , FeatureName.Screensaver , False ) ,
@@ -106,6 +108,9 @@ ABILITIES: dict[ str , FeatureName ] = {
 # forces, such as for another language. 4 switches between on and off.
 CAPTIONS = { "auto": 1 , "on": 2 , "off": 3 }
 CAPTIONS_FIELD = "_mcs"
+
+# The mute key of a USB keyboard: HID's consumer page, and its usage there.
+MUTE_KEY = ( 0x0C , 0xE2 )
 
 # A HomePod answers to a remote's whole set, most of which means nothing on a
 # speaker: these are what it is asked to do.
@@ -357,10 +362,22 @@ class AppleConnection( Connection ):
 			await self._step_volume( VOLUME_STEPS[ button ] )
 			return
 		method , _feature , holds = BUTTONS[ button ]
-		call = getattr( self.atv.remote_control , method )
 		if action != "tap" and not holds:
 			raise NotSupportedError( "that button can only be pressed once" )
+		if button == "mute":
+			await self._mute()
+			return
+		call = getattr( self.atv.remote_control , method )
 		await _ask( call( action=ACTIONS[ action ] ) if holds else call() )
+
+	async def _mute( self ) -> None:
+		"""Mutes, or brings back the volume from before. The TV answers neither
+		press, so there is nothing to wait for."""
+		players = None if self.target.kind == KIND_HOMEPOD else self._read( self._players )
+		if players is None:
+			raise NotSupportedError()
+		for down in ( True , False ):
+			await _ask( players.protocol.send( messages.send_hid_event( *MUTE_KEY , down ) ) )
 
 	async def _step_volume( self , step: int ) -> None:
 		"""A HomePod takes its volume buttons and does nothing with them."""

@@ -105,11 +105,26 @@ Tested 2026-12-31 on the Family Room Apple TV 4K (gen 3), tvOS 27.3, with pyatv 
 - **Asked on Family Room, 2027-01-01, without AirPods** (`probes/mrp_ask.py`): GetVolume (49) and
   GetVolumeControlCapabilities (62) are answered. GetVolumeMuted without a device is understood and refused: "Endpoint
   volume control is only possible if the endpoint is picked or remote controllable". With the TV's own ID it gets no
-  answer. 125, 128 and 130 are untried.
+  answer. 125 is untried.
+- **Mute works with a keyboard's mute key**, not with 128: `SendHIDEvent`, page 0x0C, usage 0xE2, down and up, with no
+  reply to either. Family Room with AirPods, 2027-01-01: the volume went from 42.5 to 0, and the next press brought back
+  42.5. The AirPods left the TV about a second later because of a phone call, not the key.
+  Without AirPods it has not been tried, and the TV reports no level then.
+- **MuteVolume (128)** is refused on Family Room, with the AirPods' ID, the TV's or none, and on a HomePod with its own: the
+  same "Endpoint volume control" error (36). GetVolumeMuted (126) with any of the IDs gets no answer.
+- **SetConversationDetectionEnabled (130)** is refused with the AirPods' ID, the TV's and none: "Could not find the given
+  outputDevice" (39), though the TV says it supports it and takes the same AirPods' ID for the listening mode.
+- **Voice:** `RegisterVoiceInputDevice` (28, in pyatv and never sent) is accepted with a device ID and no error. The format
+  is a property list with the `AVFormatIDKey` family of keys, binary or XML. Opus at 16 and 48 kHz and plain PCM were all
+  accepted, so acceptance may not mean that the format was checked. `GetVoiceInputDevices` (26) gets no answer. Holding
+  Companion button 10 for 4 seconds after that brought no `SetRecordingState` (30), so no sound was sent. The TV was
+  showing a question or the Home Screen about then.
 - With AirPods on, the TV's own entry said `supportsConversationDetection` and `supportsHeadTrackedSpatialAudio`.
   The AirPods' mode and battery were still not in it.
 - **Commands an app offers** are in its `supportedCommands`. Tubi offers `ChangePlaybackRate`, `NextInContext` and
-  `PreviousInContext`. Apple Music offers `PrepareVocalsControl`. None tried. `SetSleepTimer` (124) exists, and no app
+  `PreviousInContext`. Its `supportedRates` are 8, 24, 48 and 96, forwards and back, which is winding and not watching
+  faster. A rate of 1.5 answered `Success` on a paused film and changed nothing. Apple Music offers
+  `PrepareVocalsControl`. The others are untried. `SetSleepTimer` (124) exists, and no app
   seen offered it.
 
 ## HomePods as a TV's speakers

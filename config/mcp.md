@@ -1006,7 +1006,7 @@ Steps that name no device are done on the one that set it off. What an automatio
 | `steps` | array of object | yes |  | 1 to 30, done in order. One that fails ends it. |
 | `steps[].action` | string | no | one of `tap`, `double`, `hold` | press: default tap. |
 | `steps[].app` | string | no |  | app: an app's id, or a link one opens. |
-| `steps[].button` | string | no | one of `up`, `down`, `left`, `right`, `select`, `menu`, `home`, `top_menu`, `play`, `pause`, `play_pause`, `stop`, `next`, `previous`, `skip_forward`, `skip_backward`, `volume_up`, `volume_down`, `channel_up`, `channel_down`, `screensaver`, `guide`, `control_center` | press: which one. |
+| `steps[].button` | string | no | one of `up`, `down`, `left`, `right`, `select`, `menu`, `home`, `top_menu`, `play`, `pause`, `play_pause`, `stop`, `next`, `previous`, `skip_forward`, `skip_backward`, `volume_up`, `volume_down`, `mute`, `channel_up`, `channel_down`, `screensaver`, `guide`, `control_center` | press: which one. |
 | `steps[].device_id` | string | no |  | The device to do it on. Left out: the one the scene is run on, or the one that set the automation off. |
 | `steps[].fade` | number | no |  | volume: seconds to get there, up to 60. Left out: at once. |
 | `steps[].level` | number | no |  | volume: 0 to 100. |
@@ -1094,7 +1094,7 @@ Everything about it is replaced by what you send.
 | `steps` | array of object | yes |  | 1 to 30, done in order. One that fails ends it. |
 | `steps[].action` | string | no | one of `tap`, `double`, `hold` | press: default tap. |
 | `steps[].app` | string | no |  | app: an app's id, or a link one opens. |
-| `steps[].button` | string | no | one of `up`, `down`, `left`, `right`, `select`, `menu`, `home`, `top_menu`, `play`, `pause`, `play_pause`, `stop`, `next`, `previous`, `skip_forward`, `skip_backward`, `volume_up`, `volume_down`, `channel_up`, `channel_down`, `screensaver`, `guide`, `control_center` | press: which one. |
+| `steps[].button` | string | no | one of `up`, `down`, `left`, `right`, `select`, `menu`, `home`, `top_menu`, `play`, `pause`, `play_pause`, `stop`, `next`, `previous`, `skip_forward`, `skip_backward`, `volume_up`, `volume_down`, `mute`, `channel_up`, `channel_down`, `screensaver`, `guide`, `control_center` | press: which one. |
 | `steps[].device_id` | string | no |  | The device to do it on. Left out: the one the scene is run on, or the one that set the automation off. |
 | `steps[].fade` | number | no |  | volume: seconds to get there, up to 60. Left out: at once. |
 | `steps[].level` | number | no |  | volume: 0 to 100. |
@@ -1338,7 +1338,7 @@ Answers 409, with the reason, when the device is asleep, out of reach or cannot 
 | Field | Type | Required | Limits | Description |
 |---|---|---|---|---|
 | `action` | string | no | one of `tap`, `double`, `hold`; default `tap` | Default tap. double and hold work for the arrows, select, menu and home. |
-| `button` | string | yes | one of `up`, `down`, `left`, `right`, `select`, `menu`, `home`, `top_menu`, `play`, `pause`, `play_pause`, `stop`, `next`, `previous`, `skip_forward`, `skip_backward`, `volume_up`, `volume_down`, `channel_up`, `channel_down`, `screensaver`, `guide`, `control_center` |  |
+| `button` | string | yes | one of `up`, `down`, `left`, `right`, `select`, `menu`, `home`, `top_menu`, `play`, `pause`, `play_pause`, `stop`, `next`, `previous`, `skip_forward`, `skip_backward`, `volume_up`, `volume_down`, `mute`, `channel_up`, `channel_down`, `screensaver`, `guide`, `control_center` |  |
 | `device_id` | string | yes |  | The device's id, from GET /api/devices (devices_list over MCP). |
 
 ## device_queue
@@ -2041,7 +2041,7 @@ A button for several steps: open an app, set the volume, wait, press.
 | `steps` | array of object | yes |  | 1 to 30, done in order. One that fails ends it. |
 | `steps[].action` | string | no | one of `tap`, `double`, `hold` | press: default tap. |
 | `steps[].app` | string | no |  | app: an app's id, or a link one opens. |
-| `steps[].button` | string | no | one of `up`, `down`, `left`, `right`, `select`, `menu`, `home`, `top_menu`, `play`, `pause`, `play_pause`, `stop`, `next`, `previous`, `skip_forward`, `skip_backward`, `volume_up`, `volume_down`, `channel_up`, `channel_down`, `screensaver`, `guide`, `control_center` | press: which one. |
+| `steps[].button` | string | no | one of `up`, `down`, `left`, `right`, `select`, `menu`, `home`, `top_menu`, `play`, `pause`, `play_pause`, `stop`, `next`, `previous`, `skip_forward`, `skip_backward`, `volume_up`, `volume_down`, `mute`, `channel_up`, `channel_down`, `screensaver`, `guide`, `control_center` | press: which one. |
 | `steps[].device_id` | string | no |  | The device to do it on. Left out: the one the scene is run on, or the one that set the automation off. |
 | `steps[].fade` | number | no |  | volume: seconds to get there, up to 60. Left out: at once. |
 | `steps[].level` | number | no |  | volume: 0 to 100. |
@@ -2122,7 +2122,7 @@ Everything about it is replaced by what you send.
 | `steps` | array of object | yes |  | 1 to 30, done in order. One that fails ends it. |
 | `steps[].action` | string | no | one of `tap`, `double`, `hold` | press: default tap. |
 | `steps[].app` | string | no |  | app: an app's id, or a link one opens. |
-| `steps[].button` | string | no | one of `up`, `down`, `left`, `right`, `select`, `menu`, `home`, `top_menu`, `play`, `pause`, `play_pause`, `stop`, `next`, `previous`, `skip_forward`, `skip_backward`, `volume_up`, `volume_down`, `channel_up`, `channel_down`, `screensaver`, `guide`, `control_center` | press: which one. |
+| `steps[].button` | string | no | one of `up`, `down`, `left`, `right`, `select`, `menu`, `home`, `top_menu`, `play`, `pause`, `play_pause`, `stop`, `next`, `previous`, `skip_forward`, `skip_backward`, `volume_up`, `volume_down`, `mute`, `channel_up`, `channel_down`, `screensaver`, `guide`, `control_center` | press: which one. |
 | `steps[].device_id` | string | no |  | The device to do it on. Left out: the one the scene is run on, or the one that set the automation off. |
 | `steps[].fade` | number | no |  | volume: seconds to get there, up to 60. Left out: at once. |
 | `steps[].level` | number | no |  | volume: 0 to 100. |
@@ -2170,7 +2170,7 @@ Weekly, with days and time, or once, with at. It starts within half a minute of 
 | `steps` | array of object | yes |  | 1 to 30, done in order. One that fails ends it. |
 | `steps[].action` | string | no | one of `tap`, `double`, `hold` | press: default tap. |
 | `steps[].app` | string | no |  | app: an app's id, or a link one opens. |
-| `steps[].button` | string | no | one of `up`, `down`, `left`, `right`, `select`, `menu`, `home`, `top_menu`, `play`, `pause`, `play_pause`, `stop`, `next`, `previous`, `skip_forward`, `skip_backward`, `volume_up`, `volume_down`, `channel_up`, `channel_down`, `screensaver`, `guide`, `control_center` | press: which one. |
+| `steps[].button` | string | no | one of `up`, `down`, `left`, `right`, `select`, `menu`, `home`, `top_menu`, `play`, `pause`, `play_pause`, `stop`, `next`, `previous`, `skip_forward`, `skip_backward`, `volume_up`, `volume_down`, `mute`, `channel_up`, `channel_down`, `screensaver`, `guide`, `control_center` | press: which one. |
 | `steps[].device_id` | string | no |  | The device to do it on. Left out: the one the scene is run on, or the one that set the automation off. |
 | `steps[].fade` | number | no |  | volume: seconds to get there, up to 60. Left out: at once. |
 | `steps[].level` | number | no |  | volume: 0 to 100. |
@@ -2237,7 +2237,7 @@ Everything about it is replaced by what you send.
 | `steps` | array of object | yes |  | 1 to 30, done in order. One that fails ends it. |
 | `steps[].action` | string | no | one of `tap`, `double`, `hold` | press: default tap. |
 | `steps[].app` | string | no |  | app: an app's id, or a link one opens. |
-| `steps[].button` | string | no | one of `up`, `down`, `left`, `right`, `select`, `menu`, `home`, `top_menu`, `play`, `pause`, `play_pause`, `stop`, `next`, `previous`, `skip_forward`, `skip_backward`, `volume_up`, `volume_down`, `channel_up`, `channel_down`, `screensaver`, `guide`, `control_center` | press: which one. |
+| `steps[].button` | string | no | one of `up`, `down`, `left`, `right`, `select`, `menu`, `home`, `top_menu`, `play`, `pause`, `play_pause`, `stop`, `next`, `previous`, `skip_forward`, `skip_backward`, `volume_up`, `volume_down`, `mute`, `channel_up`, `channel_down`, `screensaver`, `guide`, `control_center` | press: which one. |
 | `steps[].device_id` | string | no |  | The device to do it on. Left out: the one the scene is run on, or the one that set the automation off. |
 | `steps[].fade` | number | no |  | volume: seconds to get there, up to 60. Left out: at once. |
 | `steps[].level` | number | no |  | volume: 0 to 100. |

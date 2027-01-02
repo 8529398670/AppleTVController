@@ -660,7 +660,7 @@ const Remote = {
 // that has the focus stay that button's.
 [
 	[ "up" , "ArrowUp" ] , [ "down" , "ArrowDown" ] , [ "left" , "ArrowLeft" ] , [ "right" , "ArrowRight" ] , [ "select" , "Enter" ] , [ "menu" , "Backspace" ],
-	[ "home" , "H" ] , [ "play_pause" , "Space" ] , [ "volume_up" , "]" ] , [ "volume_down" , "[" ],
+	[ "home" , "H" ] , [ "play_pause" , "Space" ] , [ "volume_up" , "]" ] , [ "volume_down" , "[" ] , [ "mute" , "M" ],
 ].forEach( ( [ button , key ] ) => Shortcuts.register( { id: "remote_" + button , label: "keys." + button , keys: [ key ] , run: ( event ) => {
 	if ( !Remote.device() || !Remote.showing() || App.currentUser.role === "viewer" ) return false;
 	const focused = event.target.closest ? event.target.closest( "a, button, select, summary, input" ) : null;

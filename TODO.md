@@ -34,17 +34,17 @@ Apple TVs (DMAP) can wait, as the app uses neither.
 ### Then: what pyatv does not do
 
 Found by reading pyatv 0.18.0's files: the protocols have names for these, and pyatv offers no way to use them.
-Nothing in the table has been tried, and a name does not prove that the TV answers. Captions were the first one
+Tries so far are in the table, with more in [NOTES.md](NOTES.md). A name does not prove that the TV answers. Captions were the first one
 done (2027-01-01): see "Captions" in [NOTES.md](NOTES.md), which also says how the missing names were found.
 
 | Wanted | Lead |
 |---|---|
-| Choosing the audio or subtitle language | MRP `availableLanguageOptions`, `EnableLanguageOption`, `DisableLanguageOption` |
-| Mute | MRP `MuteVolume` (128). Untried: the TV wants AirPods or another output it can control |
-| Conversation awareness | MRP `SetConversationDetectionEnabled` (130). Untried |
-| Playback speed, next episode | MRP commands `ChangePlaybackRate` and `NextInContext`, which Tubi offers. Untried |
+| Choosing the audio or subtitle language | Needs a title with more than one language, while it plays. MRP `availableLanguageOptions`, `EnableLanguageOption`, `DisableLanguageOption` |
+| Conversation awareness | MRP `SetConversationDetectionEnabled` (130). Refused with every output ID tried |
+| Playback speed | MRP `ChangePlaybackRate`. Tubi offers only 8 to 96 times, both ways. 1.5 is still to be tried while something plays |
+| Next episode | MRP `NextInContext`, which Tubi offers. Untried: to be tried in a series, as it leaves what plays |
 | AirPods battery | MRP `batteryLevel`. Not sent when looked for (NOTES.md) |
-| Siri | Companion button 10, `Siri`. Sending the voice itself is not known |
+| Siri | The TV accepts a microphone (MRP 28). Companion button 10 did not make it listen. Next: what Apple's own remote sends to start it |
 | Page up | Companion button 18, `PageUp`. Page down, 19, is used by pyatv |
 | Anything else | Listed from Apple's own code: see "MRP messages pyatv never sends" in [NOTES.md](NOTES.md) |
 
