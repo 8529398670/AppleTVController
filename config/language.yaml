@@ -1256,6 +1256,8 @@ remote:
   text_clear: "Clear"
   apps_heading: "Apps"
   apps_all: "All apps"
+  apps_close: "Close every app"
+  apps_closed: "Every app is closed."
   apps_search: "Find an app"
   apps_refresh: "Refresh"
   apps_none_pinned: "Open All apps and press the star on the ones you use, to keep them here."

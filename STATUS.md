@@ -61,6 +61,7 @@ scripts/run.sh                # or run it without Docker (its own, separate data
   Pressing it again brings the sound back. The TV's own sound without AirPods is not tried.
 - Siri of an Apple TV can be asked for something, typed or spoken, on the Remote screen, in the API and in MCP. Typed words are
   spoken by the server. Songs played by it on Family Room; the page's microphone button is not tried with a real voice.
+- Every app on an Apple TV can be closed at once, from the Apps card, the API and MCP. It stops by itself when none is left.
 - What is particular to each TV app is in [docs/tv](docs/tv/README.md), one page for each.
 - Back up `data/` and `config/secret.key` together. The pairing keys are in there, encrypted.
 - docker-autodeploy deploys every push. After a change to the `docker:` settings or

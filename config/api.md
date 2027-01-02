@@ -4543,6 +4543,7 @@ Does its steps whether or not it is switched on, and whatever its conditions say
 | GET | [`/api/devices/{device_id}/artwork`](#get-apidevicesdevice_idartwork) | The picture of what is playing | browser session or API key, anyone signed in |
 | GET | [`/api/devices/{device_id}/captions`](#get-apidevicesdevice_idcaptions) | Whether captions show | browser session or API key, anyone signed in |
 | POST | [`/api/devices/{device_id}/captions`](#post-apidevicesdevice_idcaptions) | Captions on, off or automatic | browser session or API key, anyone signed in |
+| POST | [`/api/devices/{device_id}/close-apps`](#post-apidevicesdevice_idclose-apps) | Close every app on an Apple TV | browser session or API key, anyone signed in |
 | POST | [`/api/devices/{device_id}/delete`](#post-apidevicesdevice_iddelete) | Forget a device | browser session or API key, anyone signed in |
 | POST | [`/api/devices/{device_id}/favorites`](#post-apidevicesdevice_idfavorites) | Choose the apps shown on the remote | browser session or API key, anyone signed in |
 | POST | [`/api/devices/{device_id}/launch`](#post-apidevicesdevice_idlaunch) | Open an app or a link | browser session or API key, anyone signed in |
@@ -4790,6 +4791,36 @@ Changes the Apple TV's own setting, and the captions of what plays now where its
 |---|---|---|---|---|
 | `csrf_token` | string | no |  | From GET /api/me. Browser sessions only. |
 | `setting` | string | yes | one of `on`, `off`, `auto` | off still shows the captions a film forces, such as for another language. auto leaves it to the TV. |
+
+**Reply 200**: Success
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `ok` | boolean | yes |  |  |
+
+### POST /api/devices/{device_id}/close-apps
+
+Close every app on an Apple TV
+
+In the app switcher, as a person does it, so what plays stops and the remote is busy meanwhile. Answers when none is left, about 9 seconds for every 3 apps. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.
+
+|  |  |
+|---|---|
+| Who may call | browser session or API key, anyone signed in |
+| MCP tool | [`device_close_apps`](mcp.md#device_close_apps) |
+| Errors | 400, 401, 403, 404, 409, 429, 503 |
+
+**Parameters**
+
+| Name | In | Type | Required | Limits | Description |
+|---|---|---|---|---|---|
+| `device_id` | path | string | yes |  | The device's id, from GET /api/devices (devices_list over MCP). |
+
+**Request body**
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `csrf_token` | string | no |  | From GET /api/me. Browser sessions only. |
 
 **Reply 200**: Success
 

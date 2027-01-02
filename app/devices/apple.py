@@ -11,8 +11,10 @@ from __future__ import annotations
 
 import asyncio
 import json
+import plistlib
 import re
 from collections.abc import Awaitable
+from contextlib import suppress
 from datetime import datetime , timezone
 from typing import Any
 from urllib.parse import quote , urlsplit
@@ -114,6 +116,14 @@ MUTE_KEY = ( 0x0C , 0xE2 )
 # The microphone button of Apple's remote, the same way.
 SIRI_KEY = ( 0x0C , 0x04 )
 SIRI_SECONDS = 4
+# What the TV says over Companion when another app comes to the front: the
+# first text in it is that app, and Home is one.
+SHELF_EVENT = "TopShelfItems"
+HOME_APP = "com.apple.HeadBoard"
+# How many apps are swiped away before looking, and how often it looks. A
+# swipe too many does nothing but bump against Home.
+CLOSE_AT_ONCE , CLOSE_ROUNDS = 3 , 8
+CLOSE_SECONDS = 90
 
 # A HomePod answers to a remote's whole set, most of which means nothing on a
 # speaker: these are what it is asked to do.
@@ -241,6 +251,16 @@ class _Ears( PushListener , PowerListener , AudioListener , KeyboardListener , D
 		self.owner.ended( "" )
 
 
+def front_app( data: dict[ str , Any ] ) -> str:
+	"""The app a SHELF_EVENT is about. Empty while there is none, as in the app
+	switcher."""
+	try:
+		objects = plistlib.loads( data[ "TopShelfItemsKey" ] )[ "$objects" ]
+	except ( KeyError , TypeError , ValueError , plistlib.InvalidFileException ):
+		return ""
+	return next( ( each for each in objects if isinstance( each , str ) and each != "$null" ) , "" )
+
+
 class AppleConnection( Connection ):
 	def __init__( self , atv: Any , target: Target , changed: Changed , lost: Lost ) -> None:
 		self.atv = atv
@@ -254,6 +274,10 @@ class AppleConnection( Connection ):
 		# The TV saying that it records, and the microphone offered to it.
 		self._recording: asyncio.Queue[ bool ] | None = None
 		self._siri = asyncio.Lock()
+		# The app in front, known from the first time apps are closed.
+		self._front = ""
+		self._fronted: asyncio.Event | None = None
+		self._closing = asyncio.Lock()
 		self._ears = _Ears( self )
 		info = atv.device_info
 		self.info = { "system": str( info.operating_system.name ) , "version": info.version or "" , "model": info.raw_model or "" }
@@ -342,6 +366,8 @@ class AppleConnection( Connection ):
 		speaker = self.target.kind == KIND_HOMEPOD
 		if "up" in can:
 			can.append( "siri" )
+		if "apps" in can:
+			can.append( "close_apps" )
 		if speaker:
 			can = [ name for name in can if name in SPEAKER_CAN ]
 		volume = self.volume
@@ -520,6 +546,49 @@ class AppleConnection( Connection ):
 	async def launch( self , app: str ) -> None:
 		link = await asyncio.to_thread( prime.app_link , tv_link( app ) )
 		await _ask( self.atv.apps.launch_app( link ) )
+
+	async def _heard_front( self , data: dict[ str , Any ] ) -> None:
+		name = front_app( data )
+		if name and self._fronted is not None:
+			self._front = name
+			self._fronted.set()
+
+	async def close_all( self ) -> None:
+		"""Closes every app. The TV does not say how many are open, but it names
+		the one that comes to the front. So a few are swiped away, and OK on the
+		card that is left opens an app, or Home when there is no other."""
+		api = self._read( lambda: self.atv.apps.main_instance.api )
+		if api is None or self.target.kind == KIND_HOMEPOD:
+			raise NotSupportedError()
+		if self._closing.locked():
+			raise DeviceError( "its apps are being closed already" )
+		async with self._closing:
+			if self._fronted is None:
+				self._fronted = asyncio.Event()
+				api.listen_to( SHELF_EVENT , self._heard_front )
+			self._front = HOME_APP
+			await self.press( "home" , "tap" )
+			await asyncio.sleep( 1.5 )
+			for _ in range( CLOSE_ROUNDS ):
+				at_home = self._front == HOME_APP
+				await self.press( "home" , "double" )
+				await asyncio.sleep( 2 )
+				if at_home:
+					# From Home, its own card is the one picked.
+					await self.press( "left" , "tap" )
+					await asyncio.sleep( 1 )
+				for _ in range( CLOSE_AT_ONCE ):
+					await _ask( self.atv.touch.swipe( 500 , 900 , 500 , 100 , 150 ) )
+					await asyncio.sleep( 0.6 )
+				self._fronted.clear()
+				await self.press( "select" , "tap" )
+				# It says nothing when Home was in front before, too.
+				with suppress( TimeoutError ):
+					await asyncio.wait_for( self._fronted.wait() , 2.5 )
+				if self._front == HOME_APP:
+					return
+				await asyncio.sleep( 0.8 )
+			raise DeviceError( "some apps are still open" )
 
 	async def close_front( self ) -> None:
 		"""As a person does it: the app switcher, 1 left, and a swipe up. The

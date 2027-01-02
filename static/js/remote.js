@@ -303,6 +303,9 @@ const Remote = {
 			toggle.setAttribute( "aria-expanded" , "true" );
 			return undefined;
 		});
+		Dom.onPress( Dom.get( "remote-apps-close" ) , async () => {
+			if ( await this.send( "close-apps" , {} ) ) Dom.toast( I18n.get( "remote.apps_closed" ) , "ok" );
+		});
 		Dom.onPress( Dom.get( "remote-apps-refresh" ) , () => this.loadApps( true ) );
 		Dom.get( "remote-apps-search" ).addEventListener( "input" , () => this.paintAppList() );
 	},
@@ -648,6 +651,7 @@ const Remote = {
 		const note = Dom.get( "remote-apps-note" );
 		Dom.show( Dom.get( "remote-apps-card" ) , tv && device.status !== "unpaired" );
 		Dom.show( Dom.get( "remote-apps-tools" ) , paired );
+		Dom.show( Dom.get( "remote-apps-close" ) , device.can.includes( "close_apps" ) );
 		Dom.text( note , I18n.get( paired ? "remote.apps_none_pinned" : "remote.apps_unpaired" ) );
 		Dom.show( note , !paired || device.favorites.length === 0 );
 		const holder = Dom.get( "remote-favorites" );

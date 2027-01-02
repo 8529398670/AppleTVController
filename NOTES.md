@@ -160,10 +160,22 @@ Spoken to over MRP (`app/devices/siri.py`, and `ask_siri` in `app/devices/apple.
 - **Siri does not close apps.** "Close all apps" was answered with "To close an app, double press the TV button on the Siri
   remote. Then, swipe up on the app you want to close." "Close the Music app", in the British voice, was heard as "Luna music
   app".
-- Closing them by remote instead: Home twice, then swipes up through Companion's touch pad. Sent once, 12 swipes, without an
-  error. Whether any app closed was not seen: the TV does not report it.
+- Closing them by remote instead works: see "Closing every app" below.
 - A request about 5 seconds after another was once refused: the TV did not record.
 - The microphone button of the page needs HTTPS.
+
+## Closing every app
+`close_all` in `app/devices/apple.py`. Family Room, tvOS 27.3, 2027-01-01.
+
+- **The app in front has a name:** the Companion event `TopShelfItems` comes, without asking for it, when another app comes to
+  the front. Its `TopShelfItemsKey` is a keyed archive whose first text is the app's id, and Home is `com.apple.HeadBoard`. In
+  the app switcher it comes with no name. It says nothing when Home comes after Home.
+- Nothing says how many apps are open, or that one behind the front one was closed.
+- So: Home, the switcher, left, 3 swipes up, and OK on the card that is left. An app's name means another round, which starts
+  on that app, so without the left. Home means that none is left. A swipe too many bumps against Home's card and does nothing.
+- A swipe of 150, 250, 400 or 600 ms closes one app each time. With 0.6 seconds between them one of 3 was lost in two runs
+  that began at Home, and the next round closed that app.
+- Checked with 0, 1, 2, 4 and 5 apps open: 9 to 12 seconds. After all but the 4, opening the switcher again showed none left.
 
 ## HomePods as a TV's speakers
 - **Joining:** `atv.audio.set_output_devices( ids )` on the Apple TV, with each HomePod's `psi` from its

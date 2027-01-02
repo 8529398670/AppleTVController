@@ -69,6 +69,7 @@ Every tool POST /mcp offers. Written by scripts/api_docs.sh from the registered 
 | [`device_apps`](#device_apps) | [`GET /api/devices/{device_id}/apps`](api.md#get-apidevicesdevice_idapps) | any key | The apps on an Apple TV |
 | [`device_ask_siri`](#device_ask_siri) | [`POST /api/devices/{device_id}/siri`](api.md#post-apidevicesdevice_idsiri) | any key | Ask the Siri of an Apple TV |
 | [`device_captions`](#device_captions) | [`GET /api/devices/{device_id}/captions`](api.md#get-apidevicesdevice_idcaptions) | any key | Whether captions show |
+| [`device_close_apps`](#device_close_apps) | [`POST /api/devices/{device_id}/close-apps`](api.md#post-apidevicesdevice_idclose-apps) | any key | Close every app on an Apple TV |
 | [`device_forget`](#device_forget) | [`POST /api/devices/{device_id}/delete`](api.md#post-apidevicesdevice_iddelete) | any key | Forget a device |
 | [`device_get`](#device_get) | [`GET /api/devices/{device_id}`](api.md#get-apidevicesdevice_id) | any key | One device |
 | [`device_get_text`](#device_get_text) | [`GET /api/devices/{device_id}/text`](api.md#get-apidevicesdevice_idtext) | any key | What is typed in the open text field |
@@ -1217,6 +1218,22 @@ The Apple TV's own setting, for every app that follows it. Where can has caption
 |---|---|
 | Route | [`GET /api/devices/{device_id}/captions`](api.md#get-apidevicesdevice_idcaptions) |
 | Read only | yes |
+| Destructive | no |
+
+**Arguments**
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `device_id` | string | yes |  | The device's id, from GET /api/devices (devices_list over MCP). |
+
+## device_close_apps
+
+In the app switcher, as a person does it, so what plays stops and the remote is busy meanwhile. Answers when none is left, about 9 seconds for every 3 apps. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.
+
+|  |  |
+|---|---|
+| Route | [`POST /api/devices/{device_id}/close-apps`](api.md#post-apidevicesdevice_idclose-apps) |
+| Read only | no |
 | Destructive | no |
 
 **Arguments**

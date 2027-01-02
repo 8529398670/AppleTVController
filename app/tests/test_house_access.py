@@ -13,7 +13,7 @@ from unittest import mock
 from pyatv.protocols.mrp import messages , protobuf
 
 from app.devices import caption_track , collection , noise_control , siri
-from app.devices.apple import AppleConnection , tv_link
+from app.devices.apple import HOME_APP , AppleConnection , front_app , tv_link
 from app.devices import page , prime , spotify , tcm , twitch
 from app.devices.driver import DeviceError , NotSupportedError
 from app.devices.hub import Link , opens_music
@@ -23,6 +23,7 @@ from app.models.devices import clean_app
 from app.models.house import HouseError
 from app.tests.route_support import RoutesTestCase
 
+REAL_WAIT = asyncio.wait_for
 SCHEDULE = { "name": "Morning" , "time": "07:30" , "days": [ 0 , 2 ] , "zone": "UTC" , "enabled": False , "steps": [ { "type": "wait" , "seconds": 1 } ] }
 
 
@@ -455,6 +456,74 @@ class MuteTest( unittest.IsolatedAsyncioTestCase ):
 			with self.subTest( kind ) , self.assertRaises( NotSupportedError ):
 				await connection.press( "mute" , action )
 			sent.assert_not_awaited()
+
+
+class CloseAllTest( unittest.IsolatedAsyncioTestCase ):
+	"""A TV that acts as Family Room did, on tvOS 27.3."""
+	def connection( self , apps: list[ str ] , front: str = HOME_APP , stuck: bool = False ) -> tuple[ AppleConnection , list[ str ] ]:
+		did: list[ str ] = []
+		heard: list[ Any ] = []
+		# The newest first, and the card that is picked: -1 is Home.
+		now = SimpleNamespace( apps=list( apps ) , front=front , card=-1 )
+
+		async def say( name: str ) -> None:
+			if name != now.front:
+				now.front = name
+				for call in heard:
+					await call( { "TopShelfItemsKey": plistlib.dumps( { "$objects": [ "$null" , { "a": 1 } , name , "other" ] } , fmt=plistlib.FMT_BINARY ) } )
+
+		async def press( button: str , action: str ) -> None:
+			did.append( f"{button} {action}" )
+			if ( button , action ) == ( "home" , "double" ):
+				now.card = -1 if now.front == HOME_APP else now.apps.index( now.front )
+			elif button == "left" and now.apps:
+				now.card = 0
+			elif button == "home":
+				await say( HOME_APP )
+			elif button == "select":
+				await say( HOME_APP if now.card < 0 else now.apps[ now.card ] )
+
+		async def swipe( *_where: int ) -> None:
+			did.append( "swipe" )
+			if now.card >= 0 and not stuck:
+				now.apps.pop( now.card )
+				now.card = min( now.card , len( now.apps ) - 1 )
+
+		found = AppleConnection.__new__( AppleConnection )
+		found.target = SimpleNamespace( kind="apple_tv" )
+		found._front , found._fronted , found._closing = "" , None , asyncio.Lock()
+		api = SimpleNamespace( listen_to=lambda _name , call: heard.append( call ) )
+		found.atv = SimpleNamespace( apps=SimpleNamespace( main_instance=SimpleNamespace( api=api ) ) , touch=SimpleNamespace( swipe=swipe ) )
+		found.press = press
+		self.now = now
+		return found , did
+
+	async def asyncSetUp( self ) -> None:
+		async def soon( work: Any , _seconds: float ) -> Any:
+			return await asyncio.get_running_loop().create_task( REAL_WAIT( work , 0.01 ) )
+		for what , other in ( ( "app.devices.apple.asyncio.sleep" , mock.AsyncMock() ) , ( "app.devices.apple.asyncio.wait_for" , soon ) ):
+			patch = mock.patch( what , other )
+			patch.start()
+			self.addCleanup( patch.stop )
+
+	async def test_it_stops_by_itself_when_none_is_left( self ) -> None:
+		for count , swipes in ( ( 0 , 3 ) , ( 1 , 3 ) , ( 3 , 3 ) , ( 4 , 6 ) , ( 10 , 12 ) ):
+			for from_app in ( False , True ):
+				apps = [ f"app.{number}" for number in range( count ) ]
+				with self.subTest( count=count , from_app=from_app ):
+					connection , did = self.connection( apps , apps[ 0 ] if from_app and apps else HOME_APP )
+					await connection.close_all()
+					self.assertEqual( self.now.apps , [] )
+					self.assertEqual( did.count( "swipe" ) , swipes )
+
+	async def test_it_says_so_when_they_do_not_close( self ) -> None:
+		connection , _did = self.connection( [ "app.0" ] , stuck=True )
+		with self.assertRaisesRegex( DeviceError , "still open" ):
+			await connection.close_all()
+
+	def test_the_app_in_front( self ) -> None:
+		for data in ( {} , { "TopShelfItemsKey": None } , { "TopShelfItemsKey": b"no" } , { "TopShelfItemsKey": plistlib.dumps( { "$objects": [ "$null" , { } ] } , fmt=plistlib.FMT_BINARY ) } ):
+			self.assertEqual( front_app( data ) , "" )
 
 
 class SiriTest( unittest.IsolatedAsyncioTestCase ):

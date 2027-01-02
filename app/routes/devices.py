@@ -505,6 +505,17 @@ def set_noise_control( request: Request , body: SetNoiseControl ) -> OkReply:
 	return OkReply( ok=True )
 
 
+@route(
+	"POST /api/devices/{device_id}/close-apps" , summary="Close every app on an Apple TV" ,
+	tag="Devices" , feature="devices" , errors=( 409 , ) ,
+	description="In the app switcher, as a person does it, so what plays stops and the remote is busy meanwhile. Answers when none is left, about 9 seconds for every 3 apps. " + NEEDS ,
+	mcp="device_close_apps" , enabled=devices_on ,
+)
+def close_apps( request: Request , body: DevicePath ) -> OkReply:
+	_do( request , body.device_id , lambda connection: connection.close_all() , apple.CLOSE_SECONDS )
+	return OkReply( ok=True )
+
+
 class AskSiri( DevicePath ):
 	text: Annotated[ str , Meta( max_length=SIRI_TEXT_MAX , description="What to say, in English, such as: Play Yesterday by The Beatles. The server speaks it." , extra={ "error": f"text must be at most {SIRI_TEXT_MAX} characters" } ) ] = ""
 	sound: Annotated[ str , Meta( max_length=SIRI_SOUND_MAX , description="In place of text, a recording: 16-bit little-endian mono samples at 16000 a second, in base64, 15 seconds at most." , extra={ "error": "sound must be at most 15 seconds" } ) ] = ""
