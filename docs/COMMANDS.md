@@ -258,6 +258,9 @@ Reduce Loud Sounds and Enhance Dialogue (Enhance, Enhance More), in the audio me
   presses started the film over. Up 3
   times is the top, Enhance More, and 1 down from there is Enhance. Down 3 times is the bottom, Off. Then OK, and Back once to close the menu. At 0.8 seconds a press all
   three were seen to work on Family Room, 2027-01-02. The app does this in `app/devices/enhance.py`.
+- Prime Video has its own Dialogue Boost: High, Medium and Off. Down twice (the first only wakes the controls, and right would then skip),
+  right 5 times to the sound button, OK, right 3 times to Dialogue Boost, OK. Up 3 times is the top, Off; 1 down is Medium, 2 down is High.
+  Then OK, half a second more for the other sound track to load, and Back. Off and Medium were seen to work on Family Room, 2027-01-02.
 - The same presses work in Tubi: Enhance More and Off were seen to, with Black Hawk Down, 2027-01-02. Not during an ad, which has no Enhance Dialogue.
 - A film without Enhance Dialogue has another menu, where the same presses choose something else. The TV does not say which kind plays.
 - To test: Pirates of the Caribbean: The Curse of the Black Pearl, in Apple's app, has all of them.

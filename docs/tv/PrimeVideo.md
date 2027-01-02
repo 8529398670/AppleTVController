@@ -16,6 +16,12 @@ so the app finds the title's long id (its gti) and rewrites the link.
 - The title's page opens after the profile. OK on Play starts it.
 - It reports that it plays, a preview included, but no title.
 
+## Sound options
+
+Dialogue Boost, in its sound menu, is High, Medium or Off. The app sets it with the remote's buttons (`app/devices/enhance.py`), from the
+same button on the Remote screen that is Enhance Dialogue for Apple's player. The presses are under "Sound options" in
+[docs/COMMANDS.md](../COMMANDS.md).
+
 ## Tried
 
 - Family Room: a series, after OK for the profile and OK on Play.

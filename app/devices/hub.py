@@ -344,7 +344,8 @@ class Link:
 			raise DeviceError( "buttons are already being pressed on it for something else" )
 		connection = self.hub.connection( self.id )
 		if not self._can_enhance():
-			raise NotSupportedError( "Enhance Dialogue can be set while a film plays in Apple's TV app or Tubi" )
+			raise NotSupportedError( "Enhance Dialogue can be set while a film plays in Apple's TV app, Tubi or Prime Video" )
+		app = self.state[ "app" ][ "id" ]
 		rest = self._touched_at + enhance.HIDDEN_SECONDS - time.monotonic()
 		self.touched()
 		mine = self._touched
@@ -352,7 +353,7 @@ class Link:
 		try:
 			if rest > 0:
 				await asyncio.sleep( rest )
-			await enhance.choose( connection , level , lambda: mine == self._touched and self.connection is connection and self._can_enhance() )
+			await enhance.choose( connection , app , level , lambda: mine == self._touched and self.connection is connection and self._can_enhance() and self.state[ "app" ][ "id" ] == app )
 		finally:
 			self._enhancing = False
 			self._touched_at = time.monotonic()

@@ -39,7 +39,6 @@ const Remote = {
 		});
 		this.sleepMenu();
 		this.loudMenu();
-		this.enhanceMenu();
 		this.noiseMenu();
 		Siri.init();
 		Dom.get( "remote-speakers" ).addEventListener( "show.bs.dropdown" , () => this.openSpeakers() );
@@ -237,18 +236,26 @@ const Remote = {
 
 	// ---- Enhance Dialogue ----
 
+	// Prime Video calls it Dialogue Boost, and has names of its own.
+	enhanceNames( device ) {
+		return device.app && device.app.id === "com.amazon.aiv.AIVApp" ? "remote.boost" : "remote.enhance";
+	},
+
 	// None is marked as on here either.
-	enhanceMenu() {
+	enhanceMenu( names ) {
+		if ( this.enhanceNamed === names ) return;
+		this.enhanceNamed = names;
+		Dom.get( "remote-enhance-name" ).textContent = I18n.get( names );
 		Dom.swap( Dom.get( "remote-enhance-menu" ) , ...[ "enhance_more" , "enhance" , "off" ].map( ( level ) => Dom.el( "li" , { children: [
-			Dom.el( "button" , { class: "dropdown-item" , text: I18n.get( "remote.enhance_" + level ) , attrs: { type: "button" } , on: { click: () => this.enhance( level ) } } ) ] } ) ) );
+			Dom.el( "button" , { class: "dropdown-item" , text: I18n.get( names + "_" + level ) , attrs: { type: "button" } , on: { click: () => this.enhance( level , names ) } } ) ] } ) ) );
 	},
 
 	// It takes a while: the server presses through the TV's menu.
-	async enhance( level ) {
+	async enhance( level , names ) {
 		const button = Dom.get( "remote-enhance-button" );
 		button.disabled = true;
 		Dom.toast( I18n.get( "remote.enhance_busy" ) , "ok" );
-		if ( await this.send( "enhance-dialogue" , { level: level } ) ) Dom.toast( House.fill( "remote.enhance_sent" , { level: I18n.get( "remote.enhance_" + level ) } ) , "ok" );
+		if ( await this.send( "enhance-dialogue" , { level: level } ) ) Dom.toast( House.fill( names + "_sent" , { level: I18n.get( names + "_" + level ) } ) , "ok" );
 		button.disabled = false;
 	},
 
@@ -667,6 +674,7 @@ const Remote = {
 		Dom.show( Dom.get( "remote-captions" ) , device.kind === "apple_tv" && device.can.includes( "captions" ) && App.currentUser.role !== "viewer" );
 		Dom.show( Dom.get( "remote-siri-card" ) , device.kind === "apple_tv" && device.can.includes( "siri" ) && App.currentUser.role !== "viewer" );
 		Dom.show( Dom.get( "remote-loud" ) , device.kind === "apple_tv" && device.can.includes( "reduce_loud_sounds" ) && App.currentUser.role !== "viewer" );
+		this.enhanceMenu( this.enhanceNames( device ) );
 		Dom.show( Dom.get( "remote-enhance" ) , device.kind === "apple_tv" && device.can.includes( "enhance_dialogue" ) && App.currentUser.role !== "viewer" );
 		Dom.show( Dom.get( "remote-noise" ) , device.kind === "apple_tv" && device.can.includes( "noise_control" ) && App.currentUser.role !== "viewer" );
 		Dom.show( Dom.get( "remote-speakers" ) , device.kind === "apple_tv" && device.can.includes( "speakers" ) && App.currentUser.role !== "viewer" );

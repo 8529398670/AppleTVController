@@ -583,13 +583,13 @@ def set_reduce_loud_sounds( request: Request , body: SetReduceLoudSounds ) -> Ok
 
 
 class SetEnhanceDialogue( DevicePath ):
-	level: Literal[ "enhance_more" , "enhance" , "off" ]
+	level: Annotated[ Literal[ "enhance_more" , "enhance" , "off" ] , Meta( description="In Prime Video: High, Medium and Off." ) ]
 
 
 @route(
 	"POST /api/devices/{device_id}/enhance-dialogue" , summary="Set Enhance Dialogue" ,
 	tag="Devices" , feature="devices" , errors=( 409 , ) ,
-	description="Presses the remote's buttons through the sound menu of Apple's player, as there is no command for it: the answer comes after about 12 seconds, or 18 right after another press, and nothing else should press buttons on that TV meanwhile. Where can has enhance_dialogue, which is while a film or show plays in Apple's TV app or Tubi. Use it only for one that has Enhance Dialogue in its sound menu, which the TV does not say: with any other, or during an ad, the presses choose something else there. " + NEEDS ,
+	description="Presses the remote's buttons through the sound menu of what plays, as there is no command for it: the answer comes after 10 to 17 seconds, or 6 more right after another press, and nothing else should press buttons on that TV meanwhile. Where can has enhance_dialogue, which is while a film or show plays in Apple's TV app, Tubi or Prime Video. In Prime Video it sets Dialogue Boost: enhance_more is High there, and enhance is Medium. Use it only for one that has the option in its sound menu, which the TV does not say: with any other, or during an ad, the presses choose something else there. " + NEEDS ,
 	mcp="device_set_enhance_dialogue" , enabled=devices_on ,
 )
 def set_enhance_dialogue( request: Request , body: SetEnhanceDialogue ) -> OkReply:

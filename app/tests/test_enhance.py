@@ -8,6 +8,7 @@ from app.devices import enhance
 from app.devices.driver import DeviceError , NotSupportedError
 from app.devices.hub import Link
 
+# Apple's player.
 OPEN = [ "up" , "left" , "left" , "left" , "right" , "select" , "select" ]
 
 
@@ -17,7 +18,7 @@ def state( app: str = "com.apple.TVWatchList" , playing: str = "playing" , media
 
 class EnhanceTest( unittest.IsolatedAsyncioTestCase ):
 	def setUp( self ) -> None:
-		for name in ( "STEP_SECONDS" , "HIDDEN_SECONDS" ):
+		for name in ( "STEP_SECONDS" , "TRACK_SECONDS" , "HIDDEN_SECONDS" ):
 			patch = mock.patch.object( enhance , name , 0 )
 			patch.start()
 			self.addCleanup( patch.stop )
@@ -44,8 +45,16 @@ class EnhanceTest( unittest.IsolatedAsyncioTestCase ):
 				await link.enhance_dialogue( level )
 				self.assertEqual( pressed , OPEN + moves + [ "select" , "menu" ] )
 
+	async def test_prime_video( self ) -> None:
+		for level , downs in ( ( "enhance_more" , 2 ) , ( "enhance" , 1 ) , ( "off" , 0 ) ):
+			with self.subTest( level ):
+				link , pressed = self.link()
+				link.state = state( "com.amazon.aiv.AIVApp" )
+				await link.enhance_dialogue( level )
+				self.assertEqual( pressed , [ "down" ] * 2 + [ "right" ] * 5 + [ "select" ] + [ "right" ] * 3 + [ "select" ] + [ "up" ] * 3 + [ "down" ] * downs + [ "select" , "menu" ] )
+
 	def test_the_apps( self ) -> None:
-		for app , wanted in ( ( "com.apple.TVWatchList" , True ) , ( "com.adrise.tubitv" , True ) , ( "com.tcm.tcm" , False ) ):
+		for app , wanted in ( ( "com.apple.TVWatchList" , True ) , ( "com.adrise.tubitv" , True ) , ( "com.amazon.aiv.AIVApp" , True ) , ( "com.tcm.tcm" , False ) ):
 			now = state( app )
 			self.assertEqual( enhance.possible( now[ "app" ] , now[ "playing" ] ) , wanted , app )
 
@@ -53,6 +62,7 @@ class EnhanceTest( unittest.IsolatedAsyncioTestCase ):
 		for what , then in (
 			( "a press" , lambda link: link.touched() ) ,
 			( "another app" , lambda link: setattr( link , "state" , state( "com.disney.disneyplus" , "paused" ) ) ) ,
+			( "another player" , lambda link: setattr( link , "state" , state( "com.amazon.aiv.AIVApp" ) ) ) ,
 			( "the connection" , lambda link: setattr( link , "connection" , None ) ) ,
 		):
 			with self.subTest( what ):
