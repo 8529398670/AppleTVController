@@ -259,8 +259,9 @@ Reduce Loud Sounds and Enhance Dialogue (Enhance, Enhance More), in the audio me
 - To test: Pirates of the Caribbean: The Curse of the Black Pearl, in Apple's app, has all of them.
 
 ### What Enhance Dialogue needs
-Seen on Family Room, 2027-01-02: Pirates in Apple's TV app has it. In Watch TCM, with the same kind of player, it is greyed out. The TV tells
-us nothing about it, so this is from the tvOS 26.5 simulator's code.
+Seen on Family Room, 2027-01-02: Pirates in Apple's TV app has it. In Watch TCM, with the same kind of player, it is greyed out. In Tubi,
+Black Hawk Down began with an ad: with the sound menu open, Enhance Dialogue was missing during the ad and appeared when the film began. So
+the video decides whether it is in the menu. The TV tells us nothing about it, so the rest is from the tvOS 26.5 simulator's code.
 
 What the code looks at:
 
@@ -273,9 +274,9 @@ What the code looks at:
 
 Not known, only guessed:
 
-- TCM's app may not set the movie mode. That would grey it out for all of its films, which is what was seen.
-- Or the old films' soundtracks do not qualify, such as mono ones. What makes a soundtrack eligible was not found in the code.
-- To tell them apart: a recent film with surround sound in Watch TCM, or an old mono film in Apple's TV app.
+- The video's own eligibility decides whether Enhance Dialogue is listed. This fits Tubi. What makes a soundtrack eligible was not found.
+- Listed but greyed out, as in Watch TCM, then comes from the app or the TV and not from the film. TCM's app may not set the movie mode.
+- To check: a recent film in Watch TCM. Greyed out too would point at the app.
 
 ## Where the names are
 - `probes/mediaremote/output` is macOS 15.8.4, and `output/macos26` is macOS 26.2, from the M1. The newer one is used here.
