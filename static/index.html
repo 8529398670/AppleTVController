@@ -373,6 +373,20 @@
 							</div>
 						</div>
 
+						<!-- js/up_next.js -->
+						<section id="up-next-card" class="card" hidden>
+							<div class="card-body">
+								<div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+									<h3 class="card-title mb-0" data-i18n="up_next.heading"></h3>
+									<button id="up-next-refresh" type="button" class="btn app-icon-button" data-i18n-attr="aria-label:up_next.refresh,title:up_next.refresh"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i></button>
+								</div>
+								<p id="up-next-note" class="card-text text-body-secondary" role="status" hidden></p>
+								<ul id="up-next-list" class="list-unstyled row row-cols-1 row-cols-sm-2 row-cols-xl-3 g-2 mb-0"></ul>
+								<button id="up-next-more" type="button" class="btn btn-sm btn-outline-secondary mt-3" data-i18n="up_next.more" hidden></button>
+								<p class="form-text mb-0" data-i18n="up_next.help" data-write></p>
+							</div>
+						</section>
+
 						<section id="remote-siri-card" class="card" data-write hidden>
 							<div class="card-body">
 								<h3 class="card-title" data-i18n="remote.siri_heading"></h3>
@@ -1856,6 +1870,7 @@
 	<script src="/js/live.js"></script>
 	<script src="/js/house.js"></script>
 	<script src="/js/now_playing.js"></script>
+	<script src="/js/up_next.js"></script>
 	<script src="/js/siri.js"></script>
 	<script src="/js/remote.js"></script>
 	<script src="/js/scenes.js"></script>

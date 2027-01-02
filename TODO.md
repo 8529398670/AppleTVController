@@ -48,7 +48,7 @@ done (2027-01-01): see "Captions" in [NOTES.md](NOTES.md), which also says how t
 | The DeepLink app | Use it from this app when it is installed: launch it, wait, then send the link. It would play video addresses, which no app here takes. See [docs/tv/DeepLink.md](docs/tv/DeepLink.md) |
 | AirPods battery | MRP `batteryLevel`. Not sent when looked for (NOTES.md) |
 | What Siri can do | Plays songs and opens apps. To be tried while something plays: skipping by a time, from the beginning, "What did she say?", captions |
-| Up Next | `FetchUpNextInfoEvent` works. To be shown with a button that plays each one |
+| Up Next | Built: the card on the Remote, with a button that plays each one ("Up Next" in NOTES.md) |
 | Switching profile | The TV's profiles can be read. Switching is untried |
 | Light or dark, reduce loud sounds | The switches are accepted. To be seen or heard at the TV |
 | The app in front | `TopShelfItems` names it at any time, also when nothing plays. To be shown on the Remote screen and used in automations; for now only closing apps uses it |

@@ -1308,6 +1308,22 @@ now_playing:
   play: "Play on {device}"
   pause: "Pause {device}"
 
+# The Up Next card on the Remote screen (static/js/up_next.js).
+up_next:
+  heading: "Up Next"
+  help: "From the Apple TV app on this TV. An app may ask who is watching first: press OK, or choose on the remote."
+  refresh: "Look again"
+  more: "Show more"
+  loading: "Asking the TV what is up next"
+  empty: "Nothing is in Up Next on this TV."
+  play_label: "Play {title}"
+  open_label: "Open the page of {title}"
+  playing: "Playing {title} on {device}."
+  opening: "Opened the page of {title} on {device}."
+  episode: "S{season} E{episode}"
+  left_minutes: "{minutes} min left"
+  left_hours: "{hours} h {minutes} min left"
+
 # Steps, in scenes, schedules and automations (static/js/house.js).
 steps:
   label: "Steps"

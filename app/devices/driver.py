@@ -163,6 +163,11 @@ class Connection( ABC ):
 		"""The next songs, each with title, artist and album. Empty when the
 		app has no queue or the device does not share it."""
 
+	async def up_next( self , after: str ) -> tuple[ list[ dict[ str , Any ] ] , str ]:
+		"""One page of the Up Next list, and what to ask for the page after it
+		with: empty on the last one."""
+		raise NotSupportedError()
+
 	@abstractmethod
 	async def artwork( self ) -> tuple[ bytes , str ] | None: ...
 

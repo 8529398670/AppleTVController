@@ -26,7 +26,7 @@ from pyatv.interface import AudioListener , BaseConfig , DeviceListener , Keyboa
 from pyatv.protocols.companion.api import MediaControlCommand
 from pyatv.protocols.mrp import messages , protobuf
 
-from app.devices import caption_track , collection , direct , discovery , noise_control , prime , siri
+from app.devices import caption_track , collection , direct , discovery , noise_control , prime , siri , up_next
 from app.devices.driver import (
 	IDLE ,
 	KIND_APPLE_TV ,
@@ -373,7 +373,7 @@ class AppleConnection( Connection ):
 		if "up" in can:
 			can.append( "siri" )
 		if "apps" in can:
-			can.append( "close_apps" )
+			can += [ "close_apps" , "up_next" ]
 		if speaker:
 			can = [ name for name in can if name in SPEAKER_CAN ]
 		volume = self.volume
@@ -664,6 +664,17 @@ class AppleConnection( Connection ):
 	async def artwork( self ) -> tuple[ bytes , str ] | None:
 		found = await _ask( self.atv.metadata.artwork( width=ARTWORK_WIDTH , height=ARTWORK_WIDTH ) )
 		return None if found is None or not found.bytes else ( found.bytes , found.mimetype )
+
+	async def up_next( self , after: str ) -> tuple[ list[ dict[ str , Any ] ] , str ]:
+		api = self._read( lambda: self.atv.apps.main_instance.api )
+		if api is None:
+			raise NotSupportedError()
+		answer = await _ask( asyncio.wait_for( api._send_command( up_next.REQUEST , { up_next.AFTER: after } if after else {} ) , QUEUE_SECONDS ) )
+		content = answer.get( "_c" ) or {}
+		raw = content.get( up_next.ITEMS ) or []
+		more = content.get( up_next.AFTER )
+		rows = [ each for each in ( up_next.read( one ) for one in raw if isinstance( one , bytes ) ) if each is not None ]
+		return rows , more if raw and isinstance( more , str ) and more != after and up_next.TOKEN.fullmatch( more ) else ""
 
 	async def queue( self , count: int ) -> list[ dict[ str , str ] ]:
 		items = await self._queue( count + 1 )

@@ -338,6 +338,8 @@ const Api = {
 	deviceApps( id , refresh )      { return this.request( "/api/devices/" + encodeURIComponent( id ) + "/apps" + this.query( { refresh: refresh ? "true" : "" } ) ); },
 	setDefaultDevice( id )          { return this.post( "/api/account/default-device" , { device_id: id } ); },
 	deviceQueue( id )               { return this.request( "/api/devices/" + encodeURIComponent( id ) + "/queue" ); },
+	deviceUpNext( id , after )      { return this.request( "/api/devices/" + encodeURIComponent( id ) + "/up-next" + this.query( { after: after } ) ); },
+	upNextPicturePath( id , item )  { return "/api/devices/" + encodeURIComponent( id ) + "/up-next/" + encodeURIComponent( item ) + "/picture"; },
 	deviceSpeakers( id )            { return this.request( "/api/devices/" + encodeURIComponent( id ) + "/speakers" ); },
 	deviceCaptions( id )            { return this.request( "/api/devices/" + encodeURIComponent( id ) + "/captions" ); },
 	deviceText( id )                { return this.request( "/api/devices/" + encodeURIComponent( id ) + "/text" ); },

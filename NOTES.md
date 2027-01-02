@@ -213,6 +213,19 @@ Named there and not sent: `AddToUpNextEvent`, `RemoveFromUpNextEvent`, `MarkAsWa
 `IdentifierKey`), `SwitchUserAccountEvent`, `SwitchActiveUserAccountEvent` (`SwitchAccountID`), `ToggleCaptions` and
 `ToggleFindingMode` (`FindingModeEnabledKey`), which helps to find the remote. The first six change what is watched or who is signed in, so they wait for a yes.
 
+## Up Next
+`app/devices/up_next.py`, from `FetchUpNextInfoEvent`. Family Room, tvOS 27.3, and Master Bedroom, tvOS 26.6.1, 2027-01-02.
+
+- 15 entries a page, each an archived object: title, season and episode, reason (Continue, Next Episode, Watch Next, In Watchlist,
+  Purchased), progress, time left, a picture address with `{w}`, `{h}` and `{f}` to fill in, and `actionURL`. This house had more
+  than 180. A TV that is off answers too, and stays off.
+- **`actionURL` plays it, from where it was left,** when it ends in `action=play`: 12 Days of Snoopy, in Apple's app, after 5.4 s at
+  11:32. Without `action=play` it is the address of the entry's page:
+  The Brady Bunch's brought Apple's app to the front and nothing played.
+- **Another app opens by itself:** Moana's link opened Disney+ after 2.5 s. It asked who is watching, and one OK played it at 0:56.
+- Pictures go through the server, as the page may load nothing from elsewhere, and only for what a TV has listed.
+- On the Mac, Little Snitch held Python's requests to Apple until it was allowed.
+
 ## Apple's 97 message types, sorted
 macOS has 97 MRP types and pyatv names 83.
 

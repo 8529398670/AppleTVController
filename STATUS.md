@@ -25,6 +25,8 @@ scripts/run.sh                # or run it without Docker (its own, separate data
   queue, and (from an Apple TV) the next songs. It also opens a pasted link on a TV, with the
   sound on every HomePod and TV unless another choice is made (a HomePod cannot open links
   itself). Links start on the newest Apple TV, or on the one a person starred.
+- The Remote screen shows an Apple TV's Up Next list, with pictures, the time left, and a button that plays each one.
+- An Apple TV in another house can be added by its Tailscale address (README.md).
 - A Twitch channel link (`https://www.twitch.tv/name`) works by pressing buttons, because
   Twitch's Apple TV app refuses every link: the app opens Twitch, goes to Search, types the name
   and opens the first result. It takes about 40 seconds, and the TV's remote must be left alone

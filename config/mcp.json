@@ -20,6 +20,10 @@
       "route": "GET /api/devices/{device_id}/artwork"
     },
     {
+      "reason": "A picture: its bytes do not belong in an MCP message. GET it with the same key.",
+      "route": "GET /api/devices/{device_id}/up-next/{item_id}/picture"
+    },
+    {
       "reason": "The MCP reference itself; tools/list gives the same list.",
       "route": "GET /api/mcp.json"
     },
@@ -3676,6 +3680,36 @@
       "name": "device_type",
       "route": "POST /api/devices/{device_id}/text",
       "title": "Type on the device"
+    },
+    {
+      "adminOnly": false,
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Up Next on an Apple TV"
+      },
+      "description": "The Up Next list of its Apple TV app, in the TV's order, about 15 at a time: shows and movies from every app that shares what is watched. A streaming app may ask who is watching before it plays. Needs the companion pairing. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "after": {
+            "description": "From the page before. Left out: the first page.",
+            "type": "string"
+          },
+          "device_id": {
+            "description": "The device's id, from GET /api/devices (devices_list over MCP).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "device_id"
+        ],
+        "type": "object"
+      },
+      "name": "device_up_next",
+      "route": "GET /api/devices/{device_id}/up-next",
+      "title": "Up Next on an Apple TV"
     },
     {
       "adminOnly": false,

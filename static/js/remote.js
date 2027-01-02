@@ -32,6 +32,7 @@ const Remote = {
 		this.wireApps();
 		this.wireLink();
 		NowPlaying.init();
+		UpNext.init();
 		Dom.onPress( Dom.get( "remote-power" ) , () => {
 			const device = this.device();
 			return this.send( "power" , { on: !this.isOn( device ) } );
@@ -531,6 +532,7 @@ const Remote = {
 		this.paintScenes();
 		this.paintApps( device , tv );
 		this.paintLink();
+		UpNext.paint( device );
 	},
 
 	paintPicker() {

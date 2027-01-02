@@ -491,7 +491,7 @@
             ]
           },
           "can": {
-            "description": "What works right now: button names, and set_volume, speakers, shuffle, captions, noise_control, seek, turn_on, turn_off, apps, launch, type, artwork.",
+            "description": "What works right now: button names, and set_volume, speakers, shuffle, captions, noise_control, seek, turn_on, turn_off, apps, launch, up_next, type, artwork.",
             "items": {
               "type": "string"
             },
@@ -2918,6 +2918,77 @@
           "merged",
           "name",
           "skipped"
+        ],
+        "type": "object"
+      },
+      "UpNext": {
+        "properties": {
+          "episode": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "description": "movie, episode, show, or empty when the TV does not say.",
+            "type": "string"
+          },
+          "left": {
+            "description": "Seconds left to watch.",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "link": {
+            "description": "What opens it: send it to POST /api/devices/{device_id}/launch as app (device_launch over MCP).",
+            "type": "string"
+          },
+          "picture": {
+            "description": "GET /api/devices/{device_id}/up-next/{item_id}/picture has one.",
+            "type": "boolean"
+          },
+          "plays": {
+            "description": "The link plays it, from where it was left. Otherwise it opens its page on the TV.",
+            "type": "boolean"
+          },
+          "progress": {
+            "description": "How much was watched, from 0 to 1.",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "reason": {
+            "description": "Why it is listed, in the TV's own words, such as Continue, Next Episode or In Watchlist.",
+            "type": "string"
+          },
+          "season": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "title": {
+            "description": "The movie, or the show an episode is from.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "episode",
+          "id",
+          "kind",
+          "left",
+          "link",
+          "picture",
+          "plays",
+          "progress",
+          "reason",
+          "season",
+          "title"
         ],
         "type": "object"
       },
@@ -14680,6 +14751,160 @@
         "tags": [
           "Devices"
         ]
+      },
+      "x-feature": "devices"
+    },
+    "/api/devices/{device_id}/up-next": {
+      "get": {
+        "description": "The Up Next list of its Apple TV app, in the TV's order, about 15 at a time: shows and movies from every app that shares what is watched. A streaming app may ask who is watching before it plays. Needs the companion pairing. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.",
+        "operationId": "get_api_devices_device_id_up_next",
+        "parameters": [
+          {
+            "description": "The device's id, from GET /api/devices (devices_list over MCP).",
+            "in": "path",
+            "name": "device_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "From the page before. Left out: the first page.",
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "after": {
+                      "description": "Send it to get the next page. Empty on the last one.",
+                      "type": "string"
+                    },
+                    "items": {
+                      "items": {
+                        "$ref": "#/components/schemas/UpNext"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "after",
+                    "items"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Up Next on an Apple TV",
+        "tags": [
+          "Devices"
+        ]
+      },
+      "x-feature": "devices"
+    },
+    "/api/devices/{device_id}/up-next/{item_id}/picture": {
+      "get": {
+        "operationId": "get_api_devices_device_id_up_next_item_id_picture",
+        "parameters": [
+          {
+            "description": "The device's id, from GET /api/devices (devices_list over MCP).",
+            "in": "path",
+            "name": "device_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "An entry's id, from GET /api/devices/{device_id}/up-next.",
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "A JPEG, PNG or WebP picture"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "The picture of an Up Next entry",
+        "tags": [
+          "Devices"
+        ],
+        "x-mcp-http": "A picture: its bytes do not belong in an MCP message. GET it with the same key."
       },
       "x-feature": "devices"
     },

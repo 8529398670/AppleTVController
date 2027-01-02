@@ -22,7 +22,7 @@ from app.apidocs import Request as RequestType
 from app.core.db import BUCKET_DEVICES , BUCKET_SCHEDULES , BUCKET_USERS , Record , Store
 from app.core.logs import KIND_ADMIN
 from app.core.security import Guard , actor_from , binding_from , manager_from , scope_from
-from app.devices import apple , siri
+from app.devices import apple , siri , up_next
 from app.devices.driver import Found , blank_state
 from app.devices.headphones import KIND_HEADPHONES
 from app.devices.driver import DeviceError , NotConnectedError , NotSupportedError
@@ -164,7 +164,7 @@ class Device( Reply ):
 	group: Annotated[ str , Meta( description="Devices with the same one play the same sound together. Empty when it does not say." ) ]
 	app: AppName | None
 	typing: Annotated[ bool , Meta( description="A text field is open on the screen." ) ]
-	can: Annotated[ list[ str ] , Meta( description="What works right now: button names, and set_volume, speakers, shuffle, captions, noise_control, seek, turn_on, turn_off, apps, launch, type, artwork." ) ]
+	can: Annotated[ list[ str ] , Meta( description="What works right now: button names, and set_volume, speakers, shuffle, captions, noise_control, seek, turn_on, turn_off, apps, launch, up_next, type, artwork." ) ]
 	favorites: list[ AppName ]
 	sleep_at: Annotated[ DateTime | None , Meta( description="When its sleep timer runs out." ) ]
 
@@ -299,6 +299,74 @@ def get_queue( request: Request , body: DevicePath ) -> QueueReply:
 	except DeviceError as error:
 		raise refusal( error ) from None
 	return QueueReply( queue=[ Queued( ** each ) for each in found ] )
+
+
+class UpNext( Reply ):
+	"""One entry of the Apple TV app's Up Next list."""
+
+	api_name: ClassVar[ str ] = "UpNext"
+	id: str
+	title: Annotated[ str , Meta( description="The movie, or the show an episode is from." ) ]
+	kind: Annotated[ str , Meta( description="movie, episode, show, or empty when the TV does not say." ) ]
+	season: int | None
+	episode: int | None
+	reason: Annotated[ str , Meta( description="Why it is listed, in the TV's own words, such as Continue, Next Episode or In Watchlist." ) ]
+	progress: Annotated[ float | None , Meta( description="How much was watched, from 0 to 1." ) ]
+	left: Annotated[ int | None , Meta( description="Seconds left to watch." ) ]
+	link: Annotated[ str , Meta( description="What opens it: send it to POST /api/devices/{device_id}/launch as app (device_launch over MCP)." ) ]
+	plays: Annotated[ bool , Meta( description="The link plays it, from where it was left. Otherwise it opens its page on the TV." ) ]
+	picture: Annotated[ bool , Meta( description="GET /api/devices/{device_id}/up-next/{item_id}/picture has one." ) ]
+
+
+class UpNextReply( Reply ):
+	items: list[ UpNext ]
+	after: Annotated[ str , Meta( description="Send it to get the next page. Empty on the last one." ) ]
+
+
+class GetUpNext( DevicePath ):
+	after: Annotated[ str , QUERY , Meta( description="From the page before. Left out: the first page." ) ] = ""
+
+
+@route(
+	"GET /api/devices/{device_id}/up-next" , summary="Up Next on an Apple TV" ,
+	tag="Devices" , feature="devices" , errors=( 409 , ) ,
+	description="The Up Next list of its Apple TV app, in the TV's order, about 15 at a time: shows and movies from every app that shares what is watched. A streaming app may ask who is watching before it plays. Needs the companion pairing. " + NEEDS ,
+	mcp="device_up_next" , read_only=True , enabled=devices_on ,
+)
+def get_up_next( request: Request , body: GetUpNext ) -> UpNextReply:
+	device_or_404( request , body.device_id )
+	if body.after and not up_next.TOKEN.fullmatch( body.after ):
+		raise Refused( 400 , "after must come from the page before" )
+	hub = hub_of( request )
+	try:
+		items , after = hub.call( lambda: hub.connection( body.device_id ).up_next( body.after ) )
+	except DeviceError as error:
+		raise refusal( error ) from None
+	return UpNextReply( items=[ UpNext( ** each ) for each in items ] , after=after )
+
+
+class GetUpNextPicture( DevicePath ):
+	item_id: Annotated[ str , PATH , Meta( description="An entry's id, from GET /api/devices/{device_id}/up-next." ) ]
+
+
+@route(
+	"GET /api/devices/{device_id}/up-next/{item_id}/picture" , summary="The picture of an Up Next entry" ,
+	tag="Devices" , feature="devices" , reply_type="application/octet-stream" ,
+	errors=( 409 , ) , reply_description="A JPEG, PNG or WebP picture" ,
+	mcp_http="A picture: its bytes do not belong in an MCP message. GET it with the same key." ,
+)
+def get_up_next_picture( request: Request , body: GetUpNextPicture ) -> Response:
+	device_or_404( request , body.device_id )
+	if not up_next.known( body.item_id ):
+		raise Refused( 404 , "no picture" )
+	hub = hub_of( request )
+	try:
+		found = hub.call( lambda: up_next.picture( body.item_id ) )
+	except DeviceError as error:
+		raise refusal( error ) from None
+	if found is None or found[ 1 ] not in ARTWORK_TYPES:
+		raise Refused( 404 , "no picture" )
+	return Response( found[ 0 ] , media_type=found[ 1 ] )
 
 
 # ---------------------------------------------------------------------------

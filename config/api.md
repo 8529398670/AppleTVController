@@ -4565,6 +4565,8 @@ Does its steps whether or not it is switched on, and whatever its conditions say
 | POST | [`/api/devices/{device_id}/speakers`](#post-apidevicesdevice_idspeakers) | Choose what an Apple TV plays through | browser session or API key, anyone signed in |
 | GET | [`/api/devices/{device_id}/text`](#get-apidevicesdevice_idtext) | What is typed in the open text field | browser session or API key, anyone signed in |
 | POST | [`/api/devices/{device_id}/text`](#post-apidevicesdevice_idtext) | Type on the device | browser session or API key, anyone signed in |
+| GET | [`/api/devices/{device_id}/up-next`](#get-apidevicesdevice_idup-next) | Up Next on an Apple TV | browser session or API key, anyone signed in |
+| GET | [`/api/devices/{device_id}/up-next/{item_id}/picture`](#get-apidevicesdevice_idup-nextitem_idpicture) | The picture of an Up Next entry | browser session or API key, anyone signed in |
 | POST | [`/api/devices/{device_id}/volume`](#post-apidevicesdevice_idvolume) | Set the volume | browser session or API key, anyone signed in |
 
 ### POST /api/account/default-device
@@ -5420,6 +5422,53 @@ Needs the companion pairing, and a text field open on the screen.
 | Field | Type | Required | Limits | Description |
 |---|---|---|---|---|
 | `ok` | boolean | yes |  |  |
+
+### GET /api/devices/{device_id}/up-next
+
+Up Next on an Apple TV
+
+The Up Next list of its Apple TV app, in the TV's order, about 15 at a time: shows and movies from every app that shares what is watched. A streaming app may ask who is watching before it plays. Needs the companion pairing. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.
+
+|  |  |
+|---|---|
+| Who may call | browser session or API key, anyone signed in |
+| MCP tool | [`device_up_next`](mcp.md#device_up_next) |
+| Errors | 400, 401, 404, 409, 429, 503 |
+
+**Parameters**
+
+| Name | In | Type | Required | Limits | Description |
+|---|---|---|---|---|---|
+| `device_id` | path | string | yes |  | The device's id, from GET /api/devices (devices_list over MCP). |
+| `after` | query | string | no |  | From the page before. Left out: the first page. |
+
+**Reply 200**: Success
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `after` | string | yes |  | Send it to get the next page. Empty on the last one. |
+| `items` | array of [`UpNext`](#upnext) | yes |  |  |
+
+### GET /api/devices/{device_id}/up-next/{item_id}/picture
+
+The picture of an Up Next entry
+
+|  |  |
+|---|---|
+| Who may call | browser session or API key, anyone signed in |
+| MCP tool | None, HTTP only: A picture: its bytes do not belong in an MCP message. GET it with the same key. |
+| Errors | 400, 401, 404, 409, 429, 503 |
+
+**Parameters**
+
+| Name | In | Type | Required | Limits | Description |
+|---|---|---|---|---|---|
+| `device_id` | path | string | yes |  | The device's id, from GET /api/devices (devices_list over MCP). |
+| `item_id` | path | string | yes |  | An entry's id, from GET /api/devices/{device_id}/up-next. |
+
+**Reply 200**: A JPEG, PNG or WebP picture
+
+Raw bytes, as `application/octet-stream`.
 
 ### POST /api/devices/{device_id}/volume
 
@@ -6729,7 +6778,7 @@ The shapes the routes above refer to by name.
 |---|---|---|---|---|
 | `address` | string | yes |  |  |
 | `app` | [`App`](#app) or null | yes |  |  |
-| `can` | array of string | yes |  | What works right now: button names, and set_volume, speakers, shuffle, captions, noise_control, seek, turn_on, turn_off, apps, launch, type, artwork. |
+| `can` | array of string | yes |  | What works right now: button names, and set_volume, speakers, shuffle, captions, noise_control, seek, turn_on, turn_off, apps, launch, up_next, type, artwork. |
 | `error` | string | yes |  |  |
 | `favorites` | array of [`App`](#app) | yes |  |  |
 | `group` | string | yes |  | Devices with the same one play the same sound together. Empty when it does not say. |
@@ -7304,6 +7353,22 @@ One of these:
 | `merged` | integer | yes |  | Records whose items went into the account's record of the same name (on_name_clash merge). |
 | `name` | string | yes |  | The part: a kind of record, as the app registered it. |
 | `skipped` | integer | yes |  | Records not imported: a name clash under skip, what the account already had of its own, or a file whose bytes the bundle does not hold. |
+
+### UpNext
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `episode` | integer or null | yes |  |  |
+| `id` | string | yes |  |  |
+| `kind` | string | yes |  | movie, episode, show, or empty when the TV does not say. |
+| `left` | integer or null | yes |  | Seconds left to watch. |
+| `link` | string | yes |  | What opens it: send it to POST /api/devices/{device_id}/launch as app (device_launch over MCP). |
+| `picture` | boolean | yes |  | GET /api/devices/{device_id}/up-next/{item_id}/picture has one. |
+| `plays` | boolean | yes |  | The link plays it, from where it was left. Otherwise it opens its page on the TV. |
+| `progress` | number or null | yes |  | How much was watched, from 0 to 1. |
+| `reason` | string | yes |  | Why it is listed, in the TV's own words, such as Continue, Next Episode or In Watchlist. |
+| `season` | integer or null | yes |  |  |
+| `title` | string | yes |  | The movie, or the show an episode is from. |
 
 ### User
 

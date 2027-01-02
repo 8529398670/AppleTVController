@@ -92,6 +92,7 @@ Every tool POST /mcp offers. Written by scripts/api_docs.sh from the registered 
 | [`device_sleep_timer`](#device_sleep_timer) | [`POST /api/devices/{device_id}/sleep-timer`](api.md#post-apidevicesdevice_idsleep-timer) | any key | Switch it off in a while |
 | [`device_speakers_list`](#device_speakers_list) | [`GET /api/devices/{device_id}/speakers`](api.md#get-apidevicesdevice_idspeakers) | any key | What an Apple TV can play through |
 | [`device_type`](#device_type) | [`POST /api/devices/{device_id}/text`](api.md#post-apidevicesdevice_idtext) | any key | Type on the device |
+| [`device_up_next`](#device_up_next) | [`GET /api/devices/{device_id}/up-next`](api.md#get-apidevicesdevice_idup-next) | any key | Up Next on an Apple TV |
 | [`devices_found`](#devices_found) | [`GET /api/devices/found`](api.md#get-apidevicesfound) | any key | Devices on the network that are not added |
 | [`devices_list`](#devices_list) | [`GET /api/devices`](api.md#get-apidevices) | any key | The devices and what they are doing |
 | [`files_delete`](#files_delete) | [`POST /api/files/{file_id}/delete`](api.md#post-apifilesfile_iddelete) | any key | Delete a file |
@@ -1624,6 +1625,23 @@ Needs the companion pairing, and a text field open on the screen.
 | `mode` | string | no | one of `set`, `append`, `clear`; default `set` | Default set: in place of what is there. |
 | `text` | string | no | at most 1000 characters | Up to 1000 characters. |
 
+## device_up_next
+
+The Up Next list of its Apple TV app, in the TV's order, about 15 at a time: shows and movies from every app that shares what is watched. A streaming app may ask who is watching before it plays. Needs the companion pairing. Answers 409, with the reason, when the device is asleep, out of reach or cannot do it right now.
+
+|  |  |
+|---|---|
+| Route | [`GET /api/devices/{device_id}/up-next`](api.md#get-apidevicesdevice_idup-next) |
+| Read only | yes |
+| Destructive | no |
+
+**Arguments**
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `after` | string | no |  | From the page before. Left out: the first page. |
+| `device_id` | string | yes |  | The device's id, from GET /api/devices (devices_list over MCP). |
+
 ## devices_found
 
 Heard so far: the server listens all the time. Another app's or a neighbor's device is not listed, only Apple TVs and HomePods.
@@ -2570,6 +2588,7 @@ Routes an API key may call that have no tool, and why.
 | [`GET /api/api.json`](api.md#get-apiapijson) | The API reference itself; GET /api/mcp.json is the MCP one. |
 | [`GET /api/api.md`](api.md#get-apiapimd) | The API reference itself, for people; GET /api/api.json is the same as JSON. |
 | [`GET /api/devices/{device_id}/artwork`](api.md#get-apidevicesdevice_idartwork) | A picture: its bytes do not belong in an MCP message. GET it with the same key. |
+| [`GET /api/devices/{device_id}/up-next/{item_id}/picture`](api.md#get-apidevicesdevice_idup-nextitem_idpicture) | A picture: its bytes do not belong in an MCP message. GET it with the same key. |
 | [`GET /api/mcp.json`](api.md#get-apimcpjson) | The MCP reference itself; tools/list gives the same list. |
 | [`GET /api/mcp.md`](api.md#get-apimcpmd) | The MCP reference itself, for people; tools/list gives the same list. |
 | [`GET /api/owner/instances`](api.md#get-apiownerinstances) | For ProjectPortal's control key, which calls the HTTP API; an MCP connection works inside one instance. |
