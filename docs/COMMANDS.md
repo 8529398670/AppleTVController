@@ -23,7 +23,7 @@ Sent as `_send_command( name , fields )` on the connection for apps and typing. 
 | `FetchAttentionState` | In the app | Awake or asleep |
 | `FetchUserAccountsEvent` | Works | The TV's profiles, as id and name |
 | `FetchSiriStatus` | Works | Whether Siri is there, and the TV's abilities |
-| `FetchSiriRemoteInfo` | Works | The paired remote: serial number, firmware, whether it is connected |
+| `FetchSiriRemoteInfo` | Works | The paired remote: serial number, firmware, whether it is connected, and whether Find My can find it (`supportsFindMy`) |
 | `FetchSupportedActionsEvent` , `FetchCurrentNowPlayingInfoEvent` | Works | Empty while nothing played. To be asked again during a film |
 | `ToggleReduceLoudSounds` | In the app | Takes `ReduceLoundSoundsEnabled`, true or false, spelled that way. Empty answer either way. See "Sound options" |
 | `ToggleSystemAppearance` | Accepted | Light or dark. Empty answer, not seen |
@@ -33,7 +33,7 @@ Sent as `_send_command( name , fields )` on the connection for apps and typing. 
 | `PlayMediaEvent` | Not tried | |
 | `SwitchUserAccountEvent` , `SwitchActiveUserAccountEvent` | Not tried | The TV's own profile (`SwitchAccountID`). Changes who is signed in, so ask first |
 | `ToggleFindingMode` | Not tried | Finding a lost remote (`FindingModeEnabledKey`) |
-| `FetchMediaControlStatus` | Not tried | Named in tvOS 26.5 |
+| `FetchMediaControlStatus` | Works | Answers `MediaControlFlags`, 256 with YouTube open and nothing playing (Family Room, 2027-01-02). To be asked again during a film |
 
 The TV sends by itself: `TopShelfItems` (the app in front), `_iMC` (media), and the keyboard opening.
 

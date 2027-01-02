@@ -41,25 +41,73 @@ done (2027-01-01): see "Captions" in [NOTES.md](NOTES.md), which also says how t
 |---|---|
 | Choosing the audio or subtitle language | Needs a title with more than one language, while it plays. MRP `availableLanguageOptions`, `EnableLanguageOption`, `DisableLanguageOption` |
 | Conversation awareness | MRP `SetConversationDetectionEnabled` (130). Refused with every output ID tried |
-| Playback speed | MRP `ChangePlaybackRate`. Tubi offers only 8 to 96 times, both ways. 1.5 is still to be tried while something plays |
-| Next episode | MRP `NextInContext`, which Tubi offers. Untried: to be tried in a series, as it leaves what plays |
 | AirPods and an iPad that wants them too | At 6105, planned for 2027-01-02, with the iPad and the AirPods Pro 3 there. "Headphones start quiet" is off there: switch it on for the test. 1. As it is, and read the log. 2. The TV's automatic pairing of AirPods off: does it stop, and does connecting by address still work? 3. "Bring them back" on: does it give up after 3. Taking AirPods from an iPad by address works (Family Room, 2027-01-01) |
 | A TV without a server in its house | Built: Add by address takes a Tailscale address ("Through Tailscale" in NOTES.md). Still to try: from outside the house, a whole pairing, and a night asleep |
 | The DeepLink app | Use it from this app when it is installed: launch it, wait, then send the link. It would play video addresses, which no app here takes. See [docs/tv/DeepLink.md](docs/tv/DeepLink.md) |
 | AirPods battery | MRP `batteryLevel`. Not sent when looked for (NOTES.md) |
 | What Siri can do | Plays songs and opens apps. To be tried while something plays: skipping by a time, from the beginning, "What did she say?", captions |
-| Up Next, more | Add, remove and mark as watched: Companion names them, untried (docs/COMMANDS.md) |
 | Up Next | Built: the card on the Remote, with a button that plays each one ("Up Next" in NOTES.md) |
-| Switching profile | The TV's profiles can be read. Switching is untried |
 | Enhance Dialogue, more | Built for Apple's TV app, Tubi and Prime Video (Dialogue Boost), with the remote's buttons. To do: a way to know whether a film has it ("What Enhance Dialogue needs" there has what Apple's code looks at), and Netflix, once it is signed in. Hulu waits for a film that has the option. Paused 2027-01-02. See "Sound options" in [docs/COMMANDS.md](docs/COMMANDS.md) |
 | YouTube's Stable Volume and Voice Boost | Last of the sound options, if at all: nothing says which one is on, short of a picture of the screen. See [docs/tv/YouTube.md](docs/tv/YouTube.md) |
-| Light or dark | The switch is accepted. To be seen at the TV |
-| The app in front | `TopShelfItems` names it at any time, also when nothing plays. To be shown on the Remote screen and used in automations; for now only closing apps uses it |
-| Page up | Companion button 18, `PageUp`. Page down, 19, is used by pyatv |
 | Anything else | Listed from Apple's own code: see "MRP messages pyatv never sends" in [NOTES.md](NOTES.md) |
 
 To find what no one has written down: record what an iPhone's own Apple TV remote and the Home app send to our
 own TV, and compare. Their connections are encrypted, so how to read them has to be worked out first.
+
+### Next: the quick tries
+
+Listed 2027-01-02. Each is a small script first, then the app. Nothing here has been seen to work unless it says so.
+The names and numbers are in [docs/COMMANDS.md](docs/COMMANDS.md).
+
+**1. Seen at once, with somebody at the TV**
+
+- [ ] Light and dark: Companion `ToggleSystemAppearance`. The switch is accepted, not seen
+- [ ] Page up: Companion button 18. Page down, 19, is used by pyatv
+- [ ] Volume by a step: MRP `AdjustVolume` (125)
+- [ ] Fading the sound: MRP `AudioFade` (106), for the sleep timer and "Headphones start quiet"
+
+**2. While a series or film plays**
+
+- [ ] Next and previous episode: commands 34 and 35, offered by Tubi and Apple's player. They leave what plays
+- [ ] Speed: `ChangePlaybackRate` (20) with 1.5. Tubi offers only 8 to 96 times, both ways, and 1.5 changed nothing on a paused film
+- [ ] Fast forward and rewind, begin and end (9 to 12), for holding a button. Next and previous chapter (25, 26)
+- [ ] Audio language, with a title that has more than one (`EnableLanguageOption`)
+- [ ] `FetchMediaControlStatus`, `FetchSupportedActionsEvent` and `FetchCurrentNowPlayingInfoEvent` again: the first answered 256 and the
+      others nothing, with nothing playing
+
+**3. The remote and the TV**
+
+- [ ] Finding a lost remote: Companion `ToggleFindingMode`. The TV says whether Find My can find its remote
+- [ ] The app in front, on the Remote screen and in automations. `TopShelfItems` names it at any time, also when nothing plays. Needs
+      nobody at the TV
+- [ ] The paired remote's firmware and whether it is connected, on the TV's page (`FetchSiriRemoteInfo` works)
+- [ ] Opening a page of the TV's Settings by link (`prefs:root=...`), first of all its sound page. The level Isolate of Enhance Dialogue
+      might be set there
+
+**4. Music**
+
+- [ ] The queue of Apple Music: add to it (52), play an entry (57), reorder (55), remove (56), clear (144), shuffle again (63)
+- [ ] Like, dislike, add to the library (22, 23, 49). Changes the account, so ask first
+- [ ] Repeat (46): pyatv sends it, and the app has no button for it
+- [ ] Vocals down, Apple Music Sing (142, 143), and song transitions (149)
+
+**5. Moving what plays**
+
+- [ ] From one Apple TV or HomePod to another: MRP playback session messages (70 to 78)
+- [ ] SharePlay: `RequestGroupSession` (132)
+
+**6. Changes an account, so ask before each try**
+
+- [ ] Add to Up Next, remove from it, and mark as watched. Companion names all three
+- [ ] Switching the TV's profile. The profiles can be read
+
+**7. In the app, with what works already**
+
+- [ ] Reduce Loud Sounds and Enhance Dialogue as steps in scenes, schedules and automations, so that they can be set by themselves when a
+      film starts or after a set hour. Kept per TV, and off until chosen
+- [ ] Playing from Up Next as a step in scenes
+- [ ] Dialogue Boost High, and the app's own button, seen once in Prime Video. Enhance Dialogue's button seen once since 52
+- [ ] Reduce Loud Sounds listened to in Prime Video, Hulu and Watch TCM
 
 ### What it can be built from
 
